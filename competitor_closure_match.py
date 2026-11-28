@@ -7,8 +7,9 @@ _VISUAL=str.maketrans('ABCEHKMOPTXY','АВСЕНКМОРТХУ')
 def code_text(value):
  text=unicodedata.normalize('NFKC',str(value)).upper().replace('Ё','Е')
  text=re.sub('[–—−]','-',text).translate(_VISUAL)
+ text=re.sub(r'(?<=\))(?=МИНИ\b)',' ',text)
  return re.sub(r'\s*([/-])\s*',r'\1',text)
-_CODE=re.compile(r'(?<![А-ЯA-Z0-9])([А-ЯA-Z]{2,12}[А-ЯA-Z0-9]*(?:(?:[-/][А-ЯA-Z0-9]+)|(?:\([А-ЯA-Z0-9]{1,4}\)))+)(?![А-ЯA-Z0-9./-])')
+_CODE=re.compile(r'(?<![А-ЯA-Z0-9])((?:МОКС\s+)?[А-ЯA-Z]{2,12}[А-ЯA-Z0-9]*(?:(?:[-/][А-ЯA-Z0-9]+)|(?:\([А-ЯA-Z0-9]{1,4}\)))+)(?![А-ЯA-Z0-9./-])')
 _SKIP={'IP','КС','КК','КТ','КУ','КДЗС','КД','ГОСТ'}
 def models(name):
  result=[]
