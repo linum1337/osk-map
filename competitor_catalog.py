@@ -29,7 +29,7 @@ def safe_url(src,url):
 def canonical(src,url):
  url=urljoin(src['url'],url);p=urlsplit(url)
  if not safe_url(src,url):return None
- query=[(k,v) for k,v in parse_qsl(p.query) if (k in ('page','PAGEN_1','PAGEN_2','start','limitstart') and v.isdigit() and 1<int(v)<100000) or (src['id']=='mircable' and k=='q' and len(v)<=500) or (src['id']=='kabis' and ((k=='view' and v=='product') or (k=='id' and v.isdigit())))]
+ query=[(k,v) for k,v in parse_qsl(p.query) if (k in ('page','PAGEN_1','PAGEN_2','start','limitstart') and v.isdigit() and 1<int(v)<100000) or (src['id']=='linesv' and k=='page' and v.isdigit() and 0<int(v)<100000) or (src['id']=='mircable' and k=='q' and len(v)<=500) or (src['id']=='kabis' and ((k=='view' and v=='product') or (k=='id' and v.isdigit())))]
  return urlunsplit((p.scheme,urlsplit(src['url']).netloc,p.path,urlencode(query),''))
 class Redirect(HTTPRedirectHandler):
  def __init__(self,src):self.src=src
