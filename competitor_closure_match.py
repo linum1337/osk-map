@@ -1,7 +1,8 @@
 """Exact closure models from the maintained reference; no supplier-to-factory guessing."""
 import json,re,unicodedata
 from pathlib import Path
-ENTRIES=json.loads((Path(__file__).resolve().parent/'app/references/closures/closures.json').read_text())['entries']
+ROOT=Path(__file__).resolve().parent
+ENTRIES=json.loads((ROOT/'app/references/closures/closures.json').read_text())['entries']+json.loads((ROOT/'app/competitors/manufacturer-links.json').read_text()).get('closureModels',[])
 _VISUAL=str.maketrans('ABCEHKMOPTXY','АВСЕНКМОРТХУ')
 def code_text(value):
  text=unicodedata.normalize('NFKC',str(value)).upper().replace('Ё','Е')
@@ -29,5 +30,5 @@ def match(record):
  if not candidates:return None
  brands={entry['brand'] for entry in candidates if entry.get('brand')}
  if len(brands)!=1:return None
- brand=next(iter(brands));urls={entry['url'] for entry in candidates}
- return {'brand':brand,'url':next(iter(urls)) if len(urls)==1 else '', 'name':candidates[0]['name'],'models':models(candidates[0]['name'])}
+ brand=next(iter(brands));direct=[entry for entry in candidates if entry.get('kind')!='catalogue'];links=direct or candidates;urls={entry['url'] for entry in links}
+ return {'brand':brand,'url':next(iter(urls)) if len(urls)==1 else '', 'name':candidates[0]['name'],'models':models(candidates[0]['name']),'kind':'catalogue' if all(entry.get('kind')=='catalogue' for entry in links) else 'product'}
