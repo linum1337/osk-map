@@ -1,0 +1,33 @@
+"""Exact closure models from the maintained reference; no supplier-to-factory guessing."""
+import json,re,unicodedata
+from pathlib import Path
+ENTRIES=json.loads((Path(__file__).resolve().parent/'app/references/closures/closures.json').read_text())['entries']
+_VISUAL=str.maketrans('ABCEHKMOPTXY','АВСЕНКМОРТХУ')
+def code_text(value):
+ text=unicodedata.normalize('NFKC',str(value)).upper().replace('Ё','Е')
+ text=re.sub('[–—−]','-',text).translate(_VISUAL)
+ return re.sub(r'\s*([/-])\s*',r'\1',text)
+_CODE=re.compile(r'(?<![А-ЯA-Z0-9])([А-ЯA-Z]{2,12}[А-ЯA-Z0-9]*(?:(?:[-/][А-ЯA-Z0-9]+)|(?:\([А-ЯA-Z0-9]{1,4}\)))+)(?![А-ЯA-Z0-9./-])')
+_SKIP={'IP','КС','КК','КТ','КУ','КДЗС','КД','ГОСТ'}
+def models(name):
+ result=[]
+ for m in _CODE.finditer(code_text(name)):
+  code=m[1];prefix=re.split(r'[-/(]',code)[0]
+  if prefix not in _SKIP and not prefix.endswith('КС') and (any(c.isdigit() for c in code) or code.startswith(('SNR-','SНR-','МОГ-','МТОК-'))):result.append(code)
+ return result
+INDEX={};BY_URL={}
+for entry in ENTRIES:
+ BY_URL.setdefault(entry['url'].rstrip('/'),[]).append(entry)
+ for model in models(entry['name']):INDEX.setdefault(model,[]).append(entry)
+_ACCESSORY=re.compile(r'^(?:комплект|набор|кассет|кронштейн|креп[её]ж|зажим|герметик|манжет|уплотн|держател|ввод|гильз|пластин|инструмент|заглуш)',re.I)
+def match(record):
+ name=str(record.get('name',''))
+ if record.get('category') not in ('Муфты','Кроссы и боксы') or _ACCESSORY.search(name) or not re.search(r'муфта|closure|fosc|мвот|мток',name,re.I):return None
+ exact=BY_URL.get(str(record.get('url','')).rstrip('/'),[])
+ candidates=exact or [entry for model in models(name+' '+str(record.get('sku',''))) if not model.startswith(('GJS-','GРJ-','GPJ-','FОSС-','FOSC-')) for entry in INDEX.get(model,[])]
+ # Exact whole model tokens, including the full variant; never a shorter family prefix.
+ if not candidates:return None
+ brands={entry['brand'] for entry in candidates if entry.get('brand')}
+ if len(brands)!=1:return None
+ brand=next(iter(brands));urls={entry['url'] for entry in candidates}
+ return {'brand':brand,'url':next(iter(urls)) if len(urls)==1 else '', 'name':candidates[0]['name'],'models':models(candidates[0]['name'])}
