@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 DATA=json.loads((ROOT/'app/competitors/manufacturer-links.json').read_text())
 MAKERS={m['id']:m for m in DATA['manufacturers']}
-_VERSION='manufacturer-v3-closures'
+_VERSION='manufacturer-v4-closure-evidence'
 def norm(text):return re.sub(r'[^a-zа-я0-9]','',str(text).casefold().replace('ё','е'))
 _ALIASES={}
 for maker in MAKERS.values():
@@ -146,7 +146,7 @@ def enrich(record):
   else:closure=None
  key,url,kind=manufacturer_link(out,maker)
  if closure and closure['url'] and MAKERS.get(maker,{}).get('site') and urlsplit(closure['url']).hostname==urlsplit(MAKERS[maker]['site']).hostname:
-  url=closure['url'];kind='product'
+  url=closure['url'];kind=closure.get('kind','product')
 
  if match:
   url=match['url'];kind='family' if url else '';out['manufacturerMatchedMark']=match['mark']
