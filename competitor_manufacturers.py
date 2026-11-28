@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 DATA=json.loads((ROOT/'app/competitors/manufacturer-links.json').read_text())
 MAKERS={m['id']:m for m in DATA['manufacturers']}
-_VERSION='manufacturer-v6-closure-identity'
+_VERSION='manufacturer-v7-closure-catalogues'
 def norm(text):return re.sub(r'[^a-zа-я0-9]','',str(text).casefold().replace('ё','е'))
 _ALIASES={}
 for maker in MAKERS.values():

@@ -36,12 +36,18 @@ assert p['manufacturer']=='Другой завод' and not p.get('manufacturerP
 p=closure('FB-GJS-5002 Муфта (HTSC-502)',manufacturerVersion='manufacturer-v5-closure-brands',manufacturerKey='huatel',brand='Huatel',manufacturerEvidence='reference-closure-model')
 assert p['manufacturerKey']=='unknown' and not p['brand'] and m.enrich(p)==p
 p=closure('Муфта Huatel HTSC-102',brandDeclaration='Huatel');assert p['manufacturerKey']=='huatel' and m.enrich(p)==p
+for name in ['Муфта МОКС КТ-А4(48)-4xКА12/3/1/КЗ/ПК','Муфта МОКС РМ-А2(4)мини','Муфта МОКС ДМ-X4(16)']:
+ p=closure(name);assert p['manufacturerKey']=='install' and not p['manufacturer'] and p['brandLinkKind']=='catalogue',(name,p)
+ assert m.enrich(p)==p
+assert closure('Муфта МОКС КТ-А4(48)-4xКА12/3/1/ДРУГОЕ')['manufacturerKey']=='unknown'
+for name in ['Муфта МВОТ-К-64-4-Т-2-64-SC-8','Муфта МВОТ-5544-33-96','Муфта МВОТ-216-4-Т-1-36']:
+ p=closure(name);assert p['manufacturerKey']=='volsip' and p['brandLinkKind']=='catalogue'
 with tempfile.TemporaryDirectory() as tmp:
  os.environ['DATA_DIR']=tmp
  import competitor_catalog as c
  c.init();p=c.make(c.BY_SOURCE['nk'],'https://nk-groupltd.ru/reference-closure-fixture','Муфта HTSC-102');p.update(manufacturerVersion='manufacturer-v2',manufacturerKey='unknown',manufacturerLabel='Не указан',prices=[c.price('Цена','500',currency='RUB')])
  with c.crm_store.connect() as db:
-  db.execute('insert or replace into competitor_products values(?,?,?,?,?,?,?,?)',(p['id'],p['provider'],p['category'],p['name'],'',json.dumps(p),1,p['checkedAt']));db.execute('insert or replace into competitor_makers values(?,?,?)',(p['id'],'unknown','Не указан'));db.execute("delete from competitor_migrations where id='manufacturer-v6-closure-identity'")
+  db.execute('insert or replace into competitor_products values(?,?,?,?,?,?,?,?)',(p['id'],p['provider'],p['category'],p['name'],'',json.dumps(p),1,p['checkedAt']));db.execute('insert or replace into competitor_makers values(?,?,?)',(p['id'],'unknown','Не указан'));db.execute("delete from competitor_migrations where id='manufacturer-v7-closure-catalogues'")
   wrong=c.make(c.BY_SOURCE['nk'],'https://nk-groupltd.ru/alternate-model-fixture','FB-GJS-5002 Муфта (HTSC-502)')
   wrong.update(manufacturerVersion='manufacturer-v5-closure-brands',manufacturerKey='huatel',brand='Huatel',manufacturerEvidence='reference-closure-model',prices=p['prices'])
   db.execute('insert or replace into competitor_products values(?,?,?,?,?,?,?,?)',(wrong['id'],wrong['provider'],wrong['category'],wrong['name'],'',json.dumps(wrong),1,wrong['checkedAt']))

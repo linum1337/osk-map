@@ -285,6 +285,16 @@
         "KSC"
       ],
       "brandOnly": true
+    },
+    {
+      "id": "install",
+      "name": "INSTALL",
+      "aliases": [
+        "INSTALL ltd",
+        "Инсталл"
+      ],
+      "site": "https://install-ltd.ru/",
+      "brandOnly": true
     }
   ],
   "entries": [
@@ -5366,6 +5376,78 @@
       "name": "Муфта МВОТ-84-4-Т-7-84",
       "brand": "Volsip",
       "url": "https://volsip.ru/images/docs/%D0%9E%D0%BF%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B5_%D0%9C%D1%83%D1%84%D1%82%D1%8B.pdf#page=6",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МОКС КТ-А4(48)-4xКА12/3/1/КЗ/ПК",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/download/Install_Catalog%20A4_Telecom_2024.pdf#page=38",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МОКС КТ-К4(96)-4xКК24/3/1",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/download/Install_Catalog%20A4_Telecom_2024.pdf#page=38",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МОКС РМ-А2(4) мини",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/download/Install_Catalog%20A4_Telecom_2024.pdf#page=38",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МОКС РМ-А4(12) мини",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/download/Install_Catalog%20A4_Telecom_2024.pdf#page=39",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МОКС ДМ-Е19(24)-СБ16-1хДЕ24/16/2/1",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/download/Install_Catalog%20A4_Telecom_2024.pdf#page=39",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МОКС ДМ-X4(16)",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/download/Install_Catalog%20A4_Telecom_2024.pdf#page=39",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МВОТ-К-64-4-Т-1-32-SC-8",
+      "brand": "Volsip",
+      "url": "https://volsip.ru/images/docs/Volsip/%D0%9C%D0%92%D0%9E%D0%A2-%D0%9A-64-4-%D0%A2._%D0%9F%D0%B0%D1%81%D0%BF%D0%BE%D1%80%D1%82.pdf#page=4",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МВОТ-К-64-4-Т-2-64-SC-8",
+      "brand": "Volsip",
+      "url": "https://volsip.ru/images/docs/Volsip/%D0%9C%D0%92%D0%9E%D0%A2-%D0%9A-64-4-%D0%A2._%D0%9F%D0%B0%D1%81%D0%BF%D0%BE%D1%80%D1%82.pdf#page=4",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МВОТ-К-64-4-Т-1-32-FC-8",
+      "brand": "Volsip",
+      "url": "https://volsip.ru/images/docs/Volsip/%D0%9C%D0%92%D0%9E%D0%A2-%D0%9A-64-4-%D0%A2._%D0%9F%D0%B0%D1%81%D0%BF%D0%BE%D1%80%D1%82.pdf#page=4",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МВОТ-К-64-4-Т-2-64-FC-8",
+      "brand": "Volsip",
+      "url": "https://volsip.ru/images/docs/Volsip/%D0%9C%D0%92%D0%9E%D0%A2-%D0%9A-64-4-%D0%A2._%D0%9F%D0%B0%D1%81%D0%BF%D0%BE%D1%80%D1%82.pdf#page=4",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МВОТ-5544-33-96",
+      "brand": "Volsip",
+      "url": "https://volsip.ru/images/docs/mvot-5544-33-96._Passport.pdf",
+      "kind": "catalogue"
+    },
+    {
+      "name": "Муфта МВОТ-216-4-Т-1-36",
+      "brand": "Volsip",
+      "url": "https://volsip.ru/images/docs/%D0%9F%D0%98_68121-011-275_%D0%9C%D0%92%D0%9E%D0%A2.pdf#page=7",
       "kind": "catalogue"
     }
   ]
