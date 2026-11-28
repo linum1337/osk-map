@@ -16,16 +16,30 @@ def models(name):
   code=m[1];prefix=re.split(r'[-/(]',code)[0]
   if prefix not in _SKIP and not prefix.endswith('КС') and (any(c.isdigit() for c in code) or code.startswith(('SNR-','SНR-','МОГ-','МТОК-'))):result.append(code)
  return result
+def identity_title(value):
+ """Exclude replacement claims and parenthetical alternate models, not code variants."""
+ text=re.split(r'\b(?:аналог\w*|совместим\w*|замен\w*|analog\w*|compatible|replacement)\b',str(value),maxsplit=1,flags=re.I)[0]
+ spans=[];stack=[]
+ for i,char in enumerate(text):
+  if char=='(':stack.append(i)
+  elif char==')' and stack:
+   start=stack.pop()
+   if not stack and models(text[:start]) and models(text[start+1:i]):spans.append((start,i+1))
+ for start,end in reversed(spans):text=text[:start]+' '+text[end:]
+ return text
+
+def primary_models(value):return models(identity_title(value))[:1]
+
 INDEX={};BY_URL={}
 for entry in ENTRIES:
  BY_URL.setdefault(entry['url'].rstrip('/'),[]).append(entry)
- for model in models(entry['name']):INDEX.setdefault(model,[]).append(entry)
+ for model in primary_models(entry['name']):INDEX.setdefault(model,[]).append(entry)
 _ACCESSORY=re.compile(r'^(?:комплект|набор|кассет|кронштейн|креп[её]ж|зажим|герметик|манжет|уплотн|держател|ввод|гильз|пластин|инструмент|заглуш)',re.I)
 def match(record):
  name=str(record.get('name',''))
  if record.get('category') not in ('Муфты','Кроссы и боксы') or _ACCESSORY.search(name) or not re.search(r'муфта|closure|fosc|мвот|мток',name,re.I):return None
  exact=BY_URL.get(str(record.get('url','')).rstrip('/'),[])
- candidates=exact or [entry for model in models(name+' '+str(record.get('sku',''))) if not model.startswith(('GJS-','GРJ-','GPJ-','FОSС-','FOSC-')) for entry in INDEX.get(model,[])]
+ candidates=exact or [entry for model in (primary_models(name) or primary_models(record.get('sku',''))) if not model.startswith(('GJS-','GРJ-','GPJ-','FОSС-','FOSC-')) for entry in INDEX.get(model,[])]
  # Exact whole model tokens, including the full variant; never a shorter family prefix.
  if not candidates:return None
  brands={entry['brand'] for entry in candidates if entry.get('brand')}
