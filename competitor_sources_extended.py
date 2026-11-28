@@ -131,9 +131,9 @@ def component_offer(record,soup):
    if offer.find_parent(attrs={'itemtype':re.compile(r'/Product$')}) is not product:continue
    nodes=[n for n in offer.select('[itemprop="price"]') if n.find_parent(attrs={'itemtype':re.compile(r'/Offer$')}) is offer and n.find_parent(attrs={'itemtype':re.compile(r'/Product$')}) is product]
    if len(nodes)!=1:continue
-   currency=offer.select_one('[itemprop="priceCurrency"]')
-   if currency is None:continue
-   code=currency.get('content') or c.text(currency)
+   currencies=[n for n in offer.select('[itemprop="priceCurrency"]') if n.find_parent(attrs={'itemtype':re.compile(r'/Offer$')}) is offer and n.find_parent(attrs={'itemtype':re.compile(r'/Product$')}) is product]
+   if len(currencies)!=1:continue
+   currency=currencies[0];code=currency.get('content') or c.text(currency)
    if code not in ('RUB','RUR','USD','EUR'):continue
    value=c.price('Цена на странице',nodes[0].get('content') or c.text(nodes[0]),currency=code)
    if value and value not in values:values.append(value)
