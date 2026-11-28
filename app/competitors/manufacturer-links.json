@@ -258,6 +258,22 @@
       ],
       "site": "https://shop.nag.ru/",
       "brandOnly": true
+    },
+    {
+      "id": "huatel",
+      "name": "Huatel",
+      "aliases": [
+        "Huatel"
+      ],
+      "brandOnly": true
+    },
+    {
+      "id": "ztong",
+      "name": "Ztong",
+      "aliases": [
+        "Ztong"
+      ],
+      "brandOnly": true
     }
   ],
   "entries": [

@@ -1,10 +1,12 @@
 """Declared manufacturers/brands and verified product links, never inferred origin."""
 import json,re
+import competitor_closure_match as closure_reference
+from urllib.parse import urlsplit
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 DATA=json.loads((ROOT/'app/competitors/manufacturer-links.json').read_text())
 MAKERS={m['id']:m for m in DATA['manufacturers']}
-_VERSION='manufacturer-v2'
+_VERSION='manufacturer-v3-closures'
 def norm(text):return re.sub(r'[^a-zа-я0-9]','',str(text).casefold().replace('ё','е'))
 _ALIASES={}
 for maker in MAKERS.values():
@@ -62,7 +64,7 @@ def read_claims(record,soup):
 def manufacturer_link(record,key):
  # Exact manufacturer articles have priority over series-name matching.
  articles=[]
- for value in [record.get('sku',''),record.get('name','')]:
+ for value in [record.get('sku',''),record.get('name',''),str(record.get('url','')).replace('_','-')]:
   articles+=re.findall(r'(?<!\d)\d{6}-\d{5}(?!\d)',str(value))
  urls={DATA['ssdArticles'][a] for a in articles if a in DATA['ssdArticles']}
  if len(urls)==1 and (not key or key=='ssd'):return 'ssd',next(iter(urls)),'product'
@@ -115,7 +117,7 @@ def enrich(record):
  evidence='supplier-card' if raw or brand else ''
  if not maker:
   # Only an explicit factory/brand name in the product title/category is used.
-  label=str(out.get('name',''))+' '+str(out.get('categoryPath',''))
+  label=str(out.get('name',''))+' '+str(out.get('categoryPath',''))+' '+str(out.get('sku',''))
   for alias,key in _ALIASES.items():
    if len(alias)<4:continue
    if alias in norm(label):
@@ -126,12 +128,26 @@ def enrich(record):
    for key,pattern in _SHORT:
     if pattern.search(label):maker=key;break
   if maker:evidence='supplier-title'
+ if not maker and not raw and not brand and out.get('provider')=='nag' and re.search(r'/product/\d+\.snr[-.]',out.get('url',''),re.I):
+  maker='snr';brand='SNR';evidence='supplier-product-code'
  if out.get('provider')=='osk' and '/kabel-osk/' in out.get('url',''):maker='osk';brand='ОСК';evidence='supplier-category'
  match=cable_mark_match(out) if not raw and (not maker or maker=='altay') else None
  if match and (not maker or maker==match['maker']):
   maker=match['maker'];evidence='reference-mark'
  else:match=None
+ closure=closure_reference.match(out)
+ for field in ['closureReferenceUrl','closureReferenceName']:out.pop(field,None)
+ if closure:
+  closure_key=resolve(closure['brand'])
+  compatible=closure_key and (not raw or resolve(raw)==closure_key) and (not brand or resolve(brand)==closure_key) and (not maker or maker==closure_key)
+  if compatible:
+   maker=closure_key;evidence='reference-closure-model'
+   out.update(closureReferenceUrl=closure['url'],closureReferenceName=closure['name'])
+  else:closure=None
  key,url,kind=manufacturer_link(out,maker)
+ if closure and closure['url'] and MAKERS.get(maker,{}).get('site') and urlsplit(closure['url']).hostname==urlsplit(MAKERS[maker]['site']).hostname:
+  url=closure['url'];kind='product'
+
  if match:
   url=match['url'];kind='family' if url else '';out['manufacturerMatchedMark']=match['mark']
  else:out.pop('manufacturerMatchedMark',None)
