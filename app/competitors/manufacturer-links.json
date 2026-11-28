@@ -274,6 +274,17 @@
         "Ztong"
       ],
       "brandOnly": true
+    },
+    {
+      "id": "ksc",
+      "name": "KSC",
+      "aliases": [
+        "KSC"
+      ],
+      "titleAliases": [
+        "KSC"
+      ],
+      "brandOnly": true
     }
   ],
   "entries": [

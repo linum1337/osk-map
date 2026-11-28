@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 DATA=json.loads((ROOT/'app/competitors/manufacturer-links.json').read_text())
 MAKERS={m['id']:m for m in DATA['manufacturers']}
-_VERSION='manufacturer-v4-closure-evidence'
+_VERSION='manufacturer-v5-closure-brands'
 def norm(text):return re.sub(r'[^a-zа-я0-9]','',str(text).casefold().replace('ё','е'))
 _ALIASES={}
 for maker in MAKERS.values():
@@ -16,6 +16,8 @@ _BRAND_ONLY={norm(x) for x in ['COVLINE','SNR','NTSS','СКО','NETLAN','REXANT'
 _COUNTRIES={'китай':'Китай','кнр':'Китай','china':'Китай','россия':'Россия','рф':'Россия','беларусь':'Беларусь','республикабеларусь':'Беларусь'}
 # A short brand is recognised only as a separate word, never from an ambiguous cable code.
 _SHORT=[('ssd',re.compile(r'(?<![а-яa-z0-9])ССД(?![а-яa-z0-9])',re.I)),('snr',re.compile(r'(?<![a-z0-9])SNR(?![a-z0-9])',re.I))]
+for maker in MAKERS.values():
+ for alias in maker.get('titleAliases',[]):_SHORT.append((maker['id'],re.compile(r'(?<![а-яa-z0-9])'+re.escape(alias)+r'(?![а-яa-z0-9])',re.I)))
 def resolve(value):return _ALIASES.get(norm(value),'')
 def declaration(out,key,value):
  value=str(value or '').strip()

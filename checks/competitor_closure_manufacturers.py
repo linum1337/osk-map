@@ -11,6 +11,8 @@ for name,key in [('Муфта МВОТ-3520-41-84-1К12/3Т','volsip'),('Муф�
 assert closure('Муфта МВОТ-3520-41-84-1К12/3Т-999')['manufacturerKey']=='unknown','Full variant, not a shorter prefix'
 assert closure('Муфта МВОТ-3520-41-84-1К12/3Т.2')['manufacturerKey']=='unknown','Unverified dot suffix'
 assert models('Муфта МВОТ-350-К6/3645(1)-1О/4К-6К')!=models('Муфта МВОТ-350-К6/3645(2)-1О/4К-6К')
+assert closure('Муфта LIGHT PON Т8.2 KSC')['brand']=='KSC'
+assert closure('Муфта LIGHT PON Т8.2 KSC')['manufacturer']==''
 assert closure('Муфта GJS-5002')['manufacturerKey']=='unknown','Generic OEM model does not identify a factory'
 assert closure('Комплект ввода для муфты МТОК-В3/216-1КТ3645-К')['manufacturerKey']=='unknown','Accessory is not the referenced closure'
 assert closure('Муфта МВОТ-3520-41-84-1К12/3Т',manufacturerDeclaration='Другой завод')['manufacturer']=='Другой завод'
@@ -25,7 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
  import competitor_catalog as c
  c.init();p=c.make(c.BY_SOURCE['nk'],'https://nk-groupltd.ru/reference-closure-fixture','Муфта HTSC-102');p.update(manufacturerVersion='manufacturer-v2',manufacturerKey='unknown',manufacturerLabel='Не указан',prices=[c.price('Цена','500',currency='RUB')])
  with c.crm_store.connect() as db:
-  db.execute('insert or replace into competitor_products values(?,?,?,?,?,?,?,?)',(p['id'],p['provider'],p['category'],p['name'],'',json.dumps(p),1,p['checkedAt']));db.execute('insert or replace into competitor_makers values(?,?,?)',(p['id'],'unknown','Не указан'));db.execute("delete from competitor_migrations where id='manufacturer-v4-closure-evidence'")
+  db.execute('insert or replace into competitor_products values(?,?,?,?,?,?,?,?)',(p['id'],p['provider'],p['category'],p['name'],'',json.dumps(p),1,p['checkedAt']));db.execute('insert or replace into competitor_makers values(?,?,?)',(p['id'],'unknown','Не указан'));db.execute("delete from competitor_migrations where id='manufacturer-v5-closure-brands'")
   history=db.execute('select count(*) from competitor_price_history').fetchone()[0]
  c.init()
  with c.crm_store.connect() as db:
