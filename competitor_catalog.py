@@ -327,6 +327,8 @@ def save(record,connection=None):
      src=BY_SOURCE.get(record['provider'],{})
      if src.get('adapter')=='extended' and not src.get('priceDocument') and src['id']!='kabis':
       record['detailPriceParser']=DETAIL_PRICES
+      if src['id']=='component' and not record['prices'] and not record.get('priceText') and previous.get('detailPriceEvidence')=='own-product-offer':
+       record.update(prices=previous['prices'],checkedAt=previous['checkedAt'],detailPriceEvidence='own-product-offer')
      else:
       record['listingPrices']=record['prices'];record['listingCheckedAt']=record['checkedAt'];record['prices']=previous.get('prices',[]);record['checkedAt']=previous['checkedAt']
    if listing_update:

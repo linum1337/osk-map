@@ -118,6 +118,27 @@ def listing(src,url,html):
  # Catalog-only suppliers can expose the product page as a link-card without a price.
  return list(products.values()),list(dict.fromkeys(links))
 
+def component_offer(record,soup):
+ # Component publishes its own offer as schema.org Product -> Offer.
+ # The nearest Product must be the current item, never a nested recommendation.
+ values=[];heading=soup.select_one('h1')
+ if heading is None or c.norm(c.text(heading))!=c.norm(record['name']):return []
+ for product in soup.select('[itemtype$="/Product"]'):
+  if heading.find_parent(attrs={'itemtype':re.compile(r'/Product$')}) is not product:continue
+  name=product.select_one('h1') or product.select_one('[itemprop="name"]')
+  if name is None or c.norm(name.get('content') or c.text(name))!=c.norm(record['name']):continue
+  for offer in product.select('[itemtype$="/Offer"]'):
+   if offer.find_parent(attrs={'itemtype':re.compile(r'/Product$')}) is not product:continue
+   nodes=[n for n in offer.select('[itemprop="price"]') if n.find_parent(attrs={'itemtype':re.compile(r'/Offer$')}) is offer and n.find_parent(attrs={'itemtype':re.compile(r'/Product$')}) is product]
+   if len(nodes)!=1:continue
+   currency=offer.select_one('[itemprop="priceCurrency"]')
+   if currency is None:continue
+   code=currency.get('content') or c.text(currency)
+   if code not in ('RUB','RUR','USD','EUR'):continue
+   value=c.price('Цена на странице',nodes[0].get('content') or c.text(nodes[0]),currency=code)
+   if value and value not in values:values.append(value)
+ return values if len(values)==1 else []
+
 def details(src,record,html):
  soup=BeautifulSoup(html,'html.parser')
  if blocked(soup):raise PermissionError('Public browser verification required')
@@ -126,7 +147,7 @@ def details(src,record,html):
  # Structured Product must have matching identity and actual Offer, never global recommendations.
  product=None
  for node in soup.select('[itemtype$="/Product"]'):
-  name=node.select_one('[itemprop="name"]');value=(name.get('content') or c.text(name)) if name else ''
+  name=node.select_one('h1') or node.select_one('[itemprop="name"]');value=(name.get('content') or c.text(name)) if name else ''
   if c.norm(value)==c.norm(title) and node.select_one('[itemprop="offers"]'):product=node;break
  if product is None:
   for selector in ['.item_main_info','.product-detail','.product-card-detail','.product-info','#product','.product-page','article.node-product','.product-full']:
@@ -138,6 +159,9 @@ def details(src,record,html):
  out={**record,'properties':{},'detailCheckedAt':c.now(),'detailPriceParser':c.DETAIL_PRICES}
  # Generic detail wrappers may contain recommendations: keep exact catalogue-card offers.
  # Detail-only prices require a dedicated source adapter with verified product identity.
+ if src['id']=='component':
+  own=component_offer(record,soup)
+  if own:out.update(prices=own,checkedAt=c.now(),detailPriceEvidence='own-product-offer',priceText='')
  # Keep scoped catalogue offers when a detail page does not expose prices (e.g. dynamic pricing).
  for row in product.select('tr, [itemprop="additionalProperty"]'):
   if row.get('itemprop')=='additionalProperty':cells=[row.select_one('[itemprop="name"]'),row.select_one('[itemprop="value"]')]
