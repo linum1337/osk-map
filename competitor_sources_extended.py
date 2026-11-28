@@ -26,7 +26,7 @@ PROFILES={
  'kabco':('[itemtype$="/Product"]','.item-title a, .js-notice-block__title','.price[data-value], .price_value'),
  'bazis':('[itemtype$="/Product"]','.catalog-block__info-title a','.price__new-val'),
  'anlan':('.product-item, .product','.product_name a, .product-name a, a.name','.price'),
- 'linesv':('.shop-item, .product-item, .product','.name a, .product-title a, h3 a','.price'),
+ 'linesv':('#block-system-main .views-row','.views-field-title a','[itemprop="price"]'),
  'skeo':('#yoo-zoo .jbzoo-item-teaser','h3.item-title a','.item-price .price, [itemprop="price"]'),
  'kabis':('article, [data-product-id]','a[href*="/product/"]','[data-price], .price'),
  'etm':('[class*="listItem-item"]','a[href*="/cat/nn/"]','[data-testid^="catalog-list-item-price-details-"]:not([data-testid$="-unit"]), [data-testid^="catalog-list-item-price560-"]:not([data-testid$="-unit"])'),
