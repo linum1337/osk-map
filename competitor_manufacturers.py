@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 DATA=json.loads((ROOT/'app/competitors/manufacturer-links.json').read_text())
 MAKERS={m['id']:m for m in DATA['manufacturers']}
-_VERSION='manufacturer-v5-closure-brands'
+_VERSION='manufacturer-v6-closure-identity'
 def norm(text):return re.sub(r'[^a-zа-я0-9]','',str(text).casefold().replace('ё','е'))
 _ALIASES={}
 for maker in MAKERS.values():
@@ -111,15 +111,20 @@ def enrich(record):
    out.setdefault('brandDeclaration',out['manufacturer']);out.setdefault('manufacturerPrevious',out['manufacturer'])
   out['manufacturer']=''
  for key,value in (out.get('properties') or {}).items():declaration(out,key,value)
+ # Derived labels are recalculated; they must not become supplier declarations.
+ if out.get('manufacturerEvidence') in ('supplier-title','reference-closure-model','supplier-product-code','supplier-category','reference-mark','official-article') and not out.get('brandDeclaration'):
+  out.pop('brand',None)
+ out['manufacturer']=''
  raw=out.get('manufacturerDeclaration','');brand=out.get('brandDeclaration',out.get('brand',''))
  if norm(raw) in _COUNTRIES:
   out.update(originCountry=_COUNTRIES[norm(raw)],originEvidence='supplier-card');raw='';out.pop('manufacturerDeclaration',None)
  if brand:out['brand']=brand
- maker=resolve(raw) or resolve(brand)
+ maker=resolve(raw) if raw else resolve(brand)
  evidence='supplier-card' if raw or brand else ''
- if not maker:
+ if not maker and not raw and not brand:
   # Only an explicit factory/brand name in the product title/category is used.
   label=str(out.get('name',''))+' '+str(out.get('categoryPath',''))+' '+str(out.get('sku',''))
+  if out.get('category') in ('Муфты','Кроссы и боксы'):label=closure_reference.identity_title(label)
   for alias,key in _ALIASES.items():
    if len(alias)<4:continue
    if alias in norm(label):
@@ -146,7 +151,10 @@ def enrich(record):
    maker=closure_key;evidence='reference-closure-model'
    out.update(closureReferenceUrl=closure['url'],closureReferenceName=closure['name'])
   else:closure=None
- key,url,kind=manufacturer_link(out,maker)
+ link_record=out
+ if out.get('category') in ('Муфты','Кроссы и боксы'):
+  link_record={**out,'name':closure_reference.identity_title(out.get('name','')),'sku':closure_reference.identity_title(out.get('sku',''))}
+ key,url,kind=manufacturer_link(link_record,maker) if maker or not (raw or brand) else ('','','')
  if closure and closure['url'] and MAKERS.get(maker,{}).get('site') and urlsplit(closure['url']).hostname==urlsplit(MAKERS[maker]['site']).hostname:
   url=closure['url'];kind=closure.get('kind','product')
 
@@ -154,7 +162,8 @@ def enrich(record):
   url=match['url'];kind='family' if url else '';out['manufacturerMatchedMark']=match['mark']
  else:out.pop('manufacturerMatchedMark',None)
  if key=='ssd' and url:
-  maker=key;raw=MAKERS[key]['name'];out['manufacturerDeclaration']=raw;evidence='official-article'
+  maker=key
+  if not closure:evidence='official-article'
  out['manufacturerProductUrl']='';out['brandProductUrl']='';out['manufacturerLinkKind']='';out['brandLinkKind']=''
  if maker:
   m=MAKERS[maker];label=m['name']
@@ -173,7 +182,7 @@ def enrich(record):
    # Explicit private labels in the supplier title remain brands, not named factories.
    if not brand:
     for value in ['COVLINE','NTSS','NETLAN','REXANT','NIKOLAN','NIKOMAX','PROconnect','Hyperline','Cabeus','LANSET']:
-     if re.search(r'(?<![a-zа-я0-9])'+re.escape(value)+r'(?![a-zа-я0-9])',str(out.get('name','')),re.I):brand=value;break
+     if re.search(r'(?<![a-zа-я0-9])'+re.escape(value)+r'(?![a-zа-я0-9])',closure_reference.identity_title(out.get('name','')),re.I):brand=value;break
    out['brand']=brand;label=(brand+' (бренд)') if brand else 'Не указан';key='brand:'+norm(brand) if brand else 'unknown'
   out.update(manufacturerKey=key,manufacturerLabel=label,manufacturerEvidence=evidence)
  if out.get('brand') and out.get('provider')=='nag' and resolve(out['brand'])=='snr':out.update(brandProductUrl=out['url'],brandLinkKind='product')
