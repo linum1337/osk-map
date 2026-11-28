@@ -11,6 +11,7 @@ import competitor_search as search
 import competitor_manufacturers as makers
 from closure_prices import money,now,text,norm
 LANSET_PARSER='lanset-product-offers-v2'
+DETAIL_PRICES='scoped-catalogue-offers-v1'
 ROOT=Path(__file__).resolve().parent
 SOURCES=json.loads((ROOT/'competitor_sources.json').read_text());BY_SOURCE={s['id']:s for s in SOURCES}
 PRESENCE=json.loads((ROOT/'competitor_presence.json').read_text())
@@ -263,6 +264,22 @@ def init():
     c.execute('DELETE FROM competitor_price_history WHERE product_id=?',(id,))
    c.execute('INSERT INTO competitor_migrations VALUES(?,?)',(LANSET_PARSER,now()))
  with crm_store.connect() as c:
+  if not c.execute('SELECT 1 FROM competitor_migrations WHERE id=?',(DETAIL_PRICES,)).fetchone():
+   for id,payload in c.execute('SELECT id,payload FROM competitor_products').fetchall():
+    p=json.loads(payload);src=BY_SOURCE.get(p.get('provider'),{})
+    if src.get('adapter')!='extended' or src.get('priceDocument') or src.get('id')=='kabis' or not p.get('detailCheckedAt') or p.get('catalogueParser')!='extended-v1' or p.get('detailPriceParser')==DETAIL_PRICES:continue
+    reason='Unverified generic detail wrapper offers'
+    c.execute('INSERT INTO competitor_price_quarantine(product_id,kind,payload,reason,quarantined) VALUES(?,?,?,?,?)',(id,'product',payload,reason,now()))
+    for seq,checked,prices,fingerprint in c.execute('SELECT seq,checked,prices,fingerprint FROM competitor_price_history WHERE product_id=?',(id,)).fetchall():
+     c.execute('INSERT INTO competitor_price_quarantine(product_id,kind,payload,reason,quarantined) VALUES(?,?,?,?,?)',(id,'history',json.dumps(dict(seq=seq,checked=checked,prices=json.loads(prices),fingerprint=fingerprint),ensure_ascii=False),reason,now()))
+    c.execute('DELETE FROM competitor_price_history WHERE product_id=?',(id,))
+    p['prices']=p.pop('listingPrices',[]);p['detailPriceParser']=DETAIL_PRICES
+    if p.get('listingCheckedAt'):p['checkedAt']=p['listingCheckedAt']
+    c.execute('UPDATE competitor_products SET payload=?,has_price=? WHERE id=?',(json.dumps(p,ensure_ascii=False),int(bool(p['prices'])),id))
+    raw=json.dumps(p['prices'],ensure_ascii=False,sort_keys=True);fingerprint=hashlib.sha256(raw.encode()).hexdigest()
+    c.execute('INSERT INTO competitor_price_history(product_id,checked,prices,fingerprint) VALUES(?,?,?,?)',(id,p.get('checkedAt'),raw,fingerprint))
+   c.execute('INSERT INTO competitor_migrations VALUES(?,?)',(DETAIL_PRICES,now()))
+ with crm_store.connect() as c:
   for id,name,path,payload in c.execute('SELECT id,name,category,payload FROM competitor_products').fetchall():
    p=json.loads(payload);group=category(name,p.get('categoryPath',''))
    if group!=path:
@@ -299,7 +316,11 @@ def save(record,connection=None):
    if not record.get('detailCheckedAt'):
     record['properties']=previous.get('properties',{});record['manufacturer']=previous.get('manufacturer','');record['detailCheckedAt']=previous.get('detailCheckedAt');record['sku']=record['sku'] or previous.get('sku','')
     if previous.get('detailCheckedAt'):
-     record['listingPrices']=record['prices'];record['prices']=previous.get('prices',[]);record['checkedAt']=previous['checkedAt']
+     src=BY_SOURCE.get(record['provider'],{})
+     if src.get('adapter')=='extended' and not src.get('priceDocument') and src['id']!='kabis':
+      record['detailPriceParser']=DETAIL_PRICES
+     else:
+      record['listingPrices']=record['prices'];record['listingCheckedAt']=record['checkedAt'];record['prices']=previous.get('prices',[]);record['checkedAt']=previous['checkedAt']
    if listing_update:
     for field in ['manufacturerDeclaration','brandDeclaration','originCountry','originEvidence']:
      if field not in record and field in previous:record[field]=previous[field]

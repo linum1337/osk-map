@@ -135,8 +135,9 @@ def details(src,record,html):
  if product is None:raise ValueError('Current product scope missing')
  selector=PROFILES[src['id']][2];prices=get_prices(product,selector)
  if not prices:prices=get_prices(product,'[itemprop="price"]')
- out={**record,'properties':{},'checkedAt':c.now(),'detailCheckedAt':c.now()}
- if prices:out['prices']=prices
+ out={**record,'properties':{},'detailCheckedAt':c.now(),'detailPriceParser':c.DETAIL_PRICES}
+ # Generic detail wrappers may contain recommendations: keep exact catalogue-card offers.
+ # Detail-only prices require a dedicated source adapter with verified product identity.
  # Keep scoped catalogue offers when a detail page does not expose prices (e.g. dynamic pricing).
  for row in product.select('tr, [itemprop="additionalProperty"]'):
   if row.get('itemprop')=='additionalProperty':cells=[row.select_one('[itemprop="name"]'),row.select_one('[itemprop="value"]')]
