@@ -12,7 +12,7 @@ def code_text(value):
  text=re.sub(r'(?<=\))(?=МИНИ\b)',' ',text)
  return re.sub(r'\s*([/-])\s*',r'\1',text)
 _CODE=re.compile(r'(?<![А-ЯA-Z0-9])((?:МОКС\s+)?[А-ЯA-Z]{2,12}[А-ЯA-Z0-9]*(?:(?:[-/][А-ЯA-Z0-9]+)|(?:\([А-ЯA-Z0-9]{1,4}\)))+)(?![А-ЯA-Z0-9./-])')
-_HEAD=re.compile(r'(?<![А-ЯA-Z0-9])(?:МОКС\s+)?[А-ЯA-Z]{2,12}[А-ЯA-Z0-9]*[-/][А-ЯA-Z0-9]+')
+_HEAD=re.compile(r'(?<![А-ЯA-Z0-9])(?:МОКС\s+)?[А-ЯA-Z]{2,12}[А-ЯA-Z0-9]*(?:[-/][А-ЯA-Z0-9]+)+')
 _SKIP={'IP','КС','КК','КТ','КУ','КДЗС','КД','ГОСТ'}
 def models(name):
  result=[]
@@ -20,9 +20,11 @@ def models(name):
   code=m[1];prefix=re.split(r'[-/(]',code)[0]
   if prefix not in _SKIP and not prefix.endswith('КС') and (any(c.isdigit() for c in code) or code.startswith(('SNR-','SНR-','МОГ-','МТОК-'))):result.append(code)
  return result
+def brand_title(value):return re.split(r'\b(?:аналог\w*|совместим\w*|замен\w*|analog\w*|compatible|replacement)\b',str(value),maxsplit=1,flags=re.I)[0]
+
 def identity_title(value):
  """Exclude replacement claims and parenthetical alternate models, not code variants."""
- text=re.split(r'\b(?:аналог\w*|совместим\w*|замен\w*|analog\w*|compatible|replacement)\b',str(value),maxsplit=1,flags=re.I)[0]
+ text=brand_title(value)
  spans=[];stack=[]
  for i,char in enumerate(text):
   if char=='(':stack.append(i)

@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 DATA=json.loads((ROOT/'app/competitors/manufacturer-links.json').read_text())
 MAKERS={m['id']:m for m in DATA['manufacturers']}
-_VERSION='manufacturer-v8-closure-families'
+_VERSION='manufacturer-v9-multipart-closures'
 def norm(text):return re.sub(r'[^a-zа-я0-9]','',str(text).casefold().replace('ё','е'))
 _ALIASES={}
 for maker in MAKERS.values():
@@ -59,6 +59,13 @@ def read_claims(record,soup):
     if node.find_parent(class_=re.compile(r'recommend|viewed|similar|catalog_item')):continue
     value=node.get('content') or node.get_text(' ',strip=True)
     if value and len(value)<150:declaration(out,'бренд',value);break
+ # A product breadcrumb explicitly groups SKP closures by the declared maker.
+ if provider=='skp':
+  heading=soup.select_one('h1')
+  if heading is not None and norm(heading.get_text(' ',strip=True))==norm(record.get('name','')):
+   for node in soup.select('a.pathway'):
+    match=re.fullmatch(r'Муфты производства\s+(.+)',node.get_text(' ',strip=True),re.I)
+    if match and resolve(match[1]):declaration(out,'бренд',match[1]);break
  # Schema manufacturer and brand are separate concepts.
  for key in ['manufacturer','brand']:
   for node in soup.select('[itemprop="'+key+'"]'):
@@ -140,7 +147,7 @@ def enrich(record):
  if not maker and not raw and not brand:
   # Only an explicit factory/brand name in the product title/category is used.
   label=str(out.get('name',''))+' '+str(out.get('categoryPath',''))+' '+str(out.get('sku',''))
-  if out.get('category') in ('Муфты','Кроссы и боксы'):label=closure_reference.identity_title(label)
+  if out.get('category') in ('Муфты','Кроссы и боксы'):label=closure_reference.brand_title(label)
   for alias,key in _ALIASES.items():
    if len(alias)<4:continue
    if alias in norm(label):

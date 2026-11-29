@@ -20,6 +20,8 @@ assert not m.read_claims(dict(name='Другой товар',provider='kdds'),Be
 assert not m.read_claims(dict(name='Муфта NL-FTTH-08',provider='kdds'),BeautifulSoup(html.replace('NetLink','-'),'html.parser')).get('brandDeclaration')
 html='<h1>Муфта МВОТ-350</h1><table class="woocommerce-product-attributes"><tr><th><span>Бренд</span></th><td><p><a>VolSip</a></p></td></tr></table>'
 claim=m.read_claims(dict(name='Муфта МВОТ-350',provider='yotta'),BeautifulSoup(html,'html.parser'));assert claim['brandDeclaration']=='VolSip'
+html='<h1>Муфта МОКС КТ-Д7</h1><a class="pathway">Муфты производства Инсталл</a><nav><a>Муфты производства ССД</a></nav>'
+claim=m.read_claims(dict(name='Муфта МОКС КТ-Д7',provider='skp'),BeautifulSoup(html,'html.parser'));assert m.resolve(claim['brandDeclaration'])=='install'
 with tempfile.TemporaryDirectory() as tmp:
  os.environ.update(DATA_DIR=tmp,APP_USER='admin',APP_PASSWORD='maker-fixture-password')
  import server,competitor_catalog as c

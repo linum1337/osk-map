@@ -293,13 +293,13 @@ def init():
     c.execute('INSERT OR REPLACE INTO competitor_search VALUES(?,?,?,?)',(id,body,name,sku))
    c.execute('INSERT INTO competitor_migrations VALUES(?,?)',('manufacturer-v2',now()))
  with crm_store.connect() as c:
-  if not c.execute("SELECT 1 FROM competitor_migrations WHERE id='manufacturer-v8-closure-families'").fetchone():
+  if not c.execute("SELECT 1 FROM competitor_migrations WHERE id='manufacturer-v9-multipart-closures'").fetchone():
    for id,payload in c.execute("SELECT id,payload FROM competitor_products WHERE category IN ('Муфты','Кроссы и боксы')").fetchall():
     p=makers.enrich(json.loads(payload));c.execute('UPDATE competitor_products SET payload=? WHERE id=?',(json.dumps(p,ensure_ascii=False),id))
     c.execute('INSERT OR REPLACE INTO competitor_makers VALUES(?,?,?)',(id,p['manufacturerKey'],p['manufacturerLabel']))
     body,name,sku=search.document(p,BY_SOURCE.get(p['provider'],{}).get('name',''))
     c.execute('INSERT OR REPLACE INTO competitor_search VALUES(?,?,?,?)',(id,body,name,sku))
-   c.execute('INSERT INTO competitor_migrations VALUES(?,?)',('manufacturer-v8-closure-families',now()))
+   c.execute('INSERT INTO competitor_migrations VALUES(?,?)',('manufacturer-v9-multipart-closures',now()))
  with crm_store.connect() as c:
   if not c.execute("SELECT 1 FROM competitor_migrations WHERE id='search-v3'").fetchone():
    for id,payload in c.execute('SELECT id,payload FROM competitor_products').fetchall():
