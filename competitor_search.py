@@ -65,3 +65,36 @@ def highlights(record,words,provider=''):
   spans=ranges(value,words)
   if spans:result.append({'key':key,'label':label,'text':value,'ranges':spans})
  return result
+
+
+def literal_map(value):
+ out=[];positions=[]
+ for i,char in enumerate(str(value or '')):
+  for char in unicodedata.normalize('NFKC',char).casefold().replace('ё','е').translate(_VISUAL):
+   if char in '–—−':char='-'
+   if char.isspace():
+    if not out or out[-1]==' ':continue
+    char=' '
+   out.append(char);positions.append((i,i+1))
+ if out and out[-1]==' ':out.pop();positions.pop()
+ return ''.join(out),positions
+
+def strict_pattern(query):
+ parts=literal_map(query)[0].split()
+ if not parts or not any(c.isalnum() for c in ''.join(parts)):return ()
+ return tuple(re.compile((r'(?<![^\W_])' if part[0].isalnum() else '')+re.escape(part)+(r'(?![^\W_])' if part[-1].isalnum() else '')) for part in dict.fromkeys(parts))
+
+def strict_highlights(record,patterns):
+ if not patterns:return []
+ result=[];found=set()
+ for key,label,value in [('name','Товар',record.get('name','')),('sku','Артикул',record.get('sku',''))]:
+  text,mapping=literal_map(value);spans=[]
+  for i,pattern in enumerate(patterns):
+   for match in pattern.finditer(text):
+    found.add(i);spans.append([mapping[match.start()][0],mapping[match.end()-1][1]])
+  merged=[]
+  for lo,hi in sorted(spans):
+   if merged and lo<=merged[-1][1]:merged[-1][1]=max(hi,merged[-1][1])
+   else:merged.append([lo,hi])
+  if merged:result.append(dict(key=key,label=label,text=str(value),ranges=merged))
+ return result if len(found)==len(patterns) else []
