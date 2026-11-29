@@ -295,6 +295,27 @@
       ],
       "site": "https://install-ltd.ru/",
       "brandOnly": true
+    },
+    {
+      "id": "netlink",
+      "name": "NetLink",
+      "aliases": [
+        "НетЛинк"
+      ],
+      "site": "https://netlink24.ru/",
+      "brandOnly": true
+    },
+    {
+      "id": "kss",
+      "name": "КСС",
+      "aliases": [
+        "Комплексные системы и сети"
+      ],
+      "titleAliases": [
+        "КСС"
+      ],
+      "site": "https://komss.ru/",
+      "brandOnly": true
     }
   ],
   "entries": [
@@ -5449,6 +5470,423 @@
       "brand": "Volsip",
       "url": "https://volsip.ru/images/docs/%D0%9F%D0%98_68121-011-275_%D0%9C%D0%92%D0%9E%D0%A2.pdf#page=7",
       "kind": "catalogue"
+    },
+    {
+      "name": "Муфта NL-FTTH-04",
+      "brand": "NetLink",
+      "url": "https://netlink24.ru/shop/epon-oborudovanie/nl-ftth-04"
+    },
+    {
+      "name": "Муфта NL-FTTH-08",
+      "brand": "NetLink",
+      "url": "https://netlink24.ru/shop/epon-oborudovanie/nl-ftth-08"
+    },
+    {
+      "name": "Муфта NL-FTTH-16",
+      "brand": "NetLink",
+      "url": "https://netlink24.ru/shop/epon-oborudovanie/nl-ftth-16"
+    },
+    {
+      "name": "Муфта МВОТ-350-К6/3645(1)-ПРПЛ20SC-1О/4К-4К оптическая тупиковая",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/mufta-mvot-350-k636451-prpl20sc-1o4k-4k-opticheskaya-tupikovaya/"
+    },
+    {
+      "name": "Муфта МВОТ-350-К2/3645(1)-ПРПЛ20SC-1О/4К-4К оптическая тупиковая",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/mufta-mvot-350-k236451-prpl20sc-1o4k-4k-opticheskaya-tupikovaya/"
+    },
+    {
+      "name": "ОПТИЧЕСКАЯ КРОСС МУФТА МВОТ-500-К3/3645(1)-ПРПЛ36SC-1О/4К-6К ТУПИКОВАЯ",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-kross-mufta-mvot-500-k336451-prpl36sc-1o4k-6k-tupikovaya/"
+    },
+    {
+      "name": "Оптическая муфта МВОТ-350-К4/8412(1)-1О-4К оптическая тупиковая",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-mufta-mvot-350-k484121-1o-4k-opticheskaya-tupikovaya/"
+    },
+    {
+      "name": "МУФТА МВОТ-350-К6/3645(1)-1О/4К-6К ОПТИЧЕСКАЯ ТУПИКОВАЯ",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/mufta-mvot-350-k636451-1o4k-6k-opticheskaya-tupikovaya/"
+    },
+    {
+      "name": "МВОТ-500-Г-К6/3645(1)-1О/4К(2Ш)-4К-КИП1/2Б (грунтовое исполнение, 1 овальный ввод/4 мини-ввода (2 штуцера под броню)/, 4 круглых ввода)",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/mvot-500-g-k636451-1o4k2sh-4k-kip12b-gruntovoe-ispolnenie-1-ovalnyy-vvod4-mini-vvoda-2-shtuczera-pod-bronyu-4-kruglyh-vvoda/"
+    },
+    {
+      "name": "ОПТИЧЕСКАЯ КРОСС МУФТА МВОТ-500-К3/3645(3)-ПРПЛ36SC-1О/4К-6К ТУПИКОВАЯ",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-kross-mufta-mvot-500-k336453-prpl36sc-1o4k-6k-tupikovaya/"
+    },
+    {
+      "name": "Оптическая муфта МВОТ-260-К2/КВВ1645(2)-1О/2К",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-mufta-mvot-260-k2kvv16452-1o2k/"
+    },
+    {
+      "name": "Оптическая муфта МВОТ-500-К6/3645(1)-1О/4К-6К оптическая тупиковая",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-mufta-mvot-500-k636451-1o4k-6k-opticheskaya-tupikovaya/"
+    },
+    {
+      "name": "Оптическая муфта МВОТ-500-К6/3645(1)-1О/4К-4К оптическая тупиковая",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-mufta-mvot-500-k636451-1o4k-4k-opticheskaya-tupikovaya/"
+    },
+    {
+      "name": "Оптическая муфта МВОТ-450-К6/14424(1)-1О-4К оптическая тупиковая",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-mufta-mvot-450-k6144241-1o-4k-opticheskaya-tupikovaya/"
+    },
+    {
+      "name": "Оптическая муфта МВОТ-400-К6/3645(1)-1О/4К-6К оптическая тупиковая",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-mufta-mvot-400-k636451-1o4k-6k-opticheskaya-tupikovaya/"
+    },
+    {
+      "name": "Оптическая муфта GJS-8004 (GJS-1-D)",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/opticheskaya-mufta-tupikovaya-gjs-1-d-gayka-48-vol"
+    },
+    {
+      "name": "Оптическая муфта GJS-6006 (GJS-M)",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/tupikovaya-opticheskaya-mufta-gjs-6006"
+    },
+    {
+      "name": "Оптическая муфта GJS-7005 (GJS-2-D)",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/opticheskaya-mufta-tupikovaya-gjs-2-d-termousadka-"
+    },
+    {
+      "name": "Оптическая муфта GJS-7001 (GJS-Q)",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/opticheskaya-mufta-tupikovaya-gjs-q-termousadka-96"
+    },
+    {
+      "name": "Тупиковая оптическая муфта GJS-R (144 волокна, с крепежем)",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/opticheskaya-mufta-tupikovaya-gjs-r-termousadka-14"
+    },
+    {
+      "name": "Оптическая муфта GJS-03",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/opticheskaya-mufta-tupikovaya-gjs-03-96-volokon"
+    },
+    {
+      "name": "Оптическая муфта GJS-9002 (GJS-O)",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/gjs-9002-gjs-o"
+    },
+    {
+      "name": "Тупиковая оптическая муфта GJS-5002 для сетей доступа FTTH (планка SC)",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/2215"
+    },
+    {
+      "name": "Оптическая муфта GP-B-mini",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/gp-b-mini"
+    },
+    {
+      "name": "Оптическая муфта GJS-6007 (GJS-A)",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/prokhodnaya-opticheskaya-mufta-gjs-6007"
+    },
+    {
+      "name": "Оптическая муфта GP-A",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/kross-mufta-gp-d"
+    },
+    {
+      "name": "Оптическая муфта GJS-6007 (GJS-A) (уценка)",
+      "brand": "NetLink",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-proizvodstvo-kitay/opticheskaya_mufta_gjs_6007_gjs_a_utsenka"
+    },
+    {
+      "name": "Муфта-кросс МКО-К6/А-8FC(ST)-ФТ8х3",
+      "brand": "ССД",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-rossiyskogo-proizvodstva/mufty-krossy-/mufta-kross-mko-k6a-8fcst-ft8kh3-fiting-8kh30-mm"
+    },
+    {
+      "name": "Муфта-кросс МКО-Л6/А-8FC(ST)-ФТ8х3",
+      "brand": "ССД",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-rossiyskogo-proizvodstva/mufty-krossy-/mufta-kross-mko-l6a-8fcst-ft8kh3"
+    },
+    {
+      "name": "Муфта-кросс МКО-Л6/А-8SC-ФТ8х3",
+      "brand": "ССД",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-rossiyskogo-proizvodstva/mufty-krossy-/mufta-kross-mko-l6a-8sc-ft8kh3-fiting-8kh30-mm"
+    },
+    {
+      "name": "Муфта-кросс МКО-В3/CМ3-4/4SC-4SC-4SC/APC-4SC/APC-4ФТ4х3",
+      "brand": "ССД",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-rossiyskogo-proizvodstva/mufty-krossy-/mufta-kross-mko-v3cm3-44sc-4sc-4scapc-4scapc-4ft4k"
+    },
+    {
+      "name": "Муфта-кросс МКО-К6/А-8SC-ФТ8х3",
+      "brand": "ССД",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-rossiyskogo-proizvodstva/mufty-krossy-/mufta-kross-mko-k6a-8sc-ft8kh3"
+    },
+    {
+      "name": "Муфта-кросс МКО-К6/CМ3-2/4SC-2SC-2SC/APC-2SC/APC-2ФТ4х3",
+      "brand": "ССД",
+      "url": "https://www.kdds.ru/krossovoe-oborudovanie/mufty-opticheskie/opticheskie-mufty-rossiyskogo-proizvodstva/mufty-krossy-/mufta-kross-mko-k6cm3-24sc-2sc-2scapc-2scapc-2ft4k"
+    }
+  ],
+  "closureFamilies": [
+    {
+      "name": "МОКС РМ-В6",
+      "brand": "INSTALL",
+      "url": "https://www.install-ltd.ru/company/files/Katalog_install_2021.pdf#page=50"
+    },
+    {
+      "name": "МОКС КМ-А4",
+      "brand": "INSTALL",
+      "url": "https://www.install-ltd.ru/company/files/Katalog_install_2021.pdf#page=54"
+    },
+    {
+      "name": "МОКС КТ-А4",
+      "brand": "INSTALL",
+      "url": "https://www.install-ltd.ru/company/files/Katalog_install_2021.pdf#page=55"
+    },
+    {
+      "name": "МОКС ДМ-Б6",
+      "brand": "INSTALL",
+      "url": "https://www.install-ltd.ru/company/files/Katalog_install_2021.pdf#page=56"
+    },
+    {
+      "name": "МОКС ДМ-А2",
+      "brand": "INSTALL",
+      "url": "https://www.install-ltd.ru/company/files/Katalog_install_2021.pdf#page=57"
+    },
+    {
+      "name": "МОКС КТ-К4",
+      "brand": "INSTALL",
+      "url": "https://www.install-ltd.ru/company/files/Katalog_install_2021.pdf#page=58"
+    },
+    {
+      "name": "МОКС КТ-И5",
+      "brand": "INSTALL",
+      "url": "https://www.install-ltd.ru/company/files/Katalog_install_2021.pdf#page=59"
+    },
+    {
+      "name": "ОМТ-В2",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-В3",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-Г3",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-Д3",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-Л6",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-Л7",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-М6",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-М17",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-Р6",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-Р7",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-Ф3",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-Т7",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "ОМТ-Н6",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty-opticheskie-tupikovye-omt-kss"
+    },
+    {
+      "name": "МОК-Т7",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty5"
+    },
+    {
+      "name": "МОК-Ц8",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty5"
+    },
+    {
+      "name": "МОК-С7",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty5"
+    },
+    {
+      "name": "МОК-Г3",
+      "brand": "КСС",
+      "url": "https://komss.ru/catalog/mufty5"
+    },
+    {
+      "name": "ОКМ-18SC/16SC",
+      "brand": "Volsip",
+      "url": "https://volsip.ru/dokumentatsiya/pasporta"
+    },
+    {
+      "name": "МВОТ-К-24",
+      "brand": "Volsip",
+      "url": "https://volsip.ru/dokumentatsiya/pasporta"
+    },
+    {
+      "name": "МВОТ-К-64",
+      "brand": "Volsip",
+      "url": "https://volsip.ru/dokumentatsiya/pasporta"
+    },
+    {
+      "name": "МКО-Ц8",
+      "brand": "ССД",
+      "url": "https://ssd.ru/product/mufta-kross-mko-ts8-a-5sc-2ft16-ssd/"
+    },
+    {
+      "name": "МКО-ЦА12",
+      "brand": "ССД",
+      "url": "https://ssd.ru/product/mufta_kross_opticheskaya_mko_tsa12_s09_k_ssd_130408_00424/"
+    },
+    {
+      "name": "МКО-С7",
+      "brand": "ССД",
+      "url": "https://ssd.ru/product/mufta-kross-mko-s7-72-k-ssd/"
+    },
+    {
+      "name": "МКО-С6",
+      "brand": "ССД",
+      "url": "https://ssd.ru/product/mufta-kross-mko-s6-sm4-2-4sc-10sc-2ft16-ssd/"
+    },
+    {
+      "name": "МКО-У6",
+      "brand": "ССД",
+      "url": "https://ssd.ru/product/mufta-kross-mko-u6-sm4-10sc-ssd/"
+    },
+    {
+      "name": "МКО-Г3",
+      "brand": "ССД",
+      "url": "https://ssd.ru/product/mufta-kross-mko-g3-a-8sc/"
+    },
+    {
+      "name": "МКО-Г4",
+      "brand": "ССД",
+      "url": "https://ssd.ru/product/mufta_kross_mko_g4_s09_36sc_ssd_130408_00336/"
+    },
+    {
+      "name": "МОГ-Т3",
+      "brand": "ССД",
+      "url": "https://ssd.ru/product/mufta-mog-t-3-40-1kb4845/"
+    },
+    {
+      "name": "МОГ-Т4",
+      "brand": "ССД",
+      "url": "https://ssd.ru/product/mufta-mog-t-4-2ft16/"
+    },
+    {
+      "name": "МОГ-Т5",
+      "brand": "ССД",
+      "url": "https://ssd.ru/product/mufta-mog-t5-40-1kb4845-k-ssd/"
+    },
+    {
+      "name": "МОКС КТ-В5",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/catalog/telekommunikatsionnye_seti_1/volokonno_opticheskie_linii_svyazi/mufty_i_krossy/mufty_podvesnye/21820/"
+    },
+    {
+      "name": "МОКС РМ-Б6",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/catalog/telekommunikatsionnye_seti_1/volokonno_opticheskie_linii_svyazi/mufty_i_krossy/mufty_dlya_kabelnoy_kanalizatsii/22086/"
+    },
+    {
+      "name": "МОКС КТ-В7",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/catalog/telekommunikatsionnye_seti_1/volokonno_opticheskie_linii_svyazi/mufty_i_krossy/mufty_podvesnye/21821/"
+    },
+    {
+      "name": "МОКС КТ-Б5",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/catalog/telekommunikatsionnye_seti_1/volokonno_opticheskie_linii_svyazi/mufty_i_krossy/mufty_podvesnye/21819/"
+    },
+    {
+      "name": "МОКС КТ-Р9",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/catalog/telekommunikatsionnye_seti_1/volokonno_opticheskie_linii_svyazi/mufty_i_krossy/mufty_podvesnye/21822/"
+    },
+    {
+      "name": "МОКС ДМ-В3",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/catalog/telekommunikatsionnye_seti_1/volokonno_opticheskie_linii_svyazi/mufty_i_krossy/mufty_podvesnye/21825/"
+    },
+    {
+      "name": "МОКС КМ-Б5",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/catalog/telekommunikatsionnye_seti_1/volokonno_opticheskie_linii_svyazi/mufty_i_krossy/mufty_podvesnye/21823/"
+    },
+    {
+      "name": "МОКС КТ-Т5",
+      "brand": "INSTALL",
+      "url": "https://install-ltd.ru/catalog/telekommunikatsionnye_seti_1/volokonno_opticheskie_linii_svyazi/mufty_i_krossy/mufty_podvesnye/21835/"
+    },
+    {
+      "name": "МВОТ-350",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/mufta-mvot-350-k636451-prpl20sc-1o4k-4k-opticheskaya-tupikovaya/"
+    },
+    {
+      "name": "МВОТ-500",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-kross-mufta-mvot-500-k336451-prpl36sc-1o4k-6k-tupikovaya/"
+    },
+    {
+      "name": "МВОТ-260",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-mufta-mvot-260-k2kvv16452-1o2k/"
+    },
+    {
+      "name": "МВОТ-450",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-mufta-mvot-450-k6144241-1o-4k-opticheskaya-tupikovaya/"
+    },
+    {
+      "name": "МВОТ-400",
+      "brand": "Volsip",
+      "url": "https://yotta.com.ru/product/opticheskaya-mufta-mvot-400-k636451-1o4k-6k-opticheskaya-tupikovaya/"
     }
   ]
 }

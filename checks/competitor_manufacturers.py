@@ -13,6 +13,13 @@ notcountry=m.enrich({**p,'name':'Кабель','sku':'','manufacturerDeclaration
 noisy=m.enrich({**p,'name':'Компрессор','sku':'','properties':{'Производительность м³/час':'Китай'}});assert not noisy.get('originCountry') and noisy['manufacturerKey']=='unknown'
 html='<div class="e-product-info product_card"><table class="e-product-features__table"><tr><td>Производитель</td><td>ССД</td></tr><tr><td>Бренд</td><td>ССД</td></tr></table></div><div itemscope itemtype="http://schema.org/Product"><h1>Другой товар</h1><span itemprop="manufacturer">Чужой завод</span></div>'
 claim=m.read_claims({**p,'provider':'lanset'},BeautifulSoup(html,'html.parser'));assert claim['manufacturerDeclaration']=='ССД' and claim['brandDeclaration']=='ССД'
+# The current Kdds brand lives in the scoped info panel, outside the h1.
+html='<h1>Муфта NL-FTTH-08</h1><div class="catalog_detail"><div class="item_main_info"><div class="brand"><meta itemprop="brand" content="NetLink"></div><div class="catalog_item"><div class="brand"><meta itemprop="brand" content="Wrong"></div></div></div></div>'
+claim=m.read_claims(dict(name='Муфта NL-FTTH-08',provider='kdds'),BeautifulSoup(html,'html.parser'));assert claim['brandDeclaration']=='NetLink'
+assert not m.read_claims(dict(name='Другой товар',provider='kdds'),BeautifulSoup(html,'html.parser')).get('brandDeclaration')
+assert not m.read_claims(dict(name='Муфта NL-FTTH-08',provider='kdds'),BeautifulSoup(html.replace('NetLink','-'),'html.parser')).get('brandDeclaration')
+html='<h1>Муфта МВОТ-350</h1><table class="woocommerce-product-attributes"><tr><th><span>Бренд</span></th><td><p><a>VolSip</a></p></td></tr></table>'
+claim=m.read_claims(dict(name='Муфта МВОТ-350',provider='yotta'),BeautifulSoup(html,'html.parser'));assert claim['brandDeclaration']=='VolSip'
 with tempfile.TemporaryDirectory() as tmp:
  os.environ.update(DATA_DIR=tmp,APP_USER='admin',APP_PASSWORD='maker-fixture-password')
  import server,competitor_catalog as c

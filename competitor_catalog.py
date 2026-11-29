@@ -293,19 +293,19 @@ def init():
     c.execute('INSERT OR REPLACE INTO competitor_search VALUES(?,?,?,?)',(id,body,name,sku))
    c.execute('INSERT INTO competitor_migrations VALUES(?,?)',('manufacturer-v2',now()))
  with crm_store.connect() as c:
-  if not c.execute("SELECT 1 FROM competitor_migrations WHERE id='manufacturer-v7-closure-catalogues'").fetchone():
+  if not c.execute("SELECT 1 FROM competitor_migrations WHERE id='manufacturer-v8-closure-families'").fetchone():
    for id,payload in c.execute("SELECT id,payload FROM competitor_products WHERE category IN ('Муфты','Кроссы и боксы')").fetchall():
     p=makers.enrich(json.loads(payload));c.execute('UPDATE competitor_products SET payload=? WHERE id=?',(json.dumps(p,ensure_ascii=False),id))
     c.execute('INSERT OR REPLACE INTO competitor_makers VALUES(?,?,?)',(id,p['manufacturerKey'],p['manufacturerLabel']))
     body,name,sku=search.document(p,BY_SOURCE.get(p['provider'],{}).get('name',''))
     c.execute('INSERT OR REPLACE INTO competitor_search VALUES(?,?,?,?)',(id,body,name,sku))
-   c.execute('INSERT INTO competitor_migrations VALUES(?,?)',('manufacturer-v7-closure-catalogues',now()))
+   c.execute('INSERT INTO competitor_migrations VALUES(?,?)',('manufacturer-v8-closure-families',now()))
  with crm_store.connect() as c:
-  if not c.execute("SELECT 1 FROM competitor_migrations WHERE id='search-v2'").fetchone():
+  if not c.execute("SELECT 1 FROM competitor_migrations WHERE id='search-v3'").fetchone():
    for id,payload in c.execute('SELECT id,payload FROM competitor_products').fetchall():
     record=json.loads(payload);body,name,sku=search.document(record,BY_SOURCE.get(record['provider'],{}).get('name',''))
     c.execute('INSERT OR REPLACE INTO competitor_search VALUES(?,?,?,?)',(id,body,name,sku))
-   c.execute('INSERT INTO competitor_migrations VALUES(?,?)',('search-v2',now()))
+   c.execute('INSERT INTO competitor_migrations VALUES(?,?)',('search-v3',now()))
  bootstrap=ROOT/'app/competitors/bootstrap.json'
  if bootstrap.exists():
   for record in json.loads(bootstrap.read_text()):
@@ -447,6 +447,11 @@ def register(app,owner):
  def competitor_products():
   try:page=max(1,min(100000,int(request.args.get('page','1'))))
   except ValueError:return jsonify(error='Некорректная страница'),400
+  try:per_page=int(request.args.get('perPage','20'))
+  except ValueError:return jsonify(error='Некорректное количество результатов'),400
+  if per_page not in (20,50,100,200):return jsonify(error='Выберите 20, 50, 100 или 200 результатов'),400
+  mode=request.args.get('match','all')
+  if mode not in ('all','any'):return jsonify(error='Некорректный режим поиска'),400
   clauses=[];args=[]
   for key in ['provider','category']:
    value=request.args.get(key,'')
@@ -458,7 +463,8 @@ def register(app,owner):
    else:clauses.append('0')
   q=request.args.get('q','').strip()[:200];words=search.terms(q)
   if q and not words:clauses.append('0')
-  for word in words:clauses.append('instr(s.body,?)>0');args.append(word)
+  if words:
+   clauses.append('('+(' OR ' if mode=='any' else ' AND ').join('instr(s.body,?)>0' for word in words)+')');args.extend(words)
   if request.args.get('priced')=='1':clauses.append('has_price=1')
   manufacturer=request.args.get('manufacturer','')
   if manufacturer:clauses.append('m.maker_key=?');args.append(manufacturer)
@@ -469,15 +475,18 @@ def register(app,owner):
    for word in words:
     rank+='+CASE WHEN instr(s.sku,?)>0 THEN 20 ELSE 0 END+CASE WHEN instr(s.name,?)>0 THEN 30 ELSE 0 END';rank_args.extend([word,word])
    rank+=') DESC,p.name,p.provider'
-  sql='SELECT p.payload FROM competitor_products p JOIN competitor_search s ON s.id=p.id JOIN competitor_makers m ON m.product_id=p.id'+(' WHERE '+' AND '.join(clauses) if clauses else '')+' ORDER BY '+rank+' LIMIT 21 OFFSET ?'
+  source_sql=' FROM competitor_products p JOIN competitor_search s ON s.id=p.id JOIN competitor_makers m ON m.product_id=p.id'+(' WHERE '+' AND '.join(clauses) if clauses else '')
+  sql='SELECT p.payload'+source_sql+' ORDER BY '+rank+' LIMIT ? OFFSET ?'
   with crm_store.connect() as c:
    manufacturer_options=[{'id':key,'name':label} for key,label in c.execute('SELECT DISTINCT m.maker_key,m.maker_label FROM competitor_makers m JOIN competitor_products p ON p.id=m.product_id ORDER BY m.maker_label')]
-   rows=c.execute(sql,args+rank_args+[(page-1)*20]).fetchall();states={r[0]:dict(zip(['state','checkedAt','lastSuccess'],r[1:])) for r in c.execute('SELECT * FROM competitor_sources')};job=c.execute('SELECT id,state,started,finished,phase,source FROM competitor_jobs ORDER BY started DESC LIMIT 1').fetchone()
-  products=[json.loads(r[0]) for r in rows[:20]]
+   total,supplier_count=c.execute('SELECT count(*),count(DISTINCT p.provider)'+source_sql,args).fetchone()
+   total_pages=max(1,(total+per_page-1)//per_page);page=min(page,total_pages)
+   rows=c.execute(sql,args+rank_args+[per_page+1,(page-1)*per_page]).fetchall();states={r[0]:dict(zip(['state','checkedAt','lastSuccess'],r[1:])) for r in c.execute('SELECT * FROM competitor_sources')};job=c.execute('SELECT id,state,started,finished,phase,source FROM competitor_jobs ORDER BY started DESC LIMIT 1').fetchone()
+  products=[json.loads(r[0]) for r in rows[:per_page]]
   for p in products:
    p['searchMatches']=search.highlights(p,words,BY_SOURCE.get(p['provider'],{}).get('name','')) if words else []
    p['supplierPresence']=PRESENCE.get(p['provider'],{})
-  return jsonify(products=products,hasNext=len(rows)>20,page=page,categories=CATEGORIES,regions=REGIONS,manufacturers=manufacturer_options,sources=[{**s,'presence':PRESENCE.get(s['id'],{}),'matchesRegion':source_in_region(s['id'],region),'status':states.get(s['id'])} for s in SOURCES],job=dict(zip(['id','state','started','finished','phase','source'],job)) if job else None,canRefresh=g.user.get('role')=='admin' and g.user.get('login')==owner)
+  return jsonify(products=products,hasNext=len(rows)>per_page,page=page,perPage=per_page,total=total,totalPages=total_pages,supplierCount=supplier_count,match=mode,categories=CATEGORIES,regions=REGIONS,manufacturers=manufacturer_options,sources=[{**s,'presence':PRESENCE.get(s['id'],{}),'matchesRegion':source_in_region(s['id'],region),'status':states.get(s['id'])} for s in SOURCES],job=dict(zip(['id','state','started','finished','phase','source'],job)) if job else None,canRefresh=g.user.get('role')=='admin' and g.user.get('login')==owner)
  @app.get('/competitors/api/product/<id>')
  def competitor_product(id):
   with crm_store.connect() as c:
