@@ -1,28 +1,35 @@
 """Unicode-aware product fragment search and safe text highlight positions."""
 import re,unicodedata
+from competitor_manufacturers import MAKERS
 _VISUAL=str.maketrans('авекмнорстух','abekmhopctyx')
 _ALIASES={'osk':'оск','nag':'наг','lanset':'лансет','kn':'кн','ов':'волок','волокно':'волок','волокна':'волок','волокон':'волок','волоконный':'волок','оптика':'опти','оптический':'опти','оптическая':'опти','оптические':'опти','оптического':'опти'}
 _ENDINGS=('иями','ями','ами','ого','ему','ыми','ими','ий','ый','ая','ое','ые','ой','ов','ев','ом','ем','ах','ях','ы','и','а','я','у','ю','е','о')
+def word_value(raw):
+ word=unicodedata.normalize('NFKC',raw).casefold().replace('ё','е');alias=_ALIASES.get(word)
+ if alias:word=alias
+ elif len(word)>=5 and re.fullmatch('[а-я]+',word):
+  for suffix in _ENDINGS:
+   if word.endswith(suffix) and len(word)-len(suffix)>=3:word=word[:-len(suffix)];break
+ return word.translate(_VISUAL),bool(alias)
+
 def normalized_map(value):
  text=str(value or '');out=[];positions=[]
  for match in re.finditer(r'[^\W_]+',text,re.UNICODE):
-  raw=match.group();word=unicodedata.normalize('NFKC',raw).casefold().replace('ё','е')
-  alias=_ALIASES.get(word)
-  if alias:word=alias
-  elif len(word)>=5 and re.fullmatch('[а-я]+',word):
-   for suffix in _ENDINGS:
-    if word.endswith(suffix) and len(word)-len(suffix)>=3:word=word[:-len(suffix)];break
-  word=word.translate(_VISUAL)
+  raw=match.group();word,alias=word_value(raw)
   if out:out.append(' ');positions.append((match.start(),match.start()))
   out.extend(word)
   if alias:positions.extend([(match.start(),match.end())]*len(word))
   else:positions.extend([(match.start()+min(i,len(raw)-1),match.start()+min(i+1,len(raw))) for i in range(len(word))])
  return ''.join(out),positions
-def normalize(value):return normalized_map(value)[0]
+
+def normalize(value):return ' '.join(word_value(m.group())[0] for m in re.finditer(r'[^\W_]+',str(value or ''),re.UNICODE))
 _STOP={normalize(w) for w in ['и','с','со','для','на','в','по','из']}
 def terms(query):return list(dict.fromkeys(w for w in normalize(query).split() if w not in _STOP))[:16]
 def fields(record,provider=''):
  values=[('name','Товар',record.get('name','')),('sku','Артикул',record.get('sku','')),('provider','Поставщик',provider),('manufacturer','Производитель',record.get('manufacturer','')),('brand','Бренд',record.get('brand','')),('originCountry','Страна по данным поставщика',record.get('originCountry','')),('category','Категория',record.get('category','')),('categoryPath','Раздел каталога',record.get('categoryPath','')),('availability','Наличие',record.get('availability','')),('description','Описание',record.get('description',''))]
+ maker=MAKERS.get(record.get('manufacturerKey'),{});aliases=record.get('manufacturerAliases') or ([maker['name'],*maker.get('aliases',[])] if maker else [])
+ if aliases:values.append(('manufacturerAliases','Производитель / бренд',' · '.join(dict.fromkeys(aliases))))
+ if record.get('closureFamily'):values.append(('closureFamily','Серия',record['closureFamily']))
  for key,value in (record.get('properties') or {}).items():values.append(('property:'+str(key),'Характеристика',str(key)+': '+str(value)))
  for i,price in enumerate(record.get('prices') or []):
   values.append(('offer:'+str(i),'Исполнение', ' · '.join(str(price.get(k,'')) for k in ['label','sku','condition','availability'] if price.get(k))))

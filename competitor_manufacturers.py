@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 DATA=json.loads((ROOT/'app/competitors/manufacturer-links.json').read_text())
 MAKERS={m['id']:m for m in DATA['manufacturers']}
-_VERSION='manufacturer-v7-closure-catalogues'
+_VERSION='manufacturer-v8-closure-families'
 def norm(text):return re.sub(r'[^a-zа-я0-9]','',str(text).casefold().replace('ё','е'))
 _ALIASES={}
 for maker in MAKERS.values():
@@ -21,7 +21,7 @@ for maker in MAKERS.values():
 def resolve(value):return _ALIASES.get(norm(value),'')
 def declaration(out,key,value):
  value=str(value or '').strip()
- if not value:return
+ if not value or value.casefold() in ('-','—','не указан','не указано','нет данных','n/a'):return
  key=re.sub(r'[:\s]+',' ',str(key).strip().casefold()).strip()
  if key in ['производитель','изготовитель','завод изготовитель','завод-изготовитель']:
   country=_COUNTRIES.get(norm(value))
@@ -38,7 +38,7 @@ def read_claims(record,soup):
  elif provider=='nag':roots=soup.select('[itemprop="additionalProperty"]')
  elif provider=='osk':roots=soup.select('.main-section-block')
  elif provider=='install':roots=soup.select('.props_list, .item_main_info, .props_list__table')
- elif provider=='yotta':roots=soup.select('article.node-product')
+ elif provider=='yotta':roots=soup.select('.woocommerce-product-attributes, article.node-product')
  elif provider=='pkk':roots=soup.select('.product-page')
  else:roots=soup.select('[itemprop="additionalProperty"]')
  for root in roots:
@@ -51,6 +51,14 @@ def read_claims(record,soup):
    for label in root.select('.field-label'):
     parent=label.parent;value=parent.select_one('.field-items')
     if value:declaration(out,label.get_text(' ',strip=True),value.get_text(' ',strip=True))
+ # Kdds places the current brand outside h1's Product subtree, in its own info panel.
+ if provider=='kdds':
+  heading=soup.select_one('h1')
+  if heading is not None and norm(heading.get_text(' ',strip=True))==norm(record.get('name','')):
+   for node in soup.select('.catalog_detail .item_main_info .brand [itemprop="brand"]'):
+    if node.find_parent(class_=re.compile(r'recommend|viewed|similar|catalog_item')):continue
+    value=node.get('content') or node.get_text(' ',strip=True)
+    if value and len(value)<150:declaration(out,'бренд',value);break
  # Schema manufacturer and brand are separate concepts.
  for key in ['manufacturer','brand']:
   for node in soup.select('[itemprop="'+key+'"]'):
@@ -60,7 +68,7 @@ def read_claims(record,soup):
    if heading is None or norm(heading.get('content') or heading.get_text(' ',strip=True))!=norm(record.get('name','')):continue
    value=node.get('content') or node.get_text(' ',strip=True)
    if value and len(value)<150:
-    out['manufacturerDeclaration' if key=='manufacturer' else 'brandDeclaration']=value;break
+    declaration(out,'производитель' if key=='manufacturer' else 'бренд',value);break
  return out
 
 def manufacturer_link(record,key):
@@ -69,7 +77,7 @@ def manufacturer_link(record,key):
  for value in [record.get('sku',''),record.get('name',''),str(record.get('url','')).replace('_','-')]:
   articles+=re.findall(r'(?<!\d)\d{6}-\d{5}(?!\d)',str(value))
  urls={DATA['ssdArticles'][a] for a in articles if a in DATA['ssdArticles']}
- if len(urls)==1 and (not key or key=='ssd'):return 'ssd',next(iter(urls)),'product'
+ if len(urls)==1 and (key=='ssd' or urlsplit(record.get('url','')).hostname in ('ssd.ru','www.ssd.ru')):return 'ssd',next(iter(urls)),'product'
  if not key:return '', '', ''
  title=norm(record.get('name',''));candidates={}
  for entry in DATA['entries']:
@@ -110,9 +118,17 @@ def enrich(record):
   if out.get('manufacturer') and not out.get('manufacturerDeclaration'):
    out.setdefault('brandDeclaration',out['manufacturer']);out.setdefault('manufacturerPrevious',out['manufacturer'])
   out['manufacturer']=''
- for key,value in (out.get('properties') or {}).items():declaration(out,key,value)
+ for field in ['manufacturerDeclaration','brandDeclaration','brand']:
+  if str(out.get(field,'')).strip().casefold() in ('-','—','не указан','не указано','нет данных','n/a'):out.pop(field,None)
+ source_claims={}
+ for key,value in (out.get('properties') or {}).items():declaration(source_claims,key,value);declaration(out,key,value)
+ # Earlier article-only inference wrote a synthetic factory declaration. A documented
+ # different primary family corrects that legacy inference, never an actual source claim.
+ family=closure_reference.family_match(out)
+ if out.get('manufacturerEvidence')=='official-article' and resolve(out.get('manufacturerDeclaration'))=='ssd' and family and resolve(family['brand'])!='ssd' and not source_claims.get('manufacturerDeclaration') and not out.get('brandDeclaration'):
+  out['manufacturerPreviousDerived']=out.pop('manufacturerDeclaration')
  # Derived labels are recalculated; they must not become supplier declarations.
- if out.get('manufacturerEvidence') in ('supplier-title','reference-closure-model','supplier-product-code','supplier-category','reference-mark','official-article') and not out.get('brandDeclaration'):
+ if out.get('manufacturerEvidence') in ('supplier-title','reference-closure-family','reference-closure-model','supplier-product-code','supplier-category','reference-mark','official-article') and not out.get('brandDeclaration'):
   out.pop('brand',None)
  out['manufacturer']=''
  raw=out.get('manufacturerDeclaration','');brand=out.get('brandDeclaration',out.get('brand',''))
@@ -142,20 +158,22 @@ def enrich(record):
  if match and (not maker or maker==match['maker']):
   maker=match['maker'];evidence='reference-mark'
  else:match=None
- closure=closure_reference.match(out)
- for field in ['closureReferenceUrl','closureReferenceName']:out.pop(field,None)
+ closure=closure_reference.match(out) or closure_reference.family_match(out)
+ for field in ['closureReferenceUrl','closureReferenceName','closureFamily']:out.pop(field,None)
  if closure:
   closure_key=resolve(closure['brand'])
   compatible=closure_key and (not raw or resolve(raw)==closure_key) and (not brand or resolve(brand)==closure_key) and (not maker or maker==closure_key)
   if compatible:
-   maker=closure_key;evidence='reference-closure-model'
+   maker=closure_key;evidence='reference-closure-family' if closure.get('kind')=='family' else 'reference-closure-model'
+   if closure.get('family'):out['closureFamily']=closure['family']
    out.update(closureReferenceUrl=closure['url'],closureReferenceName=closure['name'])
   else:closure=None
  link_record=out
  if out.get('category') in ('Муфты','Кроссы и боксы'):
   link_record={**out,'name':closure_reference.identity_title(out.get('name','')),'sku':closure_reference.identity_title(out.get('sku',''))}
  key,url,kind=manufacturer_link(link_record,maker) if maker or not (raw or brand) else ('','','')
- if closure and closure['url'] and MAKERS.get(maker,{}).get('site') and urlsplit(closure['url']).hostname==urlsplit(MAKERS[maker]['site']).hostname:
+ if closure and closure.get('kind')=='family':url='';kind=''
+ if closure and closure.get('kind')!='family' and closure['url'] and MAKERS.get(maker,{}).get('site') and urlsplit(closure['url']).hostname==urlsplit(MAKERS[maker]['site']).hostname:
   url=closure['url'];kind=closure.get('kind','product')
 
  if match:
@@ -187,5 +205,6 @@ def enrich(record):
   out.update(manufacturerKey=key,manufacturerLabel=label,manufacturerEvidence=evidence)
  if out.get('brand') and out.get('provider')=='nag' and resolve(out['brand'])=='snr':out.update(brandProductUrl=out['url'],brandLinkKind='product')
  if maker=='osk' and out.get('provider')=='osk' and '/kabel-osk/' in out.get('url',''):out.update(brandProductUrl=out['url'],brandLinkKind='family')
+ out['manufacturerAliases']=[MAKERS[maker]['name'],*MAKERS[maker].get('aliases',[])] if maker else []
  out['manufacturerVersion']=_VERSION
  return out

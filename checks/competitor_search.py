@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
  assert any(h['key']=='name' and any(h['text'][a:b]=='ОВ' for a,b in h['ranges']) for h in p['searchMatches'])
  assert dangerous in [p['id'] for p in find('onerror')]
  p=next(p for p in find('onerror') if p['id']==dangerous);assert '<img' in next(h['text'] for h in p['searchMatches'] if h['key'].startswith('property:'))
- with c.crm_store.connect() as db:db.execute('DELETE FROM competitor_search WHERE id=?',(exact,));db.execute("DELETE FROM competitor_migrations WHERE id='search-v2'")
+ with c.crm_store.connect() as db:db.execute('DELETE FROM competitor_search WHERE id=?',(exact,));db.execute("DELETE FROM competitor_migrations WHERE id='search-v3'")
  c.init();assert exact in [p['id'] for p in find('МТОК 48')],'migration must rebuild existing catalogue'
  # Updating a product must replace its search document, removing stale matches.
  p=client.get('/competitors/api/product/'+exact,headers=headers).json['product'];p['properties'].pop('Кассеты');p['properties']['Лотки']='Не указано';p['detailCheckedAt']=c.now();c.save(p)
