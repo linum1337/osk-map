@@ -57,12 +57,16 @@ assert closure('Изолента для муфт МТОК-Г3')['manufacturerKey
 assert closure('Муфта GJS-5002 (МВОТ-5120-44-216)')['manufacturerKey']=='unknown'
 assert closure('Муфта МВОТ-350-К6/3645(1)-ПРПЛ20SC-1О/4К-4К')['manufacturerKey']=='volsip'
 assert closure('Муфта МКО-Л6/А-8SC-ФТ8х3')['manufacturerKey']=='ssd'
+for name in ['Кросс-муфта МВОТ-К-64-2-Т-1-32-SC-8','Кросс-муфта МВОТ-К-24','Муфта МВОТ-К-64']:
+ p=closure(name);assert p['manufacturerKey']=='volsip' and p.get('closureFamily') in ('МВОТ-К-64','МВОТ-К-24'),(name,p)
+assert closure('Оптическая муфта GJS-F01 (Huatel HTSC-F01)')['manufacturerKey']=='huatel','An explicitly named brand is a declaration, unlike a bare alternate model code'
+assert closure('Муфта МВОТ-108-3-Т-1-36')['manufacturerKey']=='volsip'
 with tempfile.TemporaryDirectory() as tmp:
  os.environ['DATA_DIR']=tmp
  import competitor_catalog as c
  c.init();p=c.make(c.BY_SOURCE['nk'],'https://nk-groupltd.ru/reference-closure-fixture','Муфта HTSC-102');p.update(manufacturerVersion='manufacturer-v2',manufacturerKey='unknown',manufacturerLabel='Не указан',prices=[c.price('Цена','500',currency='RUB')])
  with c.crm_store.connect() as db:
-  db.execute('insert or replace into competitor_products values(?,?,?,?,?,?,?,?)',(p['id'],p['provider'],p['category'],p['name'],'',json.dumps(p),1,p['checkedAt']));db.execute('insert or replace into competitor_makers values(?,?,?)',(p['id'],'unknown','Не указан'));db.execute("delete from competitor_migrations where id='manufacturer-v8-closure-families'")
+  db.execute('insert or replace into competitor_products values(?,?,?,?,?,?,?,?)',(p['id'],p['provider'],p['category'],p['name'],'',json.dumps(p),1,p['checkedAt']));db.execute('insert or replace into competitor_makers values(?,?,?)',(p['id'],'unknown','Не указан'));db.execute("delete from competitor_migrations where id='manufacturer-v9-multipart-closures'")
   wrong=c.make(c.BY_SOURCE['nk'],'https://nk-groupltd.ru/alternate-model-fixture','FB-GJS-5002 Муфта (HTSC-502)')
   wrong.update(manufacturerVersion='manufacturer-v5-closure-brands',manufacturerKey='huatel',brand='Huatel',manufacturerEvidence='reference-closure-model',prices=p['prices'])
   db.execute('insert or replace into competitor_products values(?,?,?,?,?,?,?,?)',(wrong['id'],wrong['provider'],wrong['category'],wrong['name'],'',json.dumps(wrong),1,wrong['checkedAt']))
