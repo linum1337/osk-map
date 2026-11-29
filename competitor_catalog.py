@@ -451,11 +451,13 @@ def register(app,owner):
   except ValueError:return jsonify(error='Некорректное количество результатов'),400
   if per_page not in (20,50,100,200):return jsonify(error='Выберите 20, 50, 100 или 200 результатов'),400
   mode=request.args.get('match','all')
-  if mode not in ('all','any'):return jsonify(error='Некорректный режим поиска'),400
+  if mode not in ('all','any','exact'):return jsonify(error='Некорректный режим поиска'),400
   clauses=[];args=[]
   for key in ['provider','category']:
    value=request.args.get(key,'')
-   if value:clauses.append('p.'+key+'=?');args.append(value)
+   if key=='category' and value=='Муфты':
+    clauses.append("(p.category=? OR (p.category=? AND instr(s.name,?)>0))");args.extend(['Муфты','Кроссы и боксы',search.normalize('муфт')])
+   elif value:clauses.append('p.'+key+'=?');args.append(value)
   region=request.args.get('region','')
   if region:
    ids=[s['id'] for s in SOURCES if source_in_region(s['id'],region)]
@@ -468,25 +470,30 @@ def register(app,owner):
   if request.args.get('priced')=='1':clauses.append('has_price=1')
   manufacturer=request.args.get('manufacturer','')
   if manufacturer:clauses.append('m.maker_key=?');args.append(manufacturer)
+  pattern=search.strict_pattern(q) if mode=='exact' else None
+  if q and mode=='exact':clauses.append('strict_product_match(p.name,p.sku)=1')
   rank_args=[];rank='p.name,p.provider'
   if words:
-   phrase=search.normalize(q);rank_args=[phrase,phrase,phrase]
-   rank="(CASE WHEN replace(s.sku,' ','')=replace(?,' ','') THEN 100 ELSE 0 END+CASE WHEN s.name=? THEN 80 ELSE 0 END+CASE WHEN instr(s.name,?)>0 THEN 40 ELSE 0 END"
+   phrase=search.normalize(q);rank_args=[phrase,phrase,phrase,phrase]
+   rank="(CASE WHEN replace(s.sku,' ','')=replace(?,' ','') THEN 10000 ELSE 0 END+CASE WHEN s.name=? THEN 80 ELSE 0 END+CASE WHEN instr(s.name,?)>0 THEN 40 ELSE 0 END+CASE WHEN instr(s.name,?)=1 THEN 70 ELSE 0 END"
    for word in words:
     rank+='+CASE WHEN instr(s.sku,?)>0 THEN 20 ELSE 0 END+CASE WHEN instr(s.name,?)>0 THEN 30 ELSE 0 END';rank_args.extend([word,word])
+    if word.isdigit():rank+="+CASE WHEN instr(' '||s.name||' ',?)>0 THEN 40 ELSE 0 END";rank_args.append(' '+word+' ')
    rank+=') DESC,p.name,p.provider'
   source_sql=' FROM competitor_products p JOIN competitor_search s ON s.id=p.id JOIN competitor_makers m ON m.product_id=p.id'+(' WHERE '+' AND '.join(clauses) if clauses else '')
   sql='SELECT p.payload'+source_sql+' ORDER BY '+rank+' LIMIT ? OFFSET ?'
   with crm_store.connect() as c:
+   c.create_function('strict_product_match',2,lambda name,sku:int(bool(search.strict_highlights(dict(name=name,sku=sku),pattern))))
    manufacturer_options=[{'id':key,'name':label} for key,label in c.execute('SELECT DISTINCT m.maker_key,m.maker_label FROM competitor_makers m JOIN competitor_products p ON p.id=m.product_id ORDER BY m.maker_label')]
-   total,supplier_count=c.execute('SELECT count(*),count(DISTINCT p.provider)'+source_sql,args).fetchone()
+   result_suppliers=[dict(id=id,name=BY_SOURCE.get(id,{}).get('name',id),count=count) for id,count in c.execute('SELECT p.provider,count(*)'+source_sql+' GROUP BY p.provider',args)]
+   total=sum(s['count'] for s in result_suppliers);supplier_count=len(result_suppliers)
    total_pages=max(1,(total+per_page-1)//per_page);page=min(page,total_pages)
    rows=c.execute(sql,args+rank_args+[per_page+1,(page-1)*per_page]).fetchall();states={r[0]:dict(zip(['state','checkedAt','lastSuccess'],r[1:])) for r in c.execute('SELECT * FROM competitor_sources')};job=c.execute('SELECT id,state,started,finished,phase,source FROM competitor_jobs ORDER BY started DESC LIMIT 1').fetchone()
   products=[json.loads(r[0]) for r in rows[:per_page]]
   for p in products:
-   p['searchMatches']=search.highlights(p,words,BY_SOURCE.get(p['provider'],{}).get('name','')) if words else []
+   p['searchMatches']=search.strict_highlights(p,pattern) if mode=='exact' else search.highlights(p,words,BY_SOURCE.get(p['provider'],{}).get('name','')) if words else []
    p['supplierPresence']=PRESENCE.get(p['provider'],{})
-  return jsonify(products=products,hasNext=len(rows)>per_page,page=page,perPage=per_page,total=total,totalPages=total_pages,supplierCount=supplier_count,match=mode,categories=CATEGORIES,regions=REGIONS,manufacturers=manufacturer_options,sources=[{**s,'presence':PRESENCE.get(s['id'],{}),'matchesRegion':source_in_region(s['id'],region),'status':states.get(s['id'])} for s in SOURCES],job=dict(zip(['id','state','started','finished','phase','source'],job)) if job else None,canRefresh=g.user.get('role')=='admin' and g.user.get('login')==owner)
+  return jsonify(products=products,hasNext=len(rows)>per_page,page=page,perPage=per_page,total=total,totalPages=total_pages,supplierCount=supplier_count,resultSuppliers=result_suppliers,match=mode,categories=CATEGORIES,regions=REGIONS,manufacturers=manufacturer_options,sources=[{**s,'presence':PRESENCE.get(s['id'],{}),'matchesRegion':source_in_region(s['id'],region),'status':states.get(s['id'])} for s in SOURCES],job=dict(zip(['id','state','started','finished','phase','source'],job)) if job else None,canRefresh=g.user.get('role')=='admin' and g.user.get('login')==owner)
  @app.get('/competitors/api/product/<id>')
  def competitor_product(id):
   with crm_store.connect() as c:
