@@ -5,7 +5,7 @@ from flask import Flask,request,jsonify,send_from_directory,Response,abort,g,sen
 from werkzeug.middleware.proxy_fix import ProxyFix
 # Minimal container images may not include WebP in the system MIME database.
 mimetypes.add_type("image/webp", ".webp")
-import site_backup,admin_store,admin_routes,section_access,closure_prices,competitor_catalog
+import activity_store,site_backup,admin_store,admin_routes,section_access,closure_prices,competitor_catalog
 import crm_store,auth_store,table_export,head_office,workspace_store,bitrix_import,supplier_catalog,contact_enrichment,warehouse_store,warehouse_routes
 ROOT=Path(__file__).resolve().parent
 USERNAME=os.environ.get('APP_USER','osk')
@@ -18,6 +18,7 @@ workspace_store.initialize()
 warehouse_store.init()
 admin_store.init()
 section_access.init()
+activity_store.init()
 app=Flask(__name__,static_folder=None)
 app.config['MAX_CONTENT_LENGTH']=100000
 key_file=crm_store.DB.parent/'session.key'
@@ -94,6 +95,14 @@ def guard():
   if origin and origin.rstrip('/')!=request.host_url.rstrip('/'):return jsonify(error='Недопустимый источник'),403
 @app.after_request
 def headers(response):
+ if response.status_code==200 and response.mimetype=='text/html' and getattr(g,'user',None):
+  response.direct_passthrough=False
+  html=response.get_data(as_text=True)
+  if '/activity.js' not in html:
+   marker='</body>' if '</body>' in html else '</html>' if '</html>' in html else ''
+   script='<script src="/activity.js" defer></script>'
+   response.set_data(html.replace(marker,script+marker,1) if marker else html+script)
+  response.headers.pop('ETag',None)
  response.headers['X-Content-Type-Options']='nosniff'
  response.headers['X-Frame-Options']='DENY'
  response.headers['Referrer-Policy']='strict-origin-when-cross-origin'
@@ -118,6 +127,7 @@ def login_page():
   if (origin and origin.rstrip('/')!=request.host_url.rstrip('/')) or not hmac.compare_digest(token,session['login_csrf']):return Response('Обновите страницу входа и повторите попытку',403)
   user,rev=account(request.form.get('login',''),request.form.get('password',''))
   if user:
+   g.activity_login=user
    session.clear();session.update(login=user['login'],kind=user['role'],revision=rev)
    user=section_access.decorate(user)
    return redirect(next_page if next_page!='/' and section_access.allowed_path(user,next_page) else section_access.landing(user),code=303)
@@ -313,3 +323,4 @@ closure_prices.register(app,USERNAME)
 warehouse_routes.register(app,USERNAME)
 
 admin_routes.register(app,USERNAME)
+activity_store.register(app,ROOT,USERNAME)

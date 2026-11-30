@@ -1,0 +1,11 @@
+/* User activity: only search fields, named filters and button labels; no form payloads. */
+(()=>{'use strict';if(window.__oskActivity)return;window.__oskActivity=true;const path=location.pathname;if(path.startsWith('/admin')||path.startsWith('/login'))return;let pending,timer,last='';
+function send(kind,label,value=''){const body={kind,path,label:String(label).slice(0,120),value:String(value).slice(0,300)};fetch('/api/activity',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'OSK-Map'},body:JSON.stringify(body),keepalive:true}).catch(()=>{})}
+function safe(el){return !el.closest('[data-panel="users"],#user-dialog')&&!/password|пароль|token|csrf|secret/i.test([el.id,el.name,el.type].join(' '))}
+function label(el){const copy=el.labels?.[0]?.cloneNode(true);copy?.querySelectorAll('input,select,textarea').forEach(n=>n.remove());return (el.getAttribute('aria-label')||copy?.textContent||el.title||el.id||el.name||'Фильтр').trim().replace(/\s+/g,' ').slice(0,120)}
+function flush(){clearTimeout(timer);if(pending){const key=pending.join('|');if(last!==key){send(...pending);last=key}pending=null}}
+document.addEventListener('input',e=>{const el=e.target;if(!(el instanceof HTMLInputElement)||!safe(el)||el.type==='password')return;if(!(el.type==='search'||/search|query|поиск/i.test([el.id,el.name,el.placeholder,el.getAttribute('aria-label')].join(' '))||el.id==='q'))return;if(path.startsWith('/competitors'))return;pending=['search',label(el),el.value.trim()];clearTimeout(timer);timer=setTimeout(flush,1000)},true);
+document.addEventListener('change',e=>{const el=e.target;if(!safe(el))return;if(el instanceof HTMLSelectElement)send('filter',label(el),el.selectedOptions[0]?.textContent||'');else if(el instanceof HTMLInputElement&&el.type==='checkbox')send('filter',label(el),el.checked?'Включён':'Выключен')},true);
+document.addEventListener('click',e=>{const el=e.target.closest('button,a');if(!el||!safe(el))return;const text=(el.getAttribute('aria-label')||el.textContent||el.title).trim().replace(/\s+/g,' ');if(text&&!/парол|password/i.test(text))send('interaction',text)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter')flush()},true);window.addEventListener('pagehide',flush);
+})();
