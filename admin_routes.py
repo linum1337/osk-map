@@ -18,6 +18,8 @@ def register(app,admin_name):
  def css():return send_from_directory(ROOT,'admin.css')
  @bp.get('/admin/admin.js')
  def js():return send_from_directory(ROOT,'admin.js')
+ @bp.get('/admin/activity-admin.js')
+ def activity_js():return send_from_directory(ROOT,'activity-admin.js')
  @bp.get('/api/admin/overview')
  def overview():
   with crm_store.connect() as c:
