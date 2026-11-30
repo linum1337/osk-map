@@ -64,4 +64,23 @@ with tempfile.TemporaryDirectory() as tmp:
  assert len(ids)==len(set(ids))==57
  for query in ['from=bad','from=2026-11-30&to=2026-11-29','kind=invalid','page=-1','perPage=999']:
   assert client.get('/api/admin/activity?'+query,headers=admin).status_code==400
+ # A single search intent spans pagination, retries and page-size changes.
+ def search_count():
+  with crm_store.connect() as db:return db.execute("SELECT count(*) FROM portal_activity WHERE actor=? AND kind='search' AND section='competitors'",('Тест Менеджер',)).fetchone()[0]
+ before=search_count();intent={**manager,'X-OSK-Search-Id':'fixture-search-intent-0001'}
+ for suffix in ['page=1&perPage=20','page=2&perPage=20','page=1&perPage=100','page=1&perPage=20']:
+  assert client.get('/competitors/api/products?q=муфта&'+suffix,headers=intent).status_code==200
+ assert search_count()==before+1
+ # A genuine repeated search with a fresh intent is counted even inside 15 seconds.
+ assert client.get('/competitors/api/products?q=муфта&page=1',headers={**manager,'X-OSK-Search-Id':'fixture-search-intent-0002'}).status_code==200
+ assert search_count()==before+2
+ # Cached conditional requests must still serve instrumented documents and count each visit.
+ with crm_store.connect() as db:before=db.execute("SELECT count(*) FROM portal_activity WHERE actor=? AND kind='visit'",('Тест Менеджер',)).fetchone()[0]
+ for i in range(2):
+  response=client.get('/companies/',headers={**manager,'If-Modified-Since':'Tue, 01 Jan 2030 00:00:00 GMT'})
+  assert response.status_code==200 and b'/activity.js' in response.data
+  assert 'no-store' in response.headers['Cache-Control'] and 'Last-Modified' not in response.headers
+ with crm_store.connect() as db:assert db.execute("SELECT count(*) FROM portal_activity WHERE actor=? AND kind='visit'",('Тест Менеджер',)).fetchone()[0]==before+2
+ assert post('/api/activity',dict(kind='visit',path='/companies/',label='Возврат в раздел'),manager).status_code==200
+ with crm_store.connect() as db:assert db.execute("SELECT count(*) FROM portal_activity WHERE actor=? AND kind='visit'",('Тест Менеджер',)).fetchone()[0]==before+3
  print('PASS user activity: verified identity, admin-only API, safe payloads, old history once, login/logout/edit/search, dedupe, no polling noise, MSK filters and complete pagination')
