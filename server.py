@@ -69,6 +69,9 @@ PORTAL_PAGES={'/competitors','/competitors/','/','/index.html','/transport','/tr
 
 @app.before_request
 def guard():
+ # Portal documents must be served, instrumented and counted on each navigation.
+ if request.method=='GET' and (request.path in PORTAL_PAGES or request.path.endswith(('.html','/')) or request.headers.get('Sec-Fetch-Dest')=='document'):
+  request.environ.pop('HTTP_IF_MODIFIED_SINCE',None);request.environ.pop('HTTP_IF_NONE_MATCH',None)
  if request.path in ('/healthz','/login','/login.css','/login.js','/assets/osk-logo.png'):return
  g.user=session_user()
  auth=request.authorization
@@ -102,11 +105,11 @@ def headers(response):
    marker='</body>' if '</body>' in html else '</html>' if '</html>' in html else ''
    script='<script src="/activity.js" defer></script>'
    response.set_data(html.replace(marker,script+marker,1) if marker else html+script)
-  response.headers.pop('ETag',None)
+  response.headers.pop('ETag',None);response.headers.pop('Last-Modified',None)
  response.headers['X-Content-Type-Options']='nosniff'
  response.headers['X-Frame-Options']='DENY'
  response.headers['Referrer-Policy']='strict-origin-when-cross-origin'
- response.headers['Cache-Control']='private, no-store' if request.path.startswith('/warehouse') or request.path=='/admin' or request.path.startswith(('/admin/','/api/admin/','/training/','/companies/training/','/references','/companies/references/','/competitors','/companies/competitors/')) or request.path=='/training' else 'private, max-age=604800' if request.path.startswith('/tiles/') and response.status_code==200 else 'private, no-cache'
+ response.headers['Cache-Control']='private, no-store' if response.mimetype=='text/html' or request.path.startswith('/warehouse') or request.path=='/admin' or request.path.startswith(('/admin/','/api/admin/','/training/','/companies/training/','/references','/companies/references/','/competitors','/companies/competitors/')) or request.path=='/training' else 'private, max-age=604800' if request.path.startswith('/tiles/') and response.status_code==200 else 'private, no-cache'
  return response
 @app.route('/login',methods=['GET','POST'])
 def login_page():

@@ -1,5 +1,5 @@
 """Persistent user activity. Store explicit safe fields, never request bodies or credentials."""
-import datetime as dt,json,re,time
+import datetime as dt,hashlib,json,re,time
 from flask import request,g,jsonify,send_from_directory
 import crm_store,section_access
 
@@ -58,12 +58,12 @@ def init():
     insert(c,actor,'action','requests','Отправка в головной офис',{'requestId':id,'recordId':rid},created=created,key='request:'+str(id),source='history')
    c.execute("INSERT INTO portal_activity_meta VALUES('started',?)",(str(now()),))
 
-def record(actor,kind,area,description,detail=None,status=200,dedupe=False,source='server'):
+def record(actor,kind,area,description,detail=None,status=200,dedupe=False,source='server',key=None):
  with crm_store.connect() as c:
   if dedupe:
    c.execute('BEGIN IMMEDIATE')
    if c.execute('SELECT 1 FROM portal_activity WHERE actor=? AND kind=? AND section=? AND description=? AND details=? AND status=? AND created_at>? LIMIT 1',(actor,kind,area,description,json.dumps(detail or {},ensure_ascii=False),status,now()-15000)).fetchone():return
-  insert(c,actor,kind,area,description,detail,status,source=source)
+  insert(c,actor,kind,area,description,detail,status,source=source,key=key)
 
 def request_details(path):
  detail={'path':path}
@@ -84,7 +84,7 @@ def _track(response):
  if not user:return response
  path=section_access.canonical(request.path)
  if path.startswith('/api/activity') or path.startswith('/api/admin/activity') or path=='/activity.js':return response
- status=response.status_code;area=section(path);kind=None;detail={'path':path};description=''
+ status=response.status_code;area=section(path);kind=None;detail={'path':path};description='';event_key=None
  if getattr(g,'activity_login',None):kind='login';description='Вход на портал'
  elif path=='/logout' and request.method=='POST':kind='logout';description='Выход с портала'
  elif status==403:kind='denied';description='Отказ в доступе'
@@ -97,6 +97,9 @@ def _track(response):
    if detail.get('provider'):
     from competitor_catalog import BY_SOURCE
     detail['providerLabel']=BY_SOURCE.get(detail['provider'],{}).get('name',detail['provider'])
+   token=request.headers.get('X-OSK-Search-Id','')
+   if detail.get('page','1')!='1':kind='view';description='Страница результатов поиска';detail['query']=clean(request.args['q'])
+   elif re.fullmatch(r'[a-zA-Z0-9-]{16,80}',token):event_key='search:'+hashlib.sha256((user['login']+'|'+token).encode()).hexdigest()
   elif path.startswith('/competitors/api/product/') or path=='/warehouse/api/history' and request.args.get('item'):
    kind='view';description='Просмотр карточки';detail.update(request_details(path))
   elif 'attachment' in response.headers.get('Content-Disposition',''):kind='export';description='Скачивание файла'
@@ -111,7 +114,7 @@ def _track(response):
    if isinstance(result,dict) and (result.get('repeated') is True or result.get('unchanged') is True):return response
   if status>=400:description+=' — не выполнено'
  if kind:
-  try:record(user['login'],kind,area,description,detail,status,dedupe=kind in {'search','visit','view'})
+  try:record(user['login'],kind,area,description,detail,status,dedupe=event_key is None and kind in {'search','view'},key=event_key)
   except Exception:
    # Logging must not turn a completed sale/edit into an application error.
    from flask import current_app
@@ -169,7 +172,7 @@ def register(app,root,owner):
  def client_activity():
   if request.content_length is None or request.content_length>4000:return jsonify(error='Слишком большой запрос'),400
   body=request.get_json(silent=True)
-  if not isinstance(body,dict) or set(body)-{'kind','path','label','value'} or body.get('kind') not in {'search','interaction','filter'}:return jsonify(error='Некорректное событие'),400
+  if not isinstance(body,dict) or set(body)-{'kind','path','label','value'} or not isinstance(body.get('kind'),str) or body.get('kind') not in {'search','interaction','filter','visit'}:return jsonify(error='Некорректное событие'),400
   path=body.get('path');label=body.get('label','');value=body.get('value','')
   if not all(isinstance(v,str) for v in [path,label,value]) or len(path)>250 or '?' in path or '#' in path or not path.startswith('/') or '//' in path or path.startswith(('/login','/admin','/api/')):return jsonify(error='Некорректная страница'),400
   path=section_access.canonical(path)
@@ -181,8 +184,8 @@ def register(app,root,owner):
   # Bound accidental UI floods; event identity always comes from the authenticated session.
   with crm_store.connect() as c:
    if c.execute('SELECT count(*) FROM portal_activity WHERE actor=? AND source=? AND created_at>?',(g.user['login'],'interface',now()-60000)).fetchone()[0]>=120:return jsonify(error='Слишком много событий'),429
-  kind=body['kind'];description=('Поиск: '+value if kind=='search' else 'Фильтр: '+label if kind=='filter' else 'Нажатие: '+label)
-  record(g.user['login'],kind,area,description,{'path':path,'label':label,'value':value if kind in {'search','filter'} else ''},dedupe=True,source='interface')
+  kind=body['kind'];description=(LABELS.get(area,area) if kind=='visit' else 'Поиск: '+value if kind=='search' else 'Фильтр: '+label if kind=='filter' else 'Нажатие: '+label)
+  record(g.user['login'],kind,area,description,{'path':path,'label':label,'value':value if kind in {'search','filter'} else ''},dedupe=kind!='visit',source='interface')
   return jsonify(ok=True)
  @app.get('/api/admin/activity')
  def activity_report():
