@@ -1,5 +1,6 @@
 """Public network-product catalogues and price tiers from the seven configured suppliers."""
-import json,re,ssl,certifi,time,hashlib,threading,uuid,os,collections,contextlib
+import json,re,ssl,certifi,time,hashlib,threading,uuid,os,collections,contextlib,math
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urljoin,urlsplit,urlunsplit,parse_qsl,urlencode
 from urllib.request import Request,build_opener,HTTPRedirectHandler,HTTPSHandler
@@ -36,11 +37,28 @@ class Redirect(HTTPRedirectHandler):
  def redirect_request(self,req,fp,code,msg,headers,newurl):
   if not safe_url(self.src,newurl):raise ValueError('Off-source redirect')
   return super().redirect_request(req,fp,code,msg,headers,newurl)
+_REQUEST_LOCK=threading.Lock()
+_REQUEST_AFTER={}
 def fetch_bytes(src,url,with_charset=False):
  if not safe_url(src,url):raise ValueError('Unsupported source URL')
+ interval=float(src.get('requestInterval',0))
+ if interval:
+  with _REQUEST_LOCK:
+   delay=_REQUEST_AFTER.get(src['id'],0)-time.monotonic()
+   if delay>0:time.sleep(delay)
+   _REQUEST_AFTER[src['id']]=time.monotonic()+interval
  context=ssl.create_default_context();context.load_verify_locations(cafile=certifi.where())
- req=Request(url,headers={'User-Agent':'OSK-Product-Reference/1.0 (+https://osk.l1num.ru/)','Accept':'text/html','Accept-Language':'ru,en;q=0.5'})
- with build_opener(Redirect(src),HTTPSHandler(context=context)).open(req,timeout=15) as r:
+ req=Request(url,headers={'User-Agent':src.get('userAgent','OSK-Product-Reference/1.0 (+https://osk.l1num.ru/)'),'Accept':src.get('accept','text/html'),'Accept-Language':src.get('acceptLanguage','ru,en;q=0.5')})
+ try:r=build_opener(Redirect(src),HTTPSHandler(context=context)).open(req,timeout=15)
+ except HTTPError as error:
+  error.close()
+  if interval and error.code in (429,503):
+   retry=error.headers.get('Retry-After','')
+   try:pause=max(60,int(retry) if retry.isdigit() else parsedate_to_datetime(retry).timestamp()-time.time())
+   except (ValueError,TypeError,OverflowError):pause=60
+   with _REQUEST_LOCK:_REQUEST_AFTER[src['id']]=max(_REQUEST_AFTER.get(src['id'],0),time.monotonic()+pause)
+  raise
+ with r:
   raw=r.read(10_000_001)
   if len(raw)>10_000_000:raise ValueError('Response too large')
   return (raw,r.headers.get_content_charset() or 'utf-8') if with_charset else raw
@@ -49,7 +67,7 @@ def fetch(src,url):
 def category(name,path=''):
  s=name.lower();matches=[]
  if re.match(r'^(?:оптическая\s+)?кабельная\s+сборка',s):return 'Пассивные компоненты'
- for value,pattern in [('Муфты',r'муфт|muft'),('Кроссы и боксы',r'кросс|бокс|крт|kross|box'),('Витая пара',r'витая|витой|utp|ftp|sftp|vitaya|mednye-kabeli'),('Оптический кабель',r'кабель.*оптич|оптич.*кабел|kabel.*optic|optic.*kabel|дроп.кабел|adss|flat.drop|(?:^|\s)(?:ок[а-я]{1,6}|о[тсцпд][а-я]{0,4})[-–\d]|\d+\s*(?:волокон|волокна|ов\b)'),('Арматура и крепёж',r'арматур|зажим|креплен|подвес|кронштейн|хомут|armatur|kreplen|podves'),('Инструмент и измерение',r'инструмент|измер|сварочн|рефлектом|стриппер|скалывател|instrument|izmer'),('Шкафы и стойки',r'шкаф|стойк|shkaf|stoyk'),('Колодцы и кабельная канализация',r'колод|люк|узк|труб|kolod|kanaliz'),('Сетевое оборудование',r'коммутатор|трансивер|роутер|медиаконверт|gpon|gepon|xpon|sfp|switch|wdm'),('Пассивные компоненты',r'патч|пигтейл|адаптер|разветв|аттенюат|розет|коннектор|кдзс|кассет|patch|pigt|splitter')]:
+ for value,pattern in [('Муфты',r'муфт|muft'),('Кроссы и боксы',r'кросс|бокс|крт|kross|box'),('Витая пара',r'витая|витой|utp|ftp|sftp|vitaya|mednye-kabeli'),('Оптический кабель',r'кабель.*оптич|оптич.*кабел|kabel.*optic|optic.*kabel|дроп.кабел|adss|flat.drop|(?:^|\s)(?:ок[а-я]{1,6}|о[тсцпд][а-я]{0,4})[-–\d]|\d+\s*(?:волокон|волокна|ов\b)'),('Арматура и крепёж',r'арматур|зажим|креплен|подвес|кронштейн|хомут|скрепа|упмк|креп[её]ж|armatur|kreplen|podves'),('Инструмент и измерение',r'инструмент|измер|сварочн|рефлектом|стриппер|скалывател|instrument|izmer'),('Шкафы и стойки',r'шкаф|стойк|shkaf|stoyk'),('Колодцы и кабельная канализация',r'колод|люк|узк|труб|kolod|kanaliz'),('Сетевое оборудование',r'коммутатор|трансивер|роутер|медиаконверт|gpon|gepon|xpon|sfp|switch|wdm'),('Пассивные компоненты',r'патч|пигтейл|адаптер|разветв|аттенюат|розет|коннектор|кдзс|кассет|сплиттер|patch|pigt|splitter')]:
   match=re.search(pattern,s)
   if match:matches.append((match.start(),value))
  if matches:return min(matches,key=lambda v:v[0])[1]
@@ -130,6 +148,9 @@ def make(src,url,name,scope=None,category_path=''):
  return {'id':product_id(src,url),'provider':src['id'],'name':name.strip(),'sku':sku,'manufacturer':'','category':category(name,category_path),'categoryPath':category_path,'url':url,'properties':{},'prices':prices_in(scope,src['id']),'availability':text(scope.select_one('.availability, .e-products-card__stock, .setout__presence, .item-stock')) if scope else '', 'checkedAt':now(),'detailCheckedAt':None,**({'priceParser':LANSET_PARSER} if src['id']=='lanset' else {})}
 
 def listing(src,url,html):
+ if src.get('adapter')=='network':
+  from competitor_sources_network import listing as network_listing
+  return network_listing(src,url,html)
  if src.get('adapter')=='extended':
   from competitor_sources_extended import listing as extended_listing
   return extended_listing(src,url,html)
@@ -175,6 +196,9 @@ def listing(src,url,html):
  return products,list(dict.fromkeys(links))
 
 def details(src,record,html):
+ if src.get('adapter')=='network':
+  from competitor_sources_network import details as network_details
+  return network_details(src,record,html)
  if src.get('adapter')=='extended':
   from competitor_sources_extended import details as extended_details
   return extended_details(src,record,html)
@@ -235,12 +259,26 @@ def details(src,record,html):
    if k and v and len(k)<120 and len(v)<1000 and re.search(r'колич|число|волокон|диаметр|длина|ширина|высота|габарит|размер|масса|вес|материал|тип|категори|экран|оболоч|емкост|ёмкост|нагруз|усили|температур|защит|герметиз|кассет|разъем|разъём|затухан|коэффициент|частот|скорост|порт|мощност|питан|напряж|модель',k,re.I) and not re.search(r'цен|стоимост|налич|артикул|наименование',k,re.I):out['properties'][k]=v
  return makers.read_claims(out,s)
 
+def price_order(prices):
+ values=[]
+ for offer in prices if isinstance(prices,list) else []:
+  if not isinstance(offer,dict):continue
+  try:value=float(money(offer.get('amount','')) or 0)
+  except (ValueError,TypeError,OverflowError):continue
+  if not math.isfinite(value) or value<=0:continue
+  currency=str(offer.get('currency','')).upper()
+  group='0:RUB' if currency in ('RUB','RUR') else '1:'+currency if currency else '2:'
+  values.append((group,value))
+ return min(values) if values else ('',None)
+
 def init():
  with crm_store.connect() as c:
   c.execute('CREATE TABLE IF NOT EXISTS competitor_products(id TEXT PRIMARY KEY,provider TEXT,category TEXT,name TEXT,sku TEXT,payload TEXT,has_price INTEGER,updated TEXT)')
   c.execute('CREATE TABLE IF NOT EXISTS competitor_price_history(seq INTEGER PRIMARY KEY AUTOINCREMENT,product_id TEXT,checked TEXT,prices TEXT,fingerprint TEXT)')
   c.execute('CREATE TABLE IF NOT EXISTS competitor_jobs(id TEXT PRIMARY KEY,state TEXT,started REAL,finished TEXT,actor TEXT,phase TEXT,source TEXT)')
   c.execute('CREATE TABLE IF NOT EXISTS competitor_sources(id TEXT PRIMARY KEY,state TEXT,checked TEXT,last_success TEXT)')
+  c.execute('CREATE TABLE IF NOT EXISTS competitor_price_sort(product_id TEXT PRIMARY KEY,currency_order TEXT NOT NULL,min_amount REAL)')
+  c.execute('CREATE INDEX IF NOT EXISTS competitor_price_sort_order ON competitor_price_sort(currency_order,min_amount,product_id)')
   c.execute('CREATE TABLE IF NOT EXISTS competitor_makers(product_id TEXT PRIMARY KEY,maker_key TEXT NOT NULL,maker_label TEXT NOT NULL)')
   c.execute('CREATE INDEX IF NOT EXISTS competitor_maker_key ON competitor_makers(maker_key)')
   c.execute('CREATE TABLE IF NOT EXISTS competitor_search(id TEXT PRIMARY KEY,body TEXT NOT NULL,name TEXT NOT NULL,sku TEXT NOT NULL)')
@@ -306,6 +344,11 @@ def init():
     record=json.loads(payload);body,name,sku=search.document(record,BY_SOURCE.get(record['provider'],{}).get('name',''))
     c.execute('INSERT OR REPLACE INTO competitor_search VALUES(?,?,?,?)',(id,body,name,sku))
    c.execute('INSERT INTO competitor_migrations VALUES(?,?)',('search-v3',now()))
+ with crm_store.connect() as c:
+  if not c.execute("SELECT 1 FROM competitor_migrations WHERE id='price-sort-v1'").fetchone():
+   for id,payload in c.execute('SELECT id,payload FROM competitor_products'):
+    group,value=price_order(json.loads(payload).get('prices',[]));c.execute('INSERT OR REPLACE INTO competitor_price_sort VALUES(?,?,?)',(id,group,value))
+   c.execute("INSERT OR IGNORE INTO competitor_migrations VALUES('price-sort-v1',?)",(now(),))
  bootstrap=ROOT/'app/competitors/bootstrap.json'
  if bootstrap.exists():
   for record in json.loads(bootstrap.read_text()):
@@ -321,6 +364,17 @@ def save(record,connection=None):
   old=c.execute('SELECT payload FROM competitor_products WHERE id=?',(record['id'],)).fetchone()
   if old:
    previous=json.loads(old[0])
+   if BY_SOURCE.get(record['provider'],{}).get('documentPrices'):
+    updates=set(record.get('documentUpdates',[]))
+    kept=[p for p in previous.get('prices',[]) if p.get('origin')=='document' and p.get('documentId') not in updates]
+    record['prices']=[p for p in record.get('prices',[]) if p.get('origin')=='document']
+    if kept and not record['prices']:
+     record['catalogueCheckedAt']=record.get('checkedAt');record['checkedAt']=previous.get('checkedAt')
+    for offer in kept:
+     if offer not in record['prices']:record['prices'].append(offer)
+    record['properties']={**{k:v for k,v in previous.get('properties',{}).items() if k.startswith('Прайс:')},**record.get('properties',{})}
+    for field in ['brandDeclaration','manufacturerDeclaration']:
+     if not record.get(field) and previous.get(field):record[field]=previous[field]
    if not record.get('detailCheckedAt'):
     record['properties']=previous.get('properties',{});record['manufacturer']=previous.get('manufacturer','');record['detailCheckedAt']=previous.get('detailCheckedAt');record['sku']=record['sku'] or previous.get('sku','')
     if previous.get('detailCheckedAt'):
@@ -334,6 +388,7 @@ def save(record,connection=None):
    if listing_update:
     for field in ['manufacturerDeclaration','brandDeclaration','originCountry','originEvidence']:
      if field not in record and field in previous:record[field]=previous[field]
+  group,value=price_order(record.get('prices',[]));c.execute('INSERT OR REPLACE INTO competitor_price_sort VALUES(?,?,?)',(record['id'],group,value))
   record=makers.enrich(record)
   c.execute('INSERT OR REPLACE INTO competitor_makers VALUES(?,?,?)',(record['id'],record['manufacturerKey'],record['manufacturerLabel']))
   serialized=json.dumps(record,ensure_ascii=False)
@@ -351,6 +406,16 @@ def source_state(id,state):
  with crm_store.connect() as c:
   prior=c.execute('SELECT last_success FROM competitor_sources WHERE id=?',(id,)).fetchone();stamp=now();c.execute('INSERT OR REPLACE INTO competitor_sources VALUES(?,?,?,?)',(id,state,stamp,stamp if state=='ok' else prior[0] if prior else None))
 def scrape_source(src,full=True,progress=None):
+ if src.get('adapter')=='network':
+  from competitor_sources_network import crawl
+  try:
+   for record in crawl(src):
+    save(record)
+    if progress:progress('catalog',src['id'])
+   source_state(src['id'],'ok')
+  except PermissionError:source_state(src['id'],'blocked')
+  except Exception:source_state(src['id'],'partial')
+  return
  if src['id']=='kabis':
   from competitor_sources_extended import kabis_products
   try:
@@ -450,6 +515,8 @@ def register(app,owner):
   try:per_page=int(request.args.get('perPage','20'))
   except ValueError:return jsonify(error='Некорректное количество результатов'),400
   if per_page not in (20,50,100,200):return jsonify(error='Выберите 20, 50, 100 или 200 результатов'),400
+  sort=request.args.get('sort','price')
+  if sort not in ('price','relevance'):return jsonify(error='Некорректная сортировка'),400
   mode=request.args.get('match','all')
   if mode not in ('all','any','exact'):return jsonify(error='Некорректный режим поиска'),400
   clauses=[];args=[]
@@ -467,7 +534,7 @@ def register(app,owner):
   if q and not words:clauses.append('0')
   if words:
    clauses.append('('+(' OR ' if mode=='any' else ' AND ').join('instr(s.body,?)>0' for word in words)+')');args.extend(words)
-  if request.args.get('priced')=='1':clauses.append('has_price=1')
+  if request.args.get('priced')=='1':clauses.append('ps.min_amount IS NOT NULL')
   manufacturer=request.args.get('manufacturer','')
   if manufacturer:clauses.append('m.maker_key=?');args.append(manufacturer)
   pattern=search.strict_pattern(q) if mode=='exact' else None
@@ -480,7 +547,9 @@ def register(app,owner):
     rank+='+CASE WHEN instr(s.sku,?)>0 THEN 20 ELSE 0 END+CASE WHEN instr(s.name,?)>0 THEN 30 ELSE 0 END';rank_args.extend([word,word])
     if word.isdigit():rank+="+CASE WHEN instr(' '||s.name||' ',?)>0 THEN 40 ELSE 0 END";rank_args.append(' '+word+' ')
    rank+=') DESC,p.name,p.provider'
-  source_sql=' FROM competitor_products p JOIN competitor_search s ON s.id=p.id JOIN competitor_makers m ON m.product_id=p.id'+(' WHERE '+' AND '.join(clauses) if clauses else '')
+  rank='CASE WHEN ps.min_amount IS NULL THEN 1 ELSE 0 END,'+('ps.currency_order,ps.min_amount,' if sort=='price' else '')+rank
+  rank+=',p.id'
+  source_sql=' FROM competitor_products p LEFT JOIN competitor_price_sort ps ON ps.product_id=p.id JOIN competitor_search s ON s.id=p.id JOIN competitor_makers m ON m.product_id=p.id'+(' WHERE '+' AND '.join(clauses) if clauses else '')
   sql='SELECT p.payload'+source_sql+' ORDER BY '+rank+' LIMIT ? OFFSET ?'
   with crm_store.connect() as c:
    c.create_function('strict_product_match',2,lambda name,sku:int(bool(search.strict_highlights(dict(name=name,sku=sku),pattern))))
@@ -493,7 +562,7 @@ def register(app,owner):
   for p in products:
    p['searchMatches']=search.strict_highlights(p,pattern) if mode=='exact' else search.highlights(p,words,BY_SOURCE.get(p['provider'],{}).get('name','')) if words else []
    p['supplierPresence']=PRESENCE.get(p['provider'],{})
-  return jsonify(products=products,hasNext=len(rows)>per_page,page=page,perPage=per_page,total=total,totalPages=total_pages,supplierCount=supplier_count,resultSuppliers=result_suppliers,match=mode,categories=CATEGORIES,regions=REGIONS,manufacturers=manufacturer_options,sources=[{**s,'presence':PRESENCE.get(s['id'],{}),'matchesRegion':source_in_region(s['id'],region),'status':states.get(s['id'])} for s in SOURCES],job=dict(zip(['id','state','started','finished','phase','source'],job)) if job else None,canRefresh=g.user.get('role')=='admin' and g.user.get('login')==owner)
+  return jsonify(products=products,hasNext=len(rows)>per_page,page=page,perPage=per_page,total=total,totalPages=total_pages,supplierCount=supplier_count,resultSuppliers=result_suppliers,sort=sort,match=mode,categories=CATEGORIES,regions=REGIONS,manufacturers=manufacturer_options,sources=[{**s,'presence':PRESENCE.get(s['id'],{}),'matchesRegion':source_in_region(s['id'],region),'status':states.get(s['id'])} for s in SOURCES],job=dict(zip(['id','state','started','finished','phase','source'],job)) if job else None,canRefresh=g.user.get('role')=='admin' and g.user.get('login')==owner)
  @app.get('/competitors/api/product/<id>')
  def competitor_product(id):
   with crm_store.connect() as c:
@@ -543,8 +612,8 @@ def register(app,owner):
     from competitor_sources_extended import scope_allowed
     if not scope_allowed(src,record.get('sourceCategoryUrl','')):return jsonify(error='Товар вне разрешённого раздела ЭТМ'),400
    if not safe_url(src,record.get('url','')) or not isinstance(record.get('name'),str) or not record['name'].strip() or not record.get('checkedAt'):return jsonify(error='Некорректный товар'),400
-   source_id=record.get('sourceProductId','') if src['id']=='mircable' or src.get('priceDocument') else ''
-   if (src['id']=='mircable' or src.get('priceDocument')) and (not isinstance(source_id,str) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,160}',source_id)):return jsonify(error='Некорректный идентификатор'),400
+   source_id=record.get('sourceProductId','') if src['id']=='mircable' or src.get('priceDocument') or src.get('documentPrices') else ''
+   if (src['id']=='mircable' or src.get('priceDocument') or src.get('documentPrices')) and (not isinstance(source_id,str) or not source_id and not src.get('documentPrices') or source_id and not re.fullmatch(r'[a-zA-Z0-9_-]{1,160}',source_id)):return jsonify(error='Некорректный идентификатор'),400
    if record.get('id')!=product_id(src,canonical(src,record['url']),source_id):return jsonify(error='Некорректный идентификатор'),400
    if not isinstance(record.get('prices'),list) or len(record['prices'])>1000:return jsonify(error='Некорректные цены'),400
    for row in record['prices']:
