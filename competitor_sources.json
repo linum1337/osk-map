@@ -423,5 +423,30 @@
       "https://bazistelecom.ru/catalog/"
     ],
     "adapter": "extended"
+  },
+  {
+    "id": "optiktorg",
+    "name": "ОптикТорг",
+    "url": "https://optiktorg.ru/",
+    "seeds": [
+      "https://optiktorg.ru/shop/"
+    ],
+    "adapter": "network",
+    "sitemap": "https://optiktorg.ru/wp-sitemap-posts-product-1.xml",
+    "documentPrices": true
+  },
+  {
+    "id": "volsmart",
+    "name": "ВолсМарт / Телинком",
+    "url": "https://volsmart.ru/",
+    "seeds": [
+      "https://volsmart.ru/catalog/"
+    ],
+    "adapter": "network",
+    "sitemap": "https://volsmart.ru/sitemap_iblock_13.xml",
+    "requestInterval": 1.2,
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36",
+    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "acceptLanguage": "ru-RU,ru;q=0.9,en;q=0.8"
   }
 ]

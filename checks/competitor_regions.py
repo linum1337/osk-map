@@ -7,7 +7,7 @@ with tempfile.TemporaryDirectory() as tmp:
  import server,competitor_catalog as c
  from competitor_sources_extended import scope_allowed,listing
  client=server.app.test_client();auth={'Authorization':'Basic '+base64.b64encode(b'admin:region-fixture-only').decode()}
- assert len(c.SOURCES)==33 and len({s['id'] for s in c.SOURCES})==33
+ assert len(c.SOURCES)==35 and len({s['id'] for s in c.SOURCES})==35
  assert len([s for s in c.SOURCES if 'anlan.ru' in s['url']])==1
  for id in ['component','sparta','etm','fibertool','linesv','bazis']:assert c.PRESENCE[id]['verified']
  assert c.source_in_region('etm','Краснодарский край') and c.source_in_region('etm','federal')
@@ -36,4 +36,4 @@ with tempfile.TemporaryDirectory() as tmp:
  try:listing(c.BY_SOURCE['anlan'],'https://anlan.ru/catalog','<h1>Подтвердите, что вы человек</h1>')
  except PermissionError:pass
  else:raise AssertionError('Challenge must not be treated as an empty successful catalogue')
- print('PASS regions: 33 suppliers, deduplication, physical vs shipping coverage, federal/local intersection, category/source filters, ETM scope enforcement, card-only prices and challenge detection')
+ print('PASS regions: 35 suppliers, deduplication, physical vs shipping coverage, federal/local intersection, category/source filters, ETM scope enforcement, card-only prices and challenge detection')

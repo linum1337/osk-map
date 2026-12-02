@@ -28,3 +28,6 @@ private-users*.json
 access-users*.json
 
 module-data/
+
+# Local catalogue/PDF research and live price payloads.
+outputs/

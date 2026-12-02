@@ -395,5 +395,27 @@
       "https://bazistelecom.ru/contacts/stores/"
     ],
     "verified": true
+  },
+  "optiktorg": {
+    "regions": [
+      "Краснодарский край"
+    ],
+    "federal": false,
+    "verified": true,
+    "checkedAt": "2026-12-02",
+    "sources": [
+      "https://optiktorg.ru/contacts/"
+    ]
+  },
+  "volsmart": {
+    "regions": [
+      "Московская область"
+    ],
+    "federal": false,
+    "verified": true,
+    "checkedAt": "2026-12-02",
+    "sources": [
+      "https://volsmart.ru/contacts/"
+    ]
   }
 }
