@@ -5,11 +5,25 @@ import crm_store
 def init():
  with crm_store.connect() as c:
   c.execute('CREATE TABLE IF NOT EXISTS head_office_requests(id INTEGER PRIMARY KEY, record_id TEXT NOT NULL, snapshot TEXT NOT NULL, history TEXT NOT NULL, comment TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, status TEXT NOT NULL DEFAULT \'Новый\', request_key TEXT NOT NULL UNIQUE)')
-def unpack(row):
+  c.execute('CREATE TABLE IF NOT EXISTS head_office_actions(id INTEGER PRIMARY KEY, request_id INTEGER NOT NULL, actor TEXT NOT NULL, changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, previous_status TEXT NOT NULL, status TEXT NOT NULL)')
+  c.execute('CREATE INDEX IF NOT EXISTS head_office_actions_request ON head_office_actions(request_id,id)')
+def actions(c,id):
+ return [{'id':a,'actor':actor,'changedAt':date,'before':before,'status':status} for a,actor,date,before,status in c.execute('SELECT id,actor,changed_at,previous_status,status FROM head_office_actions WHERE request_id=? ORDER BY id',(id,))]
+def unpack(row,request_history=None):
  id,record_id,snapshot,history,comment,author,date,status,key=row
- return {'id':id,'recordId':record_id,'client':json.loads(snapshot),'history':json.loads(history),'comment':comment,'createdBy':author,'createdAt':date,'status':status}
+ return {'id':id,'recordId':record_id,'client':json.loads(snapshot),'history':json.loads(history),'comment':comment,'createdBy':author,'createdAt':date,'status':status,'requestHistory':request_history or []}
 def rows():
- with crm_store.connect() as c:return [unpack(row) for row in c.execute('SELECT * FROM head_office_requests ORDER BY id DESC')]
+ with crm_store.connect() as c:return [unpack(row,actions(c,row[0])) for row in c.execute('SELECT * FROM head_office_requests ORDER BY id DESC')]
+def complete(id,actor):
+ with crm_store.connect() as c:
+  c.execute('BEGIN IMMEDIATE')
+  row=c.execute('SELECT * FROM head_office_requests WHERE id=?',(id,)).fetchone()
+  if not row:return 404,{'error':'Запрос не найден'}
+  repeated=row[7]=='Отработано'
+  if row[7]!='Отработано':
+   c.execute('UPDATE head_office_requests SET status=? WHERE id=?',('Отработано',id))
+   c.execute('INSERT INTO head_office_actions(request_id,actor,previous_status,status) VALUES(?,?,?,?)',(id,actor,row[7],'Отработано'))
+  return 200,dict(unpack(c.execute('SELECT * FROM head_office_requests WHERE id=?',(id,)).fetchone(),actions(c,id)),repeated=repeated)
 def create(body,actor):
  if not isinstance(body,dict):return 400,{'error':'Некорректный запрос'}
  record_id=body.get('recordId');comment=body.get('comment','');key=body.get('requestKey')
@@ -19,7 +33,7 @@ def create(body,actor):
   prior=c.execute('SELECT * FROM head_office_requests WHERE request_key=?',(key,)).fetchone()
   if prior:
    if prior[5]!=actor or prior[1]!=record_id:return 409,{'error':'Повторите создание запроса'}
-   result=unpack(prior)
+   result=unpack(prior,actions(c,prior[0]))
    current=c.execute('SELECT data,version FROM records WHERE id=?',(record_id,)).fetchone()
    result['record']=dict(json.loads(current[0]),version=current[1]) if current else None
    return 200,result
@@ -47,4 +61,5 @@ def export_snapshot(ids):
  for id in ids:
   r=requests[id];client=dict(r['client']);client.update(sourceOfficeId=r['recordId'],officeId='request-'+str(id),requestNumber=id,requestComment=r['comment'],requestAuthor=r['createdBy'],requestCreatedAt=r['createdAt'],requestStatus=r['status']);clients.append(client)
   history.extend(dict(h,recordId=client['officeId']) for h in r['history'])
+  history.extend({'recordId':client['officeId'],'changedAt':h['changedAt'],'actor':h['actor'],'changes':{'requestStatus':h['status'],'previousRequestStatus':h['before']}} for h in r['requestHistory'])
  return clients,history

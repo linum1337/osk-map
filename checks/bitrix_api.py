@@ -23,4 +23,14 @@ with tempfile.TemporaryDirectory() as tmp:
  assert client.post('/api/bitrix/import',headers=admin,json=payload).json['alreadyImported'] is True
  assert len(list((Path(tmp)/'backups').glob('before-bitrix-*.sqlite3')))>=1
  assert client.post('/api/bitrix/preview',headers=admin,json={'format':'wrong'}).status_code==400
+ import copy
+ owners=copy.deepcopy(payload);owners.update(mode='responsibles-only',date='2026-12-03',sourceFile='owners-fixture.xlsx');owners['companies'][0]['owner']='Скрынник Анна'
+ assert client.post('/api/bitrix/import',headers=manager,json=owners).status_code==403
+ preview=client.post('/api/bitrix/preview',headers=admin,json=owners);assert preview.status_code==200 and preview.json['managerChangesCount']==1
+ assert crm_store.rows()[0]['manager']=='Коровина Любовь'
+ applied=client.post('/api/bitrix/import',headers=admin,json=owners);assert applied.status_code==200,applied.data
+ r=crm_store.rows()[0];assert r['manager']=='Скрынник Анна' and r['crmMatches'][0]['owner']=='Скрынник Анна' and r['bitrixLastComment']=='Текст из Битрикса'
+ assert r['bitrixReportDate']=='2026-11-04' and r['bitrixOwnerSource']['date']=='2026-12-03'
+ assert client.post('/api/bitrix/import',headers=admin,json=owners).json['alreadyImported']
+ print('PASS administrator-only responsible synchronization and preserved company contents')
  print('PASS: admin-only preview/import, CSRF, safe backups, unchanged preview, live persisted company data/scope/centres, complete metadata, idempotency')

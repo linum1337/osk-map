@@ -66,6 +66,33 @@ def meta(x,payload,reason,previous=None):
   if not (phone if field=='phone' else email) and previous.get(field):value[field+'SourceFile']=previous.get(field+'SourceFile',previous.get('sourceFile'))
  return value
 
+def owners_plan(c,payload):
+ """Refresh linked CRM owners only; leave client content and workspace untouched."""
+ records={id:dict(json.loads(data),version=version) for id,data,version in c.execute('SELECT id,data,version FROM records')};before=copy.deepcopy(records)
+ companies={x['crmId']:x for x in payload['companies']};matched=set();summary={'source':payload['sourceFile'],'date':payload['date'],'reportCompanies':len(companies),'addedCompanies':0,'addedRecords':0,'updatedRecords':0,'managerChanges':[],'excluded':[],'review':[],'unchangedNewerRecords':[],'newVisibleRecords':0}
+ if any(x.get('owner') not in MANAGERS for x in companies.values()):raise ValueError('Unknown responsible manager')
+ for id,r in records.items():
+  matches=r.get('crmMatches',[]);linked=[m for m in matches if str(m.get('id')) in companies]
+  if not linked:continue
+  matched.update(str(m['id']) for m in linked)
+  latest=max([r.get('bitrixReportDate',''),r.get('bitrixOwnerSource',{}).get('date','')]+[m.get('ownerSource',{}).get('date','') for m in linked])
+  if latest>payload['date']:summary['unchangedNewerRecords'].append(id);continue
+  for m in linked:
+   x=companies[str(m['id'])]
+   m.update(owner=x['owner'],ownerSource={'file':payload['sourceFile'],'sheet':payload['sheet'],'row':x['row'],'date':payload['date']})
+  owners={m.get('owner') for m in matches if m.get('owner')}
+  if len(owners)==1:
+   owner=next(iter(owners))
+   if r.get('manager')!=owner:
+    summary['managerChanges'].append({'officeId':id,'name':r.get('name',''),'before':r.get('manager'),'after':owner,'crmIds':[str(m['id']) for m in linked]});r['manager']=owner
+   if isinstance(r.get('bitrixData'),dict) and 'Ответственный менеджер' in r['bitrixData']:r['bitrixData']['Ответственный менеджер']=owner
+  else:summary['review'].append({'officeId':id,'name':r.get('name',''),'reason':'У связанных CRM-карточек разные ответственные'})
+  r['bitrixOwnerSource']={'file':payload['sourceFile'],'sheet':payload['sheet'],'date':payload['date'],'rows':[companies[str(m['id'])]['row'] for m in linked]}
+ changes={id:{k:v for k,v in r.items() if k!='version' and before[id].get(k)!=v} for id,r in records.items() if r!=before[id]}
+ summary.update(updatedRecords=len(changes),recordsAfter=len(records),managerChangesCount=len(summary['managerChanges']),excludedCount=0,reviewCount=len(summary['review']),matchedById=len(matched),unmatchedCompanies=[{'id':x['crmId'],'name':x.get('name','')} for x in companies.values() if x['crmId'] not in matched])
+ summary['unmatchedCompaniesCount']=len(summary['unmatchedCompanies'])
+ return records,changes,None,None,summary
+
 def plan(c,payload,app_dir):
  records={id:dict(json.loads(data),version=version) for id,data,version in c.execute('SELECT id,data,version FROM records')};before=copy.deepcopy(records);scope,centres=initial_workspace(c,app_dir)
  bootstrap=payload.get('workspaceBootstrap') or {}
@@ -121,7 +148,7 @@ def plan(c,payload,app_dir):
    records[oid]=r;ids={oid};reason='Новая компания из выгрузки';summary['addedCompanies']+=1;summary['addedRecords']+=1
   for id in ids:
    r=records[id]
-   if r.get('bitrixReportDate','')>payload['date']:summary['unchangedNewerRecords'].append(id);continue
+   if max(r.get('bitrixReportDate',''),r.get('bitrixOwnerSource',{}).get('date',''))>payload['date']:summary['unchangedNewerRecords'].append(id);continue
    consumed[id].append(x)
    if len({v['owner'] for v in consumed[id]})>1:raise ValueError('Conflicting CRM owners for one record')
    if ex:r['hiddenReason']=ex
@@ -154,6 +181,8 @@ def plan(c,payload,app_dir):
 
 def run(payload,db,app_dir,apply=False):
  if payload.get('format')!='osk-bitrix-company-import-v1':raise ValueError('Unsupported report format')
+ owners_only=payload.get('mode')=='responsibles-only'
+ if payload.get('mode') not in (None,'responsibles-only'):raise ValueError('Unsupported import mode')
  try:report_date=datetime.date.fromisoformat(payload['date'])
  except (ValueError,TypeError,KeyError):raise ValueError('Invalid report date')
  if payload['date']!=report_date.isoformat():raise ValueError('Use an ISO report date')
@@ -179,16 +208,17 @@ def run(payload,db,app_dir,apply=False):
   has_runs=c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='bitrix_import_runs'").fetchone()
   prior=c.execute('SELECT summary FROM bitrix_import_runs WHERE digest=?',(digest,)).fetchone() if has_runs else None
   if prior:c.rollback();c.close();return dict(json.loads(prior[0]),alreadyImported=True)
-  records,changes,scope,centres,summary=plan(c,payload,Path(app_dir))
+  records,changes,scope,centres,summary=owners_plan(c,payload) if owners_only else plan(c,payload,Path(app_dir))
   if apply:
-   actor='Импорт Битрикс24 '+payload['date'];has_actor='actor' in {r[1] for r in c.execute('PRAGMA table_info(history)')}
+   actor=('Ответственные Битрикс24 ' if owners_only else 'Импорт Битрикс24 ')+payload['date'];has_actor='actor' in {r[1] for r in c.execute('PRAGMA table_info(history)')}
    for id,fields in changes.items():
     r=dict(records[id]);version=r.pop('version')
     if c.execute('SELECT 1 FROM records WHERE id=?',(id,)).fetchone():c.execute('UPDATE records SET data=?,version=version+1 WHERE id=?',(json.dumps(r,ensure_ascii=False),id))
     else:c.execute('INSERT INTO records(id,data,version) VALUES(?,?,1)',(id,json.dumps(r,ensure_ascii=False)))
     if has_actor:c.execute('INSERT INTO history(record_id,changes,actor) VALUES(?,?,?)',(id,json.dumps(fields,ensure_ascii=False),actor))
     else:c.execute('INSERT INTO history(record_id,changes) VALUES(?,?)',(id,json.dumps(fields,ensure_ascii=False)))
-   for key,value in [('visibleIds',sorted(scope) if scope is not None else None),('cityCentres',centres)]:c.execute('INSERT OR REPLACE INTO workspace_settings VALUES(?,?)',(key,json.dumps(value,ensure_ascii=False)))
+   if not owners_only:
+    for key,value in [('visibleIds',sorted(scope) if scope is not None else None),('cityCentres',centres)]:c.execute('INSERT OR REPLACE INTO workspace_settings VALUES(?,?)',(key,json.dumps(value,ensure_ascii=False)))
    c.execute('INSERT INTO bitrix_import_runs(digest,report_date,summary) VALUES(?,?,?)',(digest,payload['date'],json.dumps(summary,ensure_ascii=False)));c.commit();summary['backup']=str(backup)
   else:c.rollback()
   c.close();return summary

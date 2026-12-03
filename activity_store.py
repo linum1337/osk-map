@@ -68,7 +68,7 @@ def record(actor,kind,area,description,detail=None,status=200,dedupe=False,sourc
 def request_details(path):
  detail={'path':path}
  if request.view_args:
-  detail['objects']={k:clean(v,120) for k,v in request.view_args.items() if k in {'record_id','item_id','id','course_slug','format'}}
+  detail['objects']={k:clean(v,120) for k,v in request.view_args.items() if k in {'record_id','request_id','item_id','id','course_slug','format'}}
  body=request.get_json(silent=True) if request.is_json and request.content_length and request.content_length<=100000 else None
  if isinstance(body,dict):
   if path.startswith('/api/records/') and isinstance(body.get('changes'),dict):detail['fields']=[FIELDS[k] for k in body['changes'] if k in FIELDS]
@@ -77,6 +77,7 @@ def request_details(path):
   if path.startswith('/api/admin/accounts'):
    detail['target']=clean(body.get('login') if isinstance(body.get('login'),str) else '',100);detail['operation']={'password':'Смена пароля','permissions':'Изменение доступов','active':'Изменение возможности входа','role':'Изменение типа учётной записи'}.get(body.get('action') if isinstance(body.get('action'),str) else '','Создание пользователя')
   if path=='/api/head-office-requests':detail['recordId']=clean(body.get('recordId'),120)
+  if path.startswith('/api/head-office-requests/') and path.endswith('/complete'):detail['operation']='Запрос в головной офис отработан'
  return detail
 
 def _track(response):
