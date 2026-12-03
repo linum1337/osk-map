@@ -66,7 +66,7 @@ def build_backup(db_path,admin_user,admin_password,domain,root=ROOT):
     for path in sorted(root.glob('*.py')):add_file(path.name,path)
     for name in ['competitor_sources.json','competitor_presence.json','competitor_regions.json','requirements.txt','Dockerfile','.dockerignore','compose.yaml','compose.restore.yaml','Caddyfile','README.md']:
      add_file(name,root/name)
-    for directory in ['app','modules']:
+    for directory in ['app','modules','catalogues']:
      for path in sorted((root/directory).rglob('*')):
       if path.is_symlink():raise ValueError('Symlink in application resources')
       if path.is_file() and '__pycache__' not in path.parts:add_file(path.relative_to(root).as_posix(),path)

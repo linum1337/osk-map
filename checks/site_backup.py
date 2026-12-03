@@ -34,6 +34,8 @@ with tempfile.TemporaryDirectory() as tmp:
  restore=Path(tmp)/'restore';restore.mkdir()
  with tarfile.open(fileobj=io.BytesIO(response.data),mode='r:gz') as archive:
   names=archive.getnames();assert len(names)==len(set(names))
+  assert 'osk-portal/catalogues/tsap-terminals.json' in names
+  assert 'osk-portal/database_dump.py' in names
   assert all(n.startswith('osk-portal/') and '..' not in Path(n).parts for n in names)
   assert not any('/.git/' in n or '/data/tiles/' in n or '/data/backups/' in n for n in names)
   assert all(m.isfile() for m in archive.getmembers())
