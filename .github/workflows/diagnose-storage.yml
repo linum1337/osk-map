@@ -18,12 +18,13 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/inspect_key
           chmod 600 ~/.ssh/inspect_key
+          python3 -c "import os,json; print(json.dumps({'documentedServerMatches': os.environ['HOST']=='193.164.17.141'}))"
           ssh-keyscan -H "$HOST" 2>/dev/null >> ~/.ssh/known_hosts
           ssh -i ~/.ssh/inspect_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$DEPLOY_USER@$HOST" 'python3 -' <<'PY'
           import json,os,subprocess
           folder='/var/lib/docker/volumes/osk-map_crm_data/_data'
           fs=os.statvfs(folder)
-          result={'spaceAbove100MB':fs.f_bavail*fs.f_frsize>100*1024*1024,'freeInodesAvailable':fs.f_favail>100}
+          result={'totalGiB':round(fs.f_blocks*fs.f_frsize/1024**3,2),'availableMiB':round(fs.f_bavail*fs.f_frsize/1024**2,2),'usedGiB':round((fs.f_blocks-fs.f_bfree)*fs.f_frsize/1024**3,2),'spaceAbove100MB':fs.f_bavail*fs.f_frsize>100*1024*1024,'freeInodesAvailable':fs.f_favail>100}
           script="""import sqlite3,json,os
           result={}
           root=os.environ.get('DATA_DIR','/data')
