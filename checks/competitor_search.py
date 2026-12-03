@@ -19,6 +19,9 @@ with tempfile.TemporaryDirectory() as tmp:
   return r.json['products']
  for q in ['МУФТА мток 48','48 МТОК кассетой','МTОК-Г3 48','130103 00905','00905','13010300905','ЁЛКА 48','елка 48','48 волокно']:
   assert exact in [p['id'] for p in find(q)],q
+ box=add('Коробка распределительная HTTB-X20','HTTB-X20',{},category_path='Кроссы и боксы')
+ assert box in [p['id'] for p in find('HTTB-X20','Муфты и оптические боксы')]
+ assert not find('SAFE-1','Муфты и оптические боксы')
  assert find('130103-00905')[0]['id']==exact,'exact SKU must rank before embedded reference'
  assert other not in [p['id'] for p in find('48 волокон')]
  assert exact not in [p['id'] for p in find('МТОК','Арматура и крепёж')]
