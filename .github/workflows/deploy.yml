@@ -88,7 +88,7 @@ jobs:
           # Weekly local snapshots supplement the existing pre-deployment recovery copy.
           # Check capacity before changing code or stopping the running application.
           VOLUME_DIR=$(docker volume inspect --format '{{ .Mountpoint }}' osk-map_crm_data)
-          python3 - "$APP_DIR" "$VOLUME_DIR" <<'DISK_CHECK'
+          PYTHONIOENCODING=utf-8 python3 - "$APP_DIR" "$VOLUME_DIR" <<'DISK_CHECK'
           import os, sys
           database = os.path.join(sys.argv[-1], "crm.sqlite3")
           minimum = 1024 ** 3 + (os.path.getsize(database) if os.path.isfile(database) else 0)
