@@ -22,3 +22,5 @@ mark{background:#ffe498;color:#182b42;border-radius:2px;padding:0 1px}.search-co
 #search-summary>label{display:flex;align-items:center;gap:8px}#search-summary select{padding:7px 10px}
 
 #result-suppliers{flex-basis:100%}#result-suppliers summary{color:#1959a6;cursor:pointer}#result-supplier-list{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0}#result-supplier-list button{font-size:14px;padding:7px 11px}
+
+#search-summary{scroll-margin-top:90px}

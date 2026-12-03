@@ -180,7 +180,14 @@ def export_table(format):
  mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' if format=='xlsx' else 'text/csv; charset=utf-8'
  return send_file(io.BytesIO(payload),mimetype=mime,as_attachment=True,download_name='Companies.'+format)
 @app.get('/api/head-office-requests')
-def head_office_rows():return jsonify(head_office.rows())
+def head_office_rows():return jsonify([dict(r,canComplete=g.user['role']=='admin' and g.user['login']==USERNAME) for r in head_office.rows()])
+@app.post('/api/head-office-requests/<int:request_id>/complete')
+def head_office_complete(request_id):
+ if g.user['role']!='admin' or g.user['login']!=USERNAME:return jsonify(error='Доступно только владельцу портала'),403
+ if not isinstance(request.get_json(silent=True),dict):return jsonify(error='Некорректный запрос'),400
+ status,data=head_office.complete(request_id,g.user['login'])
+ if status==200:data['canComplete']=True
+ return jsonify(data),status
 @app.post('/api/head-office-requests')
 def head_office_create():
  status,data=head_office.create(request.get_json(silent=True),g.user['login'])

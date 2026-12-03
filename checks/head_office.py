@@ -43,4 +43,31 @@ with tempfile.TemporaryDirectory() as tmp:
   ns={'s':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'};root=E.fromstring(z.read('xl/worksheets/sheet1.xml'));rows=[[cell.find('s:is/s:t',ns).text or '' for cell in r.findall('s:c',ns)] for r in root.findall('s:sheetData/s:row',ns)];data=dict(zip(rows[0],rows[1]));assert data['Комментарий для головного офиса']==body['comment'];assert data['Заметки']=='Новая заметка';assert data['Автор запроса']=='Андрей Логинов'
  assert c.post('/api/head-office-requests',headers=manager,json={'recordId':'office-missing','requestKey':'missing-request-1234567'}).status_code==404
  assert crm_store.HEAD_OFFICE_STATUS in crm_store.STATUSES
+ # Completion belongs only to the configured owner, even if a manager can administer the portal.
+ import section_access
+ path='/api/head-office-requests/'+str(row['id'])+'/complete'
+ assert c.post(path,json={}).status_code==401
+ assert c.post(path,headers=manager,json={}).status_code==403
+ with crm_store.connect() as db:db.execute('INSERT OR REPLACE INTO user_section_access VALUES(?,?)',('андрей логинов',json.dumps({'administration':True})))
+ assert c.post(path,headers=manager,json={}).status_code==403
+ assert not c.get('/api/head-office-requests',headers=manager).json[0]['canComplete']
+ assert c.get('/api/head-office-requests',headers=admin).json[0]['canComplete']
+ assert c.post(path,headers={k:v for k,v in admin.items() if k!='X-Requested-With'},json={}).status_code==403
+ assert c.post(path,headers={**admin,'Origin':'https://evil.invalid'},json={}).status_code==403
+ with crm_store.connect() as db:unchanged_client=db.execute('SELECT data,version FROM records WHERE id=?',(record['officeId'],)).fetchone()
+ with crm_store.connect() as db:db.execute("CREATE TRIGGER fail_completion BEFORE INSERT ON head_office_actions BEGIN SELECT RAISE(ABORT,'test failure'); END")
+ try:head_office.complete(row['id'],'admin')
+ except sqlite3.IntegrityError:pass
+ else:raise AssertionError('Expected completion failure')
+ assert head_office.rows()[0]['status']=='Новый' and not head_office.rows()[0]['requestHistory']
+ with crm_store.connect() as db:db.execute('DROP TRIGGER fail_completion')
+ done=c.post(path,headers=admin,json={});assert done.status_code==200,done.data
+ assert done.json['status']=='Отработано' and done.json['client']==row['client'] and done.json['history']==row['history']
+ assert len(done.json['requestHistory'])==1 and done.json['requestHistory'][0]['actor']=='admin' and done.json['requestHistory'][0]['before']=='Новый'
+ assert c.post(path,headers=admin,json={}).json['requestHistory']==done.json['requestHistory']
+ with crm_store.connect() as db:assert db.execute('SELECT data,version FROM records WHERE id=?',(record['officeId'],)).fetchone()==unchanged_client
+ exported,history=head_office.export_snapshot([row['id']]);assert exported[0]['requestStatus']=='Отработано' and history[-1]['changes']['requestStatus']=='Отработано'
+ assert c.post('/api/head-office-requests/999999999/complete',headers=admin,json={}).status_code==404
+ assert c.get('/api/head-office-requests',headers=manager).json[0]['status']=='Отработано'
+ print('PASS owner-only completion, persisted status/actor/time/history, duplicate-click idempotency, unchanged client/snapshot, export and CSRF')
  print('PASS: automatic persisted client status, immediate response, later status preserved on retry, atomic rollback, saved full client/history snapshot, server-side authorship, idempotency, persistent request table, frozen snapshot, admin-only full Excel, CSRF')
