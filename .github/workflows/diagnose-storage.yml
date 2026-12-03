@@ -1,0 +1,48 @@
+name: Diagnose portal availability
+on:
+  push:
+    branches: [fix/portal-storage-diagnostics]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check anonymous storage indicators
+        env:
+          KEY: ${{ secrets.PROD_SSH_KEY }}
+          HOST: ${{ secrets.PROD_HOST }}
+          DEPLOY_USER: ${{ secrets.PROD_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/inspect_key
+          chmod 600 ~/.ssh/inspect_key
+          ssh-keyscan -H "$HOST" 2>/dev/null >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/inspect_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$DEPLOY_USER@$HOST" 'python3 -' <<'PY'
+          import json,os,subprocess
+          folder='/var/lib/docker/volumes/osk-map_crm_data/_data'
+          fs=os.statvfs(folder)
+          result={'spaceAbove100MB':fs.f_bavail*fs.f_frsize>100*1024*1024,'freeInodesAvailable':fs.f_favail>100}
+          script="""import sqlite3,json,os
+          result={}
+          root=os.environ.get('DATA_DIR','/data')
+          result['databaseReadable']=os.access(root+'/crm.sqlite3',os.R_OK)
+          result['directoryWritable']=os.access(root,os.W_OK)
+          for suffix,key in [('-wal','walWritable'),('-shm','shmWritable')]:
+              path=root+'/crm.sqlite3'+suffix
+              result[key]=not os.path.exists(path) or os.access(path,os.W_OK)
+          try:
+              with sqlite3.connect('file:'+root+'/crm.sqlite3?mode=ro',uri=True,timeout=2) as c:
+                  c.execute('SELECT name FROM sqlite_master LIMIT 1').fetchone()
+              result['sqliteReadable']=True
+          except sqlite3.Error as error:
+              result['sqliteReadable']=False
+              result['sqliteErrorCode']=getattr(error,'sqlite_errorcode',None)
+          print(json.dumps(result))
+          """
+          run=subprocess.run(['docker','exec','osk-map-app-1','python','-c',script],capture_output=True,text=True,timeout=15)
+          try:result.update(json.loads(run.stdout))
+          except (ValueError,TypeError):result['containerCheckAvailable']=False
+          print(json.dumps(result))
+          PY
