@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor,as_completed
 from bs4 import BeautifulSoup
 import crm_store
 ROOT=Path(__file__).resolve().parent
-HOSTS={'volsip.ru','ssd.ru','componentltd.ru','shop.nag.ru','fibertool.ru'}
+HOSTS={'volsip.ru','ssd.ru','componentltd.ru','shop.nag.ru','fibertool.ru','install-ltd.ru','lanset.ru','www.kdds.ru','www.lenservice.ru','skp-krasnodar.ru','www.optik-sk.ru','c-a-v.ru','tktdf.ru','linesv.ru','www.huatel.net'}
 MAX_BYTES=8_000_000
 
 def now():return datetime.now(timezone.utc).isoformat(timespec='seconds')
@@ -26,7 +26,9 @@ def money(s):
   return str(value.quantize(Decimal('.01'),rounding=ROUND_HALF_UP)) if value.is_finite() and value>0 else None
  except (InvalidOperation,ValueError):return None
 
-def catalogue():return {e['id']:e for e in json.loads((ROOT/'app/references/closures/closures.json').read_text())['entries']}
+def catalogue():
+ from closure_catalogue import load
+ return {e['id']:e for e in load()['entries']}
 def valid_url(url,host=None):
  p=urlsplit(url)
  return p.scheme=='https' and p.hostname in HOSTS and (host is None or p.hostname==host) and p.port in (None,443) and not p.username and not p.password
@@ -46,6 +48,11 @@ def fetch(entry):
   return raw.decode(r.headers.get_content_charset() or 'utf-8',errors='replace')
 
 def parse(entry,html):
+ if entry.get('priceRefresh') is False:return []
+ if entry.get('priceProvider'):
+  import competitor_catalog as competitors
+  src=competitors.BY_SOURCE[entry['priceProvider']]
+  return competitors.details(src,competitors.make(src,entry['url'],entry['name']),html)['prices']
  s=BeautifulSoup(html,'html.parser');supplier=entry['supplier'];prices=[];seen=set()
  # Category cards do not identify a specific purchasable modification.
  if supplier=='Volsip' and not s.select_one('.prod_price #block_price'):return []
@@ -119,6 +126,7 @@ def snapshot():
  return {'prices':prices,'job':dict(zip(['id','state','started','finished','total','done'],row)) if row else None}
 def refresh_one(entry):
  checked=now()
+ if entry.get('priceRefresh') is False:return {'id':entry['id'],'source':entry['url'],'checkedAt':checked,'status':'unavailable','prices':[]}
  try:
   prices=parse(entry,fetch(entry));payload={'id':entry['id'],'source':entry['url'],'checkedAt':checked,'status':'ok' if prices else 'unavailable','prices':prices}
  except Exception:
