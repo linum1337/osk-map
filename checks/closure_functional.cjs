@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');const {ClosureFunctionalAnalogues:F}=require('../app/references/closures/functional-analogs.js'),{ClosureAnalogues:A}=require('../app/references/closures/analogs.js');const entries=JSON.parse(fs.readFileSync('app/references/closures/closures.json')).entries,data=JSON.parse(fs.readFileSync('app/references/closures/functional-analogs.json'));
+F.enrich(entries,data);
+const find=part=>entries.find(e=>e.name.includes(part));
+assert(F.matchesModel(find('МВОТ-5120-44-216-1Л36/КИП2/3Т'),'МВОТ-5120-44-216-1Л36'));
+assert(!F.matchesModel(find('МВОТ-5120-44-216-1Л36/4М18'),'МВОТ-5120-44-216-1Л36'));
+assert(!F.matchesModel(find('GJS-7002R'),'GJS-7002'));
+assert(F.matchesModel({name:'ОКМ-3023-10SC-82-М(п)-54К/2PLC8'},'ОКМ-3023-10SC-82-М(*)-54К/2PLC8'));
+const source=find('МТОК-В3/216'),c=F.candidates(source,entries,data);assert(c.entries.some(e=>e.name.includes('МВОТ-4520-41-144')),'functional alternative with different maximum capacity must remain a candidate');
+assert(!c.entries.filter(e=>A.matches(e,{capacity:216})).some(e=>e.name.includes('МВОТ-4520-41-144')),'explicit project capacity is mandatory');
+const mechanical=find('МВОТ-4120-44-108-1К36/4М18');assert(A.profile(mechanical).portSeals.includes('mechanical'));assert(!A.profile(mechanical).portSeals.includes('heat'));
+const heat=find('МВОТ-4120-44-108-1К36/3Т');assert.deepEqual(A.profile(heat).portSeals,['heat']);
+const cross=find('ОКМ-3023-18SC-162-М-18К/2PLC8'),result=F.candidates(cross,entries,data);assert(result.entries.some(e=>e.name.includes('МКО-П1')));assert(result.entries.every(e=>!/МВОТ-|МТОК-/.test(e.name)),'splice and terminal roles must stay separate');
+assert(F.candidates({id:'missing',name:'UNKNOWN-999'},entries,data).entries.length===0);
+assert(data.groups.some(g=>g.page===30));assert(data.groups.filter(g=>g.source==='table').every(g=>g.cells.every(c=>c.cell&&c.models.length)));
+console.log('PASS functional links, catalogue examples, seal variants, exact model boundaries, capacity constraints, terminal/splice distinction and source cell provenance');
