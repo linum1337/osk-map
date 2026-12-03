@@ -2,7 +2,8 @@
 import json,re,unicodedata
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
-REFERENCE=json.loads((ROOT/'app/references/closures/closures.json').read_text())['entries']
+from closure_catalogue import load
+REFERENCE=load()['entries']
 LINKS=json.loads((ROOT/'app/competitors/manufacturer-links.json').read_text())
 ENTRIES=REFERENCE+LINKS.get('closureModels',[])
 _VISUAL=str.maketrans('ABCEHKMOPTXY','АВСЕНКМОРТХУ')

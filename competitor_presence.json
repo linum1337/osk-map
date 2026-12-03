@@ -417,5 +417,41 @@
     "sources": [
       "https://volsmart.ru/contacts/"
     ]
+  },
+  "volsip": {
+    "regions": [],
+    "salesRegions": [],
+    "federal": false,
+    "verified": false
+  },
+  "ssd": {
+    "regions": [],
+    "salesRegions": [],
+    "federal": false,
+    "verified": false
+  },
+  "cav": {
+    "regions": [],
+    "salesRegions": [],
+    "federal": false,
+    "verified": false
+  },
+  "tdf": {
+    "regions": [],
+    "salesRegions": [],
+    "federal": false,
+    "verified": false
+  },
+  "huatel": {
+    "regions": [],
+    "salesRegions": [],
+    "federal": false,
+    "verified": false
+  },
+  "cableru": {
+    "regions": [],
+    "salesRegions": [],
+    "federal": false,
+    "verified": false
   }
 }

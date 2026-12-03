@@ -20,4 +20,10 @@ with tempfile.TemporaryDirectory() as tmp:
  with c.crm_store.connect() as db:
   assert not db.execute('select 1 from competitor_products where id=?',(fresh['id'],)).fetchone()
   assert not db.execute('select 1 from competitor_search where id=?',(fresh['id'],)).fetchone()
+ changed={**rows[0],'prices':[c.price('Розница','999',currency='RUB')]}
+ added=c.make(src,src['url']+'catalog/add-only-fixture','Муфта новая')
+ assert c.save_many([changed,added],add_only=True)==1
+ with c.crm_store.connect() as db:
+  kept=json.loads(db.execute('select payload from competitor_products where id=?',(rows[0]['id'],)).fetchone()[0]);assert kept['prices'][0]['amount']=='100.00'
+  assert db.execute('select 1 from competitor_products where id=?',(added['id'],)).fetchone()
  print('PASS batch import: atomic products/search/makers/history, stable repeated prices and rollback on failure')

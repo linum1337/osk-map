@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {ClosureCatalogue:C}=require('../app/references/closures/catalogue.js'),{ClosureFunctionalAnalogues:F}=require('../app/references/closures/functional-analogs.js'),{ClosureAnalogues:A}=require('../app/references/closures/analogs.js');
+const read=p=>JSON.parse(fs.readFileSync('app/references/closures/'+p)),base=read('closures.json'),extra=read('table-catalogue.json'),groups=read('functional-analogs.json'),before=JSON.stringify(base),all=C.merge(base,extra).entries;
+assert.equal(JSON.stringify(base),before);assert.equal(new Set(all.map(e=>e.id)).size,all.length);assert.equal(all.length,base.entries.length+extra.entries.length);
+assert.throws(()=>C.merge(base,{entries:[base.entries[0]]}),/Duplicate/);
+for(const e of extra.entries){assert(e.tableEvidence.models.length);assert(e.image.reviewed);assert(e.gallery.length);assert.equal(e.evidence.source,e.url);assert(e.url.startsWith('https://'));assert(e.supplier);if(e.manufacturer)assert(e.manufacturerSource);for(const im of e.gallery){assert(im.reviewed);assert(fs.existsSync('app'+im.src));assert(!/no.photo|logo/i.test(im.source));}if(e.sourceKind==='series'){assert.equal(e.priceRefresh,false);assert.equal(e.fields.capacity,undefined);assert.equal(e.equipment.length,0);assert(e.image.label.startsWith('Корпус '));assert(e.housingEvidence.url)}}
+assert(F.matchesModel({name:'Муфта МКО-Г3/C09-8SC ССД'},'МКО-Г3/C09-8SC'));assert(!F.matchesModel({name:'GJS-7002R ССД'},'GJS-7002'));assert(!F.hasCandidates({name:'UNKNOWN-999'},groups));
+const source=all.find(e=>e.name.includes('МОКС КТ-А4(48)'));assert(source&&F.hasCandidates(source,groups));assert(F.candidates(source,all,groups).entries.length);
+const variant=extra.entries.find(e=>e.sourceKind==='series');assert(variant&&!A.matches(variant,{capacity:18}));
+console.log('PASS additive catalogue, immutable base, unique identities, reviewed images, maker sources, documented housing variants without invented capacity/prices, brand suffix boundaries and conditional quick selection');

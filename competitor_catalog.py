@@ -148,6 +148,9 @@ def make(src,url,name,scope=None,category_path=''):
  return {'id':product_id(src,url),'provider':src['id'],'name':name.strip(),'sku':sku,'manufacturer':'','category':category(name,category_path),'categoryPath':category_path,'url':url,'properties':{},'prices':prices_in(scope,src['id']),'availability':text(scope.select_one('.availability, .e-products-card__stock, .setout__presence, .item-stock')) if scope else '', 'checkedAt':now(),'detailCheckedAt':None,**({'priceParser':LANSET_PARSER} if src['id']=='lanset' else {})}
 
 def listing(src,url,html):
+ if src.get('adapter')=='closure-factory':
+  from competitor_closure_sources import listing as closure_listing
+  return closure_listing(src,url,html)
  if src.get('adapter')=='network':
   from competitor_sources_network import listing as network_listing
   return network_listing(src,url,html)
@@ -196,12 +199,22 @@ def listing(src,url,html):
  return products,list(dict.fromkeys(links))
 
 def details(src,record,html):
+ if src['id']=='skp' and record.get('category') in ('Муфты','Кроссы и боксы'):
+  from scoped_closure_prices import parse as scoped_prices
+  return {**record,'prices':scoped_prices(src['id'],record['name'],html),'checkedAt':now(),'detailCheckedAt':now(),'detailPriceEvidence':'own-product-offer'}
+ if src.get('adapter')=='closure-factory':
+  from competitor_closure_sources import details as closure_details
+  return closure_details(src,record,html)
  if src.get('adapter')=='network':
   from competitor_sources_network import details as network_details
   return network_details(src,record,html)
  if src.get('adapter')=='extended':
   from competitor_sources_extended import details as extended_details
-  return extended_details(src,record,html)
+  out=extended_details(src,record,html)
+  if src['id'] in ('kdds','lenservice','skp') and out.get('category') in ('Муфты','Кроссы и боксы'):
+   from scoped_closure_prices import parse as scoped_prices
+   out.update(prices=scoped_prices(src['id'],record['name'],html),checkedAt=now(),detailPriceEvidence='own-product-offer')
+  return out
  if src['id']=='osk':
   from competitor_sources_extra import osk_details
   return osk_details(src,record,html)
@@ -398,9 +411,14 @@ def save(record,connection=None):
   raw=json.dumps(record['prices'],ensure_ascii=False,sort_keys=True);fingerprint=hashlib.sha256(raw.encode()).hexdigest();prior=c.execute('SELECT fingerprint FROM competitor_price_history WHERE product_id=? ORDER BY seq DESC LIMIT 1',(record['id'],)).fetchone()
   if record.get('checkedAt') and (not prior or prior[0]!=fingerprint):c.execute('INSERT INTO competitor_price_history(product_id,checked,prices,fingerprint) VALUES(?,?,?,?)',(record['id'],record['checkedAt'],raw,fingerprint))
 
-def save_many(records):
+def save_many(records,add_only=False):
+ imported=0
  with crm_store.connect() as connection:
-  for record in records:save(record,connection)
+  if add_only:connection.execute('BEGIN IMMEDIATE')
+  for record in records:
+   if add_only and connection.execute('SELECT 1 FROM competitor_products WHERE id=?',(record['id'],)).fetchone():continue
+   save(record,connection);imported+=1
+ return imported
 
 def source_state(id,state):
  with crm_store.connect() as c:
@@ -619,5 +637,5 @@ def register(app,owner):
    for row in record['prices']:
     if not isinstance(row,dict) or not money(row.get('amount','')) or row.get('currency','') not in ('','RUB','RUR','USD','EUR'):return jsonify(error='Некорректная цена'),400
    records.append(record)
-  save_many(records)
-  return jsonify(imported=len(records))
+  imported=save_many(records,add_only=payload.get('addOnly') is True)
+  return jsonify(imported=imported,skipped=len(records)-imported)

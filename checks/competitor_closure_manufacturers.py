@@ -36,7 +36,8 @@ assert p['manufacturer']=='Другой завод' and not p.get('manufacturerP
 p=closure('FB-GJS-5002 Муфта (HTSC-502)',manufacturerVersion='manufacturer-v5-closure-brands',manufacturerKey='huatel',brand='Huatel',manufacturerEvidence='reference-closure-model')
 assert p['manufacturerKey']=='unknown' and not p['brand'] and m.enrich(p)==p
 p=closure('Муфта Huatel HTSC-102',brandDeclaration='Huatel');assert p['manufacturerKey']=='huatel' and m.enrich(p)==p
-for name in ['Муфта МОКС КТ-А4(48)-4xКА12/3/1/КЗ/ПК','Муфта МОКС РМ-А2(4)мини','Муфта МОКС ДМ-X4(16)']:
+p=closure('Муфта МОКС КТ-А4(48)-4xКА12/3/1/КЗ/ПК');assert p['manufacturerKey']=='install' and not p['manufacturer'] and p['brandLinkKind']=='product' and '/21815/' in p['brandProductUrl']
+for name in ['Муфта МОКС РМ-А2(4)мини','Муфта МОКС ДМ-X4(16)']:
  p=closure(name);assert p['manufacturerKey']=='install' and not p['manufacturer'] and p['brandLinkKind']=='catalogue',(name,p)
  assert m.enrich(p)==p
 p=closure('Муфта МОКС КТ-А4(48)-4xКА12/3/1/ДРУГОЕ');assert p['manufacturerKey']=='install' and not p['brandProductUrl']
