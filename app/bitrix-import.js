@@ -1,15 +1,15 @@
 (()=>{'use strict';window.openBitrixImport=()=>{
  if(window.CURRENT_USER?.role!=='admin')return;
  const d=document.createElement('dialog');d.className='crm-edit';
- d.innerHTML='<h2>Обновление по Битрикс24</h2><p>Excel обновляет назначенного менеджера и ответственного Битрикс24 по ID компании. Заметки, контакты и статусы сохраняются. Перед записью создаётся резервная копия.</p><label>Выгрузка Битрикс24<input type="file" accept=".xlsx,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json" aria-label="Выгрузка Битрикс24"></label><label data-date>Дата выгрузки<input type="date" aria-label="Дата выгрузки"></label><details data-options><summary>Выбор листа Excel</summary><label>Название листа<input type="text" placeholder="Автоматически" aria-label="Название листа Excel"></label></details><p role="status" style="white-space:pre-line"></p><div data-review></div><div class="crm-actions"><button type="button" data-preview>Проверить файл</button><button type="button" data-apply disabled>Обновить компании</button><button type="button" data-download hidden>Скачать файл обновления</button><button type="button" data-close>Закрыть</button></div>';
+ d.innerHTML='<h2>Обновление по Битрикс24</h2><p>Выберите, какие данные обновить по ID компании. Заметки, статусы и введённые в портале контакты сохраняются. Перед записью создаётся резервная копия.</p><label>Выгрузка Битрикс24<input type="file" accept=".xlsx,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json" aria-label="Выгрузка Битрикс24"></label><label data-mode>Обновить<select aria-label="Что обновить"><option value="responsibles-and-contacts">Ответственных и контакты</option><option value="responsibles-only">Только ответственных</option><option value="linked-contacts-only">Только телефоны и почту контактов</option></select></label><label data-date>Дата выгрузки<input type="date" aria-label="Дата выгрузки"></label><details data-options><summary>Выбор листа Excel</summary><label>Название листа<input type="text" placeholder="Автоматически" aria-label="Название листа Excel"></label></details><p role="status" style="white-space:pre-line"></p><div data-review></div><div class="crm-actions"><button type="button" data-preview>Проверить файл</button><button type="button" data-apply disabled>Обновить компании</button><button type="button" data-download hidden>Скачать файл обновления</button><button type="button" data-close>Закрыть</button></div>';
  document.body.append(d);d.addEventListener('close',()=>d.remove());
- const fileInput=d.querySelector('[type=file]'),dateInput=d.querySelector('[type=date]'),sheetInput=d.querySelector('[type=text]'),preview=d.querySelector('[data-preview]'),apply=d.querySelector('[data-apply]'),download=d.querySelector('[data-download]'),status=d.querySelector('[role=status]'),review=d.querySelector('[data-review]');
+ const fileInput=d.querySelector('[type=file]'),dateInput=d.querySelector('[type=date]'),sheetInput=d.querySelector('[type=text]'),modeInput=d.querySelector('select'),preview=d.querySelector('[data-preview]'),apply=d.querySelector('[data-apply]'),download=d.querySelector('[data-download]'),status=d.querySelector('[role=status]'),review=d.querySelector('[data-review]');
  let payload=null,busy=false;
- function lock(value){busy=value;for(const input of [fileInput,dateInput,sheetInput,preview])input.disabled=value}
+ function lock(value){busy=value;for(const input of [fileInput,dateInput,sheetInput,modeInput,preview])input.disabled=value}
  function clear(){payload=null;apply.disabled=true;download.hidden=true;status.textContent='';review.replaceChildren()}
  function summary(s){
   if(s.alreadyImported)return 'Этот файл уже импортирован.';
-  if(payload?.mode==='responsibles-only')return `Компаний в файле: ${s.reportCompanies}. Найдены по ID: ${s.matchedById}. Смена менеджера: ${s.managerChangesCount}. Не найдены по ID: ${s.unmatchedCompaniesCount||0}. Разные ответственные: ${s.reviewCount}. Более свежие назначения: ${(s.unchangedNewerRecords||[]).length}.`;
+  if(['responsibles-only','linked-contacts-only','responsibles-and-contacts'].includes(payload?.mode))return `Компаний в файле: ${s.reportCompanies}. Найдены по ID: ${s.matchedById}. Смена менеджера: ${s.managerChangesCount}. Не найдены по ID: ${s.unmatchedCompaniesCount||0}. Разные ответственные: ${s.reviewCount}. Более свежие назначения: ${(s.unchangedNewerRecords||[]).length}. Компаний с контактами: ${s.contactCompaniesCount||0}.`;
   return `Новых компаний: ${s.addedCompanies}. Обновляемых записей: ${s.updatedRecords}. Смена ответственного: ${s.managerChangesCount}. Исключённых карточек: ${s.excludedCount}. Требуют сверки: ${s.reviewCount}.`;
  }
  function showChanges(s){
@@ -22,8 +22,8 @@
   let data;try{data=await r.json()}catch{throw Error(r.status===413?'Файл слишком большой':'Не удалось получить ответ от сервера')}
   if(!r.ok)throw Error(data.error||'Ошибка импорта');return data;
  }
- fileInput.onchange=()=>{clear();const file=fileInput.files[0],json=/\.json$/i.test(file?.name||'');d.querySelector('[data-date]').hidden=json;d.querySelector('[data-options]').hidden=json;sheetInput.value='';dateInput.value=file?.name.match(/\d{4}-\d{2}-\d{2}/)?.[0]||''};
- dateInput.onchange=clear;sheetInput.oninput=clear;
+ fileInput.onchange=()=>{clear();const file=fileInput.files[0],json=/\.json$/i.test(file?.name||'');d.querySelector('[data-date]').hidden=json;d.querySelector('[data-options]').hidden=json;d.querySelector('[data-mode]').hidden=json;sheetInput.value='';dateInput.value=file?.name.match(/\d{4}-\d{2}-\d{2}/)?.[0]||''};
+ dateInput.onchange=clear;sheetInput.oninput=clear;modeInput.onchange=clear;
  d.querySelector('[data-close]').onclick=()=>{if(!busy)d.close()};d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
  preview.onclick=async()=>{
   if(busy)return;clear();lock(true);
@@ -31,7 +31,7 @@
    const file=fileInput.files[0];if(!file)throw Error('Выберите Excel-файл Битрикс24');status.textContent='Сверяем компании…';let result;
    if(/\.xlsx$/i.test(file.name)){
     if(file.size>10000000)throw Error('Выберите Excel-файл размером до 10 МБ');
-    const form=new FormData();form.append('file',file);form.append('date',dateInput.value);form.append('sheet',sheetInput.value.trim());
+    const form=new FormData();form.append('file',file);form.append('date',dateInput.value);form.append('sheet',sheetInput.value.trim());form.append('mode',modeInput.value);
     const data=await send('preview-xlsx',form);payload=data.payload;result=data.summary;dateInput.value=payload.date;
    }else if(/\.json$/i.test(file.name)){
     if(file.size>12000000)throw Error('Файл слишком большой');payload=JSON.parse(await file.text());result=await send('preview',payload);
