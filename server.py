@@ -5,7 +5,7 @@ from flask import Flask,request,jsonify,send_from_directory,Response,abort,g,sen
 from werkzeug.middleware.proxy_fix import ProxyFix
 # Minimal container images may not include WebP in the system MIME database.
 mimetypes.add_type("image/webp", ".webp")
-import activity_store,site_backup,admin_store,admin_routes,section_access,closure_prices,competitor_catalog
+import activity_store,site_backup,database_dump,admin_store,admin_routes,section_access,closure_prices,competitor_catalog
 import crm_store,auth_store,table_export,head_office,workspace_store,bitrix_import,supplier_catalog,contact_enrichment,warehouse_store,warehouse_routes
 ROOT=Path(__file__).resolve().parent
 USERNAME=os.environ.get('APP_USER','osk')
@@ -146,6 +146,21 @@ def create_manager():
  if not section_access.has(g.user,'administration'):return jsonify(error='Доступно только администратору'),403
  status,data=auth_store.provision(request.get_json(silent=True),USERNAME)
  return jsonify(data),status
+@app.post('/api/admin/backup/database')
+def download_database_dump():
+ if not section_access.has(g.user,'administration') or not section_access.has(g.user,'exports'):return jsonify(error='Доступно только администратору'),403
+ try:archive=database_dump.build_dump(crm_store.DB)
+ except database_dump.BackupSpaceError:return jsonify(error='Недостаточно свободного места для создания дампа базы'),507
+ try:
+  admin_store.record(g.user['login'],'backup','База данных','Создан SQL-дамп рабочей базы')
+  response=send_file(archive,mimetype='application/gzip',as_attachment=True,download_name='osk-database.sql.gz',max_age=0)
+  response.headers['Cache-Control']='private, no-store'
+  response.call_on_close(archive.close)
+  return response
+ except BaseException:
+  archive.close()
+  raise
+
 @app.post('/api/admin/backup')
 def download_site_backup():
  if not section_access.has(g.user,'administration'):return jsonify(error='Доступно только администратору'),403
