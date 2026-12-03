@@ -108,8 +108,8 @@ def _track(response):
   if path=='/login':return response
   kind='export' if 'attachment' in response.headers.get('Content-Disposition','') else 'action'
   detail=request_details(path)
-  description=detail.get('operation') or {'/competitors/api/refresh':'Запуск обновления цен конкурентов','/competitors/api/import':'Загрузка товаров конкурентов','/competitors/api/manufacturers':'Изменение производителя товара','/api/admin/backup':'Создание резервной копии','/api/admin/import/preview':'Проверка файла импорта','/api/admin/import/apply':'Применение импорта','/api/bitrix/preview':'Проверка файла Битрикс24','/api/bitrix/import':'Импорт Битрикс24','/api/contacts/enrich':'Обновление контактов'}.get(path) or ('Изменение компании' if path.startswith('/api/records/') else 'Отправка в головной офис' if path=='/api/head-office-requests' else 'Скачивание файла' if kind=='export' else 'Запрос на изменение данных')
-  if path.endswith('/preview'):kind='view'
+  description=detail.get('operation') or {'/competitors/api/refresh':'Запуск обновления цен конкурентов','/competitors/api/import':'Загрузка товаров конкурентов','/competitors/api/manufacturers':'Изменение производителя товара','/api/admin/backup':'Создание резервной копии','/api/admin/import/preview':'Проверка файла импорта','/api/admin/import/apply':'Применение импорта','/api/bitrix/preview':'Проверка файла Битрикс24','/api/bitrix/preview-xlsx':'Проверка Excel Битрикс24','/api/bitrix/import':'Импорт Битрикс24','/api/contacts/enrich':'Обновление контактов'}.get(path) or ('Изменение компании' if path.startswith('/api/records/') else 'Отправка в головной офис' if path=='/api/head-office-requests' else 'Скачивание файла' if kind=='export' else 'Запрос на изменение данных')
+  if path.endswith('/preview') or path=='/api/bitrix/preview-xlsx':kind='view'
   if status<400 and response.is_json:
    result=response.get_json(silent=True)
    if isinstance(result,dict) and (result.get('repeated') is True or result.get('unchanged') is True):return response

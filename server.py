@@ -86,7 +86,7 @@ def guard():
   return jsonify(error='У вас нет доступа к этому разделу'),403
  if request.path in ('/','/index.html') and section_access.landing(g.user)!='/':return redirect(section_access.landing(g.user))
  if section_access.canonical(request.path).startswith(('/admin','/api/admin/')):request.max_content_length=12_000_000
- if request.path in ('/api/bitrix/preview','/api/bitrix/import','/api/contacts/preview','/api/contacts/enrich'):
+ if request.path in ('/api/bitrix/preview','/api/bitrix/preview-xlsx','/api/bitrix/import','/api/contacts/preview','/api/contacts/enrich'):
   if not section_access.has(g.user,'administration'):return jsonify(error='Импорт доступен только администратору'),403
   request.max_content_length=12_000_000
  price_download=request.path=='/warehouse/api/prices.xlsx' and section_access.has(g.user,'prices')
@@ -223,6 +223,16 @@ def import_bitrix_report():
  try:summary=bitrix_import.run(payload,crm_store.DB,ROOT/'app',apply=request.path.endswith('/import'))
  except (ValueError,KeyError,TypeError,AttributeError) as error:return jsonify(error='Не удалось проверить импорт: '+str(error)),400
  return jsonify(summary)
+@app.post('/api/bitrix/preview-xlsx')
+def preview_bitrix_excel():
+ import bitrix_excel
+ file=request.files.get('file')
+ if file is None:return jsonify(error='Выберите Excel-файл Битрикс24'),400
+ try:
+  payload=bitrix_excel.prepare(file.stream.read(10_000_001),file.filename,request.form.get('date',''),request.form.get('sheet','').strip())
+  summary=bitrix_import.run(payload,crm_store.DB,ROOT/'app')
+ except (ValueError,KeyError,TypeError,AttributeError) as error:return jsonify(error=str(error)),400
+ return jsonify(payload=payload,summary=summary)
 @app.post('/api/contacts/preview')
 @app.post('/api/contacts/enrich')
 def enrich_public_contacts():

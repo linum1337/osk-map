@@ -1,1 +1,53 @@
-(()=>{window.openBitrixImport=()=>{if(window.CURRENT_USER?.role!=='admin')return;const d=document.createElement('dialog');d.className='crm-edit';d.innerHTML='<h2>Обновление по Битрикс24</h2><p>Выберите подготовленный файл JSON. Перед обновлением будет создана резервная копия. Внесённые в портале заметки, контакты и статусы сохраняются; ответственные сверяются с выгрузкой.</p><input type="file" accept=".json,application/json" aria-label="Файл импорта Битрикс24"><p role="status"></p><div class="crm-actions"><button type="button" data-preview>Проверить файл</button><button type="button" data-apply disabled>Обновить компании</button><button type="button" data-close>Закрыть</button></div>';document.body.append(d);d.addEventListener('close',()=>d.remove());d.querySelector('[data-close]').onclick=()=>d.close();const preview=d.querySelector('[data-preview]'),apply=d.querySelector('[data-apply]'),status=d.querySelector('[role=status]');let payload=null;d.querySelector('input').onchange=()=>{payload=null;apply.disabled=true;status.textContent=''};const summarize=s=>s.alreadyImported?'Этот файл уже импортирован. Повторные записи не создаются.':`Новых компаний: ${s.addedCompanies}. Обновляемых записей: ${s.updatedRecords}. Смена ответственного: ${s.managerChangesCount}. Исключённых карточек: ${s.excludedCount}. Отдельные CRM-карточки с похожими названиями: ${s.reviewCount}.`;async function send(path){const r=await fetch('/api/bitrix/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'OSK-Map'},body:JSON.stringify(payload)});const data=await r.json();if(!r.ok)throw Error(data.error||'Ошибка импорта');return data}preview.onclick=async()=>{preview.disabled=true;apply.disabled=true;try{const file=d.querySelector('input').files[0];if(!file)throw Error('Выберите файл JSON');if(file.size>12000000)throw Error('Файл слишком большой');payload=JSON.parse(await file.text());status.textContent='Сверяем компании…';const result=await send('preview');status.textContent=summarize(result);apply.disabled=!!result.alreadyImported}catch(e){payload=null;status.textContent=e.message}finally{preview.disabled=false}};apply.onclick=async()=>{if(!payload)return;preview.disabled=true;apply.disabled=true;try{status.textContent='Сохраняем резервную копию и обновляем базу…';const result=await send('import');status.textContent='Готово. '+summarize(result);const refresh=document.createElement('button');refresh.textContent='Обновить карту и таблицу';refresh.onclick=()=>location.reload();d.querySelector('.crm-actions').prepend(refresh)}catch(e){status.textContent=e.message;apply.disabled=false}finally{preview.disabled=false}};d.showModal()}})();
+(()=>{'use strict';window.openBitrixImport=()=>{
+ if(window.CURRENT_USER?.role!=='admin')return;
+ const d=document.createElement('dialog');d.className='crm-edit';
+ d.innerHTML='<h2>Обновление по Битрикс24</h2><p>Excel обновляет назначенного менеджера и ответственного Битрикс24 по ID компании. Заметки, контакты и статусы сохраняются. Перед записью создаётся резервная копия.</p><label>Выгрузка Битрикс24<input type="file" accept=".xlsx,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json" aria-label="Выгрузка Битрикс24"></label><label data-date>Дата выгрузки<input type="date" aria-label="Дата выгрузки"></label><details data-options><summary>Выбор листа Excel</summary><label>Название листа<input type="text" placeholder="Автоматически" aria-label="Название листа Excel"></label></details><p role="status" style="white-space:pre-line"></p><div data-review></div><div class="crm-actions"><button type="button" data-preview>Проверить файл</button><button type="button" data-apply disabled>Обновить компании</button><button type="button" data-download hidden>Скачать файл обновления</button><button type="button" data-close>Закрыть</button></div>';
+ document.body.append(d);d.addEventListener('close',()=>d.remove());
+ const fileInput=d.querySelector('[type=file]'),dateInput=d.querySelector('[type=date]'),sheetInput=d.querySelector('[type=text]'),preview=d.querySelector('[data-preview]'),apply=d.querySelector('[data-apply]'),download=d.querySelector('[data-download]'),status=d.querySelector('[role=status]'),review=d.querySelector('[data-review]');
+ let payload=null,busy=false;
+ function lock(value){busy=value;for(const input of [fileInput,dateInput,sheetInput,preview])input.disabled=value}
+ function clear(){payload=null;apply.disabled=true;download.hidden=true;status.textContent='';review.replaceChildren()}
+ function summary(s){
+  if(s.alreadyImported)return 'Этот файл уже импортирован.';
+  if(payload?.mode==='responsibles-only')return `Компаний в файле: ${s.reportCompanies}. Найдены по ID: ${s.matchedById}. Смена менеджера: ${s.managerChangesCount}. Не найдены по ID: ${s.unmatchedCompaniesCount||0}. Разные ответственные: ${s.reviewCount}. Более свежие назначения: ${(s.unchangedNewerRecords||[]).length}.`;
+  return `Новых компаний: ${s.addedCompanies}. Обновляемых записей: ${s.updatedRecords}. Смена ответственного: ${s.managerChangesCount}. Исключённых карточек: ${s.excludedCount}. Требуют сверки: ${s.reviewCount}.`;
+ }
+ function showChanges(s){
+  review.replaceChildren();if(!s.managerChanges?.length)return;
+  const details=document.createElement('details'),heading=document.createElement('summary');heading.textContent='Смены назначенного менеджера ('+s.managerChanges.length+')';details.append(heading);details.open=true;
+  const list=document.createElement('ul');for(const change of s.managerChanges){const item=document.createElement('li');item.textContent=change.name+': '+(change.before||'Не назначен')+' → '+change.after;list.append(item)}details.append(list);review.append(details);
+ }
+ async function send(path,body){
+  const form=body instanceof FormData,r=await fetch('/api/bitrix/'+path,{method:'POST',headers:{'X-Requested-With':'OSK-Map',...(form?{}:{'Content-Type':'application/json'})},body:form?body:JSON.stringify(body)});
+  let data;try{data=await r.json()}catch{throw Error(r.status===413?'Файл слишком большой':'Не удалось получить ответ от сервера')}
+  if(!r.ok)throw Error(data.error||'Ошибка импорта');return data;
+ }
+ fileInput.onchange=()=>{clear();const file=fileInput.files[0],json=/\.json$/i.test(file?.name||'');d.querySelector('[data-date]').hidden=json;d.querySelector('[data-options]').hidden=json;sheetInput.value='';dateInput.value=file?.name.match(/\d{4}-\d{2}-\d{2}/)?.[0]||''};
+ dateInput.onchange=clear;sheetInput.oninput=clear;
+ d.querySelector('[data-close]').onclick=()=>{if(!busy)d.close()};d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+ preview.onclick=async()=>{
+  if(busy)return;clear();lock(true);
+  try{
+   const file=fileInput.files[0];if(!file)throw Error('Выберите Excel-файл Битрикс24');status.textContent='Сверяем компании…';let result;
+   if(/\.xlsx$/i.test(file.name)){
+    if(file.size>10000000)throw Error('Выберите Excel-файл размером до 10 МБ');
+    const form=new FormData();form.append('file',file);form.append('date',dateInput.value);form.append('sheet',sheetInput.value.trim());
+    const data=await send('preview-xlsx',form);payload=data.payload;result=data.summary;dateInput.value=payload.date;
+   }else if(/\.json$/i.test(file.name)){
+    if(file.size>12000000)throw Error('Файл слишком большой');payload=JSON.parse(await file.text());result=await send('preview',payload);
+   }else throw Error('Выберите файл .xlsx или .json');
+   status.textContent=summary(result);showChanges(result);apply.disabled=!!result.alreadyImported;download.hidden=false;
+  }catch(error){payload=null;status.textContent=error.message}
+  finally{lock(false)}
+ };
+ apply.onclick=async()=>{
+  if(!payload||busy)return;lock(true);apply.disabled=true;download.disabled=true;
+  try{
+   status.textContent='Сохраняем резервную копию и обновляем базу…';const result=await send('import',payload);status.textContent='Готово. '+summary(result);showChanges(result);
+   const refresh=document.createElement('button');refresh.type='button';refresh.textContent='Обновить карту и таблицу';refresh.onclick=()=>location.reload();d.querySelector('.crm-actions').prepend(refresh);
+  }catch(error){status.textContent=error.message;apply.disabled=false}
+  finally{lock(false);download.disabled=false}
+ };
+ download.onclick=()=>{if(!payload)return;const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='Обновление_Битрикс24_'+payload.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ d.showModal();
+};})();
