@@ -85,12 +85,20 @@ jobs:
             echo "::warning::История сервера разошлась с origin/main — будет жёсткий сброс на $TARGET"
           fi
 
-          # Бэкап базы: миграции схемы выполняются при старте приложения.
-          TS=$(date +%Y%m%d-%H%M%S)
-          mkdir -p /root/backups
-          docker run --rm -v osk-map_crm_data:/data -v /root/backups:/backup python:3.12-slim \
-            python -c "import shutil;shutil.copy('/data/crm.sqlite3','/backup/crm-before-deploy-$TS.sqlite3')"
-          echo "Бэкап базы: /root/backups/crm-before-deploy-$TS.sqlite3"
+          # Consistent weekly database snapshots are downloaded to the owner's Mac.
+          # Preserve existing server backups; do not accumulate a new dump per deploy.
+          VOLUME_DIR=$(docker volume inspect --format '{{ .Mountpoint }}' osk-map_crm_data)
+          python3 - "$APP_DIR" "$VOLUME_DIR" <<'DISK_CHECK'
+          import os, sys
+          minimum = 1024 ** 3
+          for path in sys.argv[1:]:
+              state = os.statvfs(path)
+              available = state.f_bavail * state.f_frsize
+              if available < minimum:
+                  print('::error::Недостаточно места для публикации: доступно ' + str(available // 1024 ** 2) + ' МиБ, требуется не менее 1024 МиБ. Работающее приложение не остановлено.', file=sys.stderr)
+                  raise SystemExit(1)
+          print('Проверка свободного места пройдена')
+          DISK_CHECK
 
           # Сброс на целевой коммит. .env и compose.prod.yaml не отслеживаются git — они сохраняются.
           git reset --quiet --hard "$TARGET"
