@@ -229,7 +229,7 @@ def preview_bitrix_excel():
  file=request.files.get('file')
  if file is None:return jsonify(error='Выберите Excel-файл Битрикс24'),400
  try:
-  payload=bitrix_excel.prepare(file.stream.read(10_000_001),file.filename,request.form.get('date',''),request.form.get('sheet','').strip())
+  payload=bitrix_excel.prepare(file.stream.read(10_000_001),file.filename,request.form.get('date',''),request.form.get('sheet','').strip(),request.form.get('mode','responsibles-only'))
   summary=bitrix_import.run(payload,crm_store.DB,ROOT/'app')
  except (ValueError,KeyError,TypeError,AttributeError) as error:return jsonify(error=str(error)),400
  return jsonify(payload=payload,summary=summary)

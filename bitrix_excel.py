@@ -4,6 +4,7 @@ from pathlib import PurePosixPath
 import datetime,hashlib,math,re,unicodedata,zipfile
 import openpyxl
 from bitrix_import import MANAGERS
+import bitrix_contacts as contacts
 
 def text(value):return ' '.join(unicodedata.normalize('NFKC',str(value or '')).split())
 def key(value):return text(value).casefold().replace('ё','е')
@@ -16,7 +17,8 @@ def header(sheet):
   if all(len(cells)==1 for cells in found):return row[0].row,[cells[0].column for cells in found]
  return None
 
-def prepare(content,filename,date='',sheet_name=''):
+def prepare(content,filename,date='',sheet_name='',mode='responsibles-only'):
+ if mode not in ('responsibles-only','linked-contacts-only','responsibles-and-contacts'):raise ValueError('Выберите, какие данные обновлять')
  if not isinstance(content,bytes) or not content or len(content)>10_000_000:raise ValueError('Выберите Excel-файл размером до 10 МБ')
  source=PurePosixPath(str(filename).replace('\\','/')).name
  if not source.lower().endswith('.xlsx') or len(source)>200 or any(ord(c)<32 for c in source):raise ValueError('Нужен обычный файл .xlsx')
@@ -49,6 +51,14 @@ def prepare(content,filename,date='',sheet_name=''):
     sheet,heads=candidates[0] if candidates else (book.active,None)
   if not heads:raise ValueError('Нужны колонки: ID компании, Название, Ответственный менеджер')
   start,cols=heads;managers={key(alias):name for name in MANAGERS for alias in (name,' '.join(reversed(name.split())))}
+  contact_cols={}
+  if mode!='responsibles-only':
+   header_cells=next(sheet.iter_rows(min_row=start,max_row=start))
+   for field in contacts.FIELDS:
+    matches=[c.column for c in header_cells if key(c.value)==key(field)]
+    if len(matches)>1:raise ValueError('Повторяется колонка «'+field+'»')
+    if matches:contact_cols[field]=matches[0]
+   if mode=='linked-contacts-only' and not any(k in contact_cols for k in (contacts.FIELDS[1],contacts.FIELDS[2],contacts.FIELDS[4],contacts.FIELDS[5])):raise ValueError('В файле нет колонок с телефонами или почтой связанных контактов')
   companies=[];seen={};problems=[]
   for row in sheet.iter_rows(min_row=start+1):
    cells=[row[col-1] for col in cols];values=[text(c.value) for c in cells]
@@ -64,8 +74,17 @@ def prepare(content,filename,date='',sheet_name=''):
    if not name or len(name)>10000:problems.append(f'Строка {number}: укажите название компании');continue
    if not owner:problems.append(f'Строка {number}: неизвестный ответственный «{raw_owner}»');continue
    if crm_id in seen:problems.append(f'Строки {seen[crm_id]} и {number}: повторяется ID {crm_id}');continue
-   seen[crm_id]=number;companies.append({'crmId':crm_id,'name':name,'owner':owner,'row':number})
+   contact_fields={}
+   for field,col in contact_cols.items():
+    cell=row[col-1]
+    if cell.data_type in ('f','e'):problems.append(f'Строка {number}: замените формулу или ошибку в колонке «{field}» значением');continue
+    value=cell.value
+    if isinstance(value,float) and math.isfinite(value) and value==int(value):value=int(value)
+    contact_fields[field]=contacts.clean(value)
+   seen[crm_id]=number;company={'crmId':crm_id,'name':name,'owner':owner,'row':number}
+   if mode!='responsibles-only':company['contactFields']=contact_fields
+   companies.append(company)
   if problems:raise ValueError('\n'.join(problems[:30])+('\nДругих ошибок: '+str(len(problems)-30) if len(problems)>30 else ''))
   if not companies or len(companies)>20000:raise ValueError('В таблице должно быть от 1 до 20 000 компаний')
-  return {'format':'osk-bitrix-company-import-v1','mode':'responsibles-only','date':date,'sourceFile':source,'sourceSha256':hashlib.sha256(content).hexdigest(),'sheet':sheet.title,'companies':companies}
+  return {'format':'osk-bitrix-company-import-v1','mode':mode,'date':date,'sourceFile':source,'sourceSha256':hashlib.sha256(content).hexdigest(),'sheet':sheet.title,'companies':companies}
  finally:book.close()

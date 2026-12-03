@@ -2,6 +2,7 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 import argparse,collections,copy,csv,datetime,hashlib,json,os,re,sqlite3,sys,tempfile,unicodedata
+import bitrix_contacts as contacts
 MANAGERS=['Логинов Андрей','Скрынник Анна','Квашина Светлана','Коровина Любовь']
 EDITABLE={'website','officePhone','generalPhone','email','status','notes'}
 INACTIVE=re.compile(r'не\s*работа|не\s*действ|не\s*существ|закрыт|ликвидир|прекратил[аи]?\s+(?:работ|деятельност)',re.I)
@@ -64,7 +65,8 @@ def meta(x,payload,reason,previous=None):
  for field in ['phone','email']:
   if not value[field] and previous.get(field):value[field]=previous[field]
   if not (phone if field=='phone' else email) and previous.get(field):value[field+'SourceFile']=previous.get(field+'SourceFile',previous.get('sourceFile'))
- return value
+ value['contactReports']=copy.deepcopy(previous.get('contactReports',[]))
+ return contacts.attach(value,contacts.observation(raw,contacts.source(payload,x['row'])))
 
 def owners_plan(c,payload):
  """Refresh linked CRM owners only; leave client content and workspace untouched."""
@@ -90,6 +92,25 @@ def owners_plan(c,payload):
   r['bitrixOwnerSource']={'file':payload['sourceFile'],'sheet':payload['sheet'],'date':payload['date'],'rows':[companies[str(m['id'])]['row'] for m in linked]}
  changes={id:{k:v for k,v in r.items() if k!='version' and before[id].get(k)!=v} for id,r in records.items() if r!=before[id]}
  summary.update(updatedRecords=len(changes),recordsAfter=len(records),managerChangesCount=len(summary['managerChanges']),excludedCount=0,reviewCount=len(summary['review']),matchedById=len(matched),unmatchedCompanies=[{'id':x['crmId'],'name':x.get('name','')} for x in companies.values() if x['crmId'] not in matched])
+ summary['unmatchedCompaniesCount']=len(summary['unmatchedCompanies'])
+ return records,changes,None,None,summary
+
+def contacts_plan(c,payload,update_owners=False):
+ before={id:dict(json.loads(data),version=version) for id,data,version in c.execute('SELECT id,data,version FROM records')}
+ if update_owners:records,_,_,_,summary=owners_plan(c,payload)
+ else:
+  records=copy.deepcopy(before);summary={'source':payload['sourceFile'],'date':payload['date'],'reportCompanies':len(payload['companies']),'addedCompanies':0,'addedRecords':0,'managerChanges':[],'managerChangesCount':0,'excluded':[],'excludedCount':0,'review':[],'reviewCount':0,'unchangedNewerRecords':[],'newVisibleRecords':0}
+ companies={x['crmId']:x for x in payload['companies']};matched=set();with_contacts=set();updated_ids=set()
+ for id,r in records.items():
+  for i,m in enumerate(r.get('crmMatches',[])):
+   crm_id=str(m.get('id'));x=companies.get(crm_id)
+   if x is None:continue
+   matched.add(crm_id);report=contacts.observation(x.get('contactFields',{}),contacts.source(payload,x['row']))
+   if report is None:continue
+   with_contacts.add(crm_id);fresh=contacts.attach(m,report)
+   if fresh!=m:r['crmMatches'][i]=fresh;updated_ids.add(id)
+ changes={id:{k:v for k,v in r.items() if k!='version' and before[id].get(k)!=v} for id,r in records.items() if r!=before[id]}
+ summary.update(updatedRecords=len(changes),recordsAfter=len(records),contactCompaniesCount=len(with_contacts),contactRecordChangesCount=len(updated_ids),matchedById=len(matched),unmatchedCompanies=[{'id':x['crmId'],'name':x.get('name','')} for x in companies.values() if x['crmId'] not in matched])
  summary['unmatchedCompaniesCount']=len(summary['unmatchedCompanies'])
  return records,changes,None,None,summary
 
@@ -181,8 +202,8 @@ def plan(c,payload,app_dir):
 
 def run(payload,db,app_dir,apply=False):
  if payload.get('format')!='osk-bitrix-company-import-v1':raise ValueError('Unsupported report format')
- owners_only=payload.get('mode')=='responsibles-only'
- if payload.get('mode') not in (None,'responsibles-only'):raise ValueError('Unsupported import mode')
+ mode=payload.get('mode');limited=mode is not None
+ if mode not in (None,'responsibles-only','linked-contacts-only','responsibles-and-contacts'):raise ValueError('Unsupported import mode')
  try:report_date=datetime.date.fromisoformat(payload['date'])
  except (ValueError,TypeError,KeyError):raise ValueError('Invalid report date')
  if payload['date']!=report_date.isoformat():raise ValueError('Use an ISO report date')
@@ -208,16 +229,18 @@ def run(payload,db,app_dir,apply=False):
   has_runs=c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='bitrix_import_runs'").fetchone()
   prior=c.execute('SELECT summary FROM bitrix_import_runs WHERE digest=?',(digest,)).fetchone() if has_runs else None
   if prior:c.rollback();c.close();return dict(json.loads(prior[0]),alreadyImported=True)
-  records,changes,scope,centres,summary=owners_plan(c,payload) if owners_only else plan(c,payload,Path(app_dir))
+  if mode=='responsibles-only':records,changes,scope,centres,summary=owners_plan(c,payload)
+  elif mode in ('linked-contacts-only','responsibles-and-contacts'):records,changes,scope,centres,summary=contacts_plan(c,payload,mode=='responsibles-and-contacts')
+  else:records,changes,scope,centres,summary=plan(c,payload,Path(app_dir))
   if apply:
-   actor=('Ответственные Битрикс24 ' if owners_only else 'Импорт Битрикс24 ')+payload['date'];has_actor='actor' in {r[1] for r in c.execute('PRAGMA table_info(history)')}
+   actor=('Ответственные Битрикс24 ' if mode=='responsibles-only' else 'Контакты Битрикс24 ' if mode=='linked-contacts-only' else 'Импорт Битрикс24 ')+payload['date'];has_actor='actor' in {r[1] for r in c.execute('PRAGMA table_info(history)')}
    for id,fields in changes.items():
     r=dict(records[id]);version=r.pop('version')
     if c.execute('SELECT 1 FROM records WHERE id=?',(id,)).fetchone():c.execute('UPDATE records SET data=?,version=version+1 WHERE id=?',(json.dumps(r,ensure_ascii=False),id))
     else:c.execute('INSERT INTO records(id,data,version) VALUES(?,?,1)',(id,json.dumps(r,ensure_ascii=False)))
     if has_actor:c.execute('INSERT INTO history(record_id,changes,actor) VALUES(?,?,?)',(id,json.dumps(fields,ensure_ascii=False),actor))
     else:c.execute('INSERT INTO history(record_id,changes) VALUES(?,?)',(id,json.dumps(fields,ensure_ascii=False)))
-   if not owners_only:
+   if not limited:
     for key,value in [('visibleIds',sorted(scope) if scope is not None else None),('cityCentres',centres)]:c.execute('INSERT OR REPLACE INTO workspace_settings VALUES(?,?)',(key,json.dumps(value,ensure_ascii=False)))
    c.execute('INSERT INTO bitrix_import_runs(digest,report_date,summary) VALUES(?,?,?)',(digest,payload['date'],json.dumps(summary,ensure_ascii=False)));c.commit();summary['backup']=str(backup)
   else:c.rollback()
