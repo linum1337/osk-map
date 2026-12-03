@@ -20,7 +20,7 @@ REGIONS=sorted(set(json.loads((ROOT/'competitor_regions.json').read_text()))|{r 
 def source_in_region(id,region):
  p=PRESENCE.get(id,{})
  return not region or (p.get('federal') if region=='federal' else not p.get('verified') if region=='unknown' else p.get('federal') or region in p.get('regions',[])+p.get('salesRegions',[]))
-CATEGORIES=['Оптический кабель','Витая пара','Муфты','Кроссы и боксы','Арматура и крепёж','Пассивные компоненты','Сетевое оборудование','Инструмент и измерение','Шкафы и стойки','Колодцы и кабельная канализация','Прочие комплектующие']
+CATEGORIES=['Оптический кабель','Витая пара','Муфты и оптические боксы','Муфты','Кроссы и боксы','Арматура и крепёж','Пассивные компоненты','Сетевое оборудование','Инструмент и измерение','Шкафы и стойки','Колодцы и кабельная канализация','Прочие комплектующие']
 
 def hostnames(src):
  host=urlsplit(src['url']).hostname;return {host,host.removeprefix('www.'),'www.'+host.removeprefix('www.')}
@@ -540,7 +540,9 @@ def register(app,owner):
   clauses=[];args=[]
   for key in ['provider','category']:
    value=request.args.get(key,'')
-   if key=='category' and value=='Муфты':
+   if key=='category' and value=='Муфты и оптические боксы':
+    clauses.append('p.category IN (?,?)');args.extend(['Муфты','Кроссы и боксы'])
+   elif key=='category' and value=='Муфты':
     clauses.append("(p.category=? OR (p.category=? AND instr(s.name,?)>0))");args.extend(['Муфты','Кроссы и боксы',search.normalize('муфт')])
    elif value:clauses.append('p.'+key+'=?');args.append(value)
   region=request.args.get('region','')
