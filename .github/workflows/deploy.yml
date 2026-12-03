@@ -132,8 +132,8 @@ jobs:
           smoke   || rollback
 
           # One-time, backed-up company branch alignment; later deploys do not reassign again.
-          docker compose -f compose.prod.yaml exec -T app python branch_assignments.py --apply-once
-          docker compose -f compose.prod.yaml exec -T app python bitrix_contacts.py --backfill-once
+          docker compose -f compose.prod.yaml exec -T app python branch_assignments.py --apply-once < /dev/null
+          docker compose -f compose.prod.yaml exec -T app python bitrix_contacts.py --backfill-once < /dev/null
 
           docker image prune -f >/dev/null 2>&1 || true
           echo "Готово: $TARGET развёрнут на https://osk.l1num.ru (запустил $ACTOR)"

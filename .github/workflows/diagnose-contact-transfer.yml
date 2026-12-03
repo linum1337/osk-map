@@ -1,0 +1,44 @@
+name: Diagnose company contact transfer
+on:
+  push:
+    branches: [fix/bitrix-contact-backup-progress]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect contact transfer without client data
+        env:
+          KEY: ${{ secrets.PROD_SSH_KEY }}
+          HOST: ${{ secrets.PROD_HOST }}
+          DEPLOY_USER: ${{ secrets.PROD_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/inspect_key
+          chmod 600 ~/.ssh/inspect_key
+          ssh-keyscan -H "$HOST" 2>/dev/null >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/inspect_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$DEPLOY_USER@$HOST" 'docker exec -i osk-map-app-1 python -' <<'PY'
+          import os,json,time,sqlite3
+          from pathlib import Path
+          root=Path(os.environ.get('DATA_DIR','/data'))
+          def sample():
+              files=[('database',root/'crm.sqlite3'),('wal',root/'crm.sqlite3-wal')]
+              files += [('contact_backup',p) for p in (root/'backups').glob('before-bitrix-contacts-*.sqlite3')]
+              print('File sizes:',[(kind,p.stat().st_size,round(time.time()-p.stat().st_mtime)) for kind,p in files if p.exists()],flush=True)
+              for proc in Path('/proc').iterdir():
+                  if not proc.name.isdigit():continue
+                  try:
+                      command=(proc/'cmdline').read_bytes().replace(b'\0',b' ').decode()
+                      if 'bitrix_contacts.py' in command:
+                          print('Contact process:',proc.name,(proc/'status').read_text().splitlines()[:3],(proc/'io').read_text(),flush=True)
+                  except (OSError,UnicodeError):pass
+          sample();time.sleep(5);sample()
+          try:
+              with sqlite3.connect((root/'crm.sqlite3').as_uri()+'?mode=ro',uri=True,timeout=2) as c:
+                  exists=c.execute("SELECT 1 FROM sqlite_master WHERE name='bitrix_contact_migrations'").fetchone()
+                  print('Migration committed:',bool(exists and c.execute('SELECT 1 FROM bitrix_contact_migrations LIMIT 1').fetchone()),flush=True)
+          except sqlite3.Error as error:print('Database state:',type(error).__name__,flush=True)
+          PY
