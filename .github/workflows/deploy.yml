@@ -85,6 +85,22 @@ jobs:
             echo "::warning::История сервера разошлась с origin/main — будет жёсткий сброс на $TARGET"
           fi
 
+          # Weekly local snapshots supplement the existing pre-deployment recovery copy.
+          # Check capacity before changing code or stopping the running application.
+          VOLUME_DIR=$(docker volume inspect --format '{{ .Mountpoint }}' osk-map_crm_data)
+          python3 - "$APP_DIR" "$VOLUME_DIR" <<'DISK_CHECK'
+          import os, sys
+          database = os.path.join(sys.argv[-1], "crm.sqlite3")
+          minimum = 1024 ** 3 + (os.path.getsize(database) if os.path.isfile(database) else 0)
+          for path in sys.argv[1:]:
+              state = os.statvfs(path)
+              available = state.f_bavail * state.f_frsize
+              if available < minimum:
+                  print('::error::Недостаточно места для публикации: доступно ' + str(available // 1024 ** 2) + ' МиБ, требуется ' + str(minimum // 1024 ** 2) + ' МиБ для резервной копии и публикации. Работающее приложение не остановлено.', file=sys.stderr)
+                  raise SystemExit(1)
+          print('Проверка свободного места пройдена')
+          DISK_CHECK
+
           # Бэкап базы: миграции схемы выполняются при старте приложения.
           TS=$(date +%Y%m%d-%H%M%S)
           mkdir -p /root/backups
