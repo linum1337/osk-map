@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as tmp:
   assert c.get(path,headers=headers('Section manager')).status_code==403,path
  for path in ['/references/closures/closures.json','/companies/references/closures/closures.json']:
   assert c.get(path,headers=headers('Section manager')).status_code==200,path
- for path in ['/references/hardware/hardware.json','/references/hardware/analogs.js','/references/hardware/cable-fit.js','/references/hardware/cable-specifications.json','/companies/references/hardware/cable-specifications.json','/references/hardware/product-details.js','/companies/references/hardware/hardware.json']:
+ for path in ['/references/hardware/hardware.json','/references/hardware/analogs.js','/references/hardware/parameter-help.js','/references/hardware/cable-fit.js','/references/hardware/cable-specifications.json','/companies/references/hardware/cable-specifications.json','/references/hardware/product-details.js','/companies/references/hardware/hardware.json']:
   assert c.get(path,headers=headers('Section manager')).status_code==403,path
   assert c.get(path,headers=headers()).status_code==200,path
  p=section_access.defaults('warehouse');p.update(references=True,referenceCable=True)
