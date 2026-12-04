@@ -1,6 +1,7 @@
 (function(root){'use strict';
 function canonical(path){let p=new URL(path,'https://portal.invalid').pathname;if(p.startsWith('/companies/')&&/^(admin|training|references|warehouse|suppliers|transport|requests|competitors)(\/|$)/.test(p.slice(11)))p=p.slice(10);return p}
 function required(path){const p=canonical(path),at=key=>p==='/'+key||p.startsWith('/'+key+'/');
+ if(p==='/api/industry-news')return ['news'];
  if(at('admin')||p.startsWith('/api/admin/'))return ['administration'];
  if(at('warehouse'))return p.startsWith('/warehouse/api/admin/')?['warehouse','administration']:p.startsWith('/warehouse/api/prices')?['warehouse','prices']:['warehouse'];
  if(at('references'))return p.startsWith('/references/closures/')?['references','referenceClosures']:p.startsWith('/references/images/')||p.endsWith('/cables.json')||p.endsWith('/references.js')?['references','referenceCable']:['references'];

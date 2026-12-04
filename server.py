@@ -6,6 +6,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 # Minimal container images may not include WebP in the system MIME database.
 mimetypes.add_type("image/webp", ".webp")
 import activity_store,site_backup,database_dump,admin_store,admin_routes,section_access,closure_prices,competitor_catalog
+import news_store,news_routes
 import crm_store,auth_store,table_export,head_office,workspace_store,bitrix_import,supplier_catalog,contact_enrichment,warehouse_store,warehouse_routes
 ROOT=Path(__file__).resolve().parent
 USERNAME=os.environ.get('APP_USER','osk')
@@ -17,6 +18,7 @@ head_office.init()
 workspace_store.initialize()
 warehouse_store.init()
 admin_store.init()
+news_store.init()
 section_access.init()
 activity_store.init()
 app=Flask(__name__,static_folder=None)
@@ -360,4 +362,5 @@ closure_prices.register(app,USERNAME)
 warehouse_routes.register(app,USERNAME)
 
 admin_routes.register(app,USERNAME)
+news_routes.register(app)
 activity_store.register(app,ROOT,USERNAME)
