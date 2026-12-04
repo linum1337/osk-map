@@ -9211,7 +9211,12 @@
       "sourceConflict": false,
       "image": "/references/hardware/images/7f3df64a0df322b1.svg",
       "imageSource": "https://volsip.ru/components/com_jshopping/files/img_products/vs-3-8_03.JPG",
-      "imageReviewed": true
+      "imageReviewed": true,
+      "cableFit": {
+        "messengerMaterials": [
+          "steel"
+        ]
+      }
     },
     {
       "id": "volsip-481e5f4406",
@@ -10471,7 +10476,13 @@
       "sourceConflict": false,
       "image": "/references/hardware/images/0054d81e5685198c.svg",
       "imageSource": "https://install-ltd.ru/upload/resize_cache/iblock/6bc/400_400_140cd750bba9870f18aada2478b24840a/zazhim_ankernyy_pa_37_12050_2.jpg",
-      "imageReviewed": true
+      "imageReviewed": true,
+      "cableFit": {
+        "messengerMaterials": [
+          "steel",
+          "frp"
+        ]
+      }
     },
     {
       "id": "install-1a08f05e1a",
