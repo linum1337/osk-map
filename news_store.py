@@ -6,16 +6,19 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit,urlunsplit,parse_qsl,urlencode
 from bs4 import BeautifulSoup,NavigableString
 import crm_store,admin_store
+from news_images_20261204 import refresh_images
 MAX=2_000_000
 RETENTION_SECONDS=10*24*60*60
 _cleanup_log=logging.getLogger(__name__)
 
 def init():
- with crm_store.connect() as c:c.executescript('''CREATE TABLE IF NOT EXISTS industry_news(id TEXT PRIMARY KEY,published TEXT NOT NULL,data TEXT NOT NULL,created INTEGER NOT NULL);
+ with closing(crm_store.connect()) as c, c:
+  c.executescript('''CREATE TABLE IF NOT EXISTS industry_news(id TEXT PRIMARY KEY,published TEXT NOT NULL,data TEXT NOT NULL,created INTEGER NOT NULL);
  CREATE INDEX IF NOT EXISTS industry_news_created ON industry_news(created);
  CREATE TABLE IF NOT EXISTS news_retired_ids(id TEXT PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS news_previews(token TEXT PRIMARY KEY,actor TEXT NOT NULL,expires INTEGER NOT NULL,digest TEXT NOT NULL,data TEXT NOT NULL,result TEXT);
  CREATE TABLE IF NOT EXISTS news_imports(digest TEXT PRIMARY KEY,filename TEXT NOT NULL,actor TEXT NOT NULL,created INTEGER NOT NULL,result TEXT NOT NULL);''')
+  refresh_images(c)
 
 def purge_expired(now=None):
  """Remove expired article bodies from live storage; keep only deduplication IDs."""
