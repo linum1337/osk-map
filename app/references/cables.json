@@ -13687,6 +13687,96 @@
       "constructionDescription": "Оптическое волокно; Силовой элемент; Внутренняя оболочка; Силовой элемент- арамидные нити; Стальная гофрированная лента; Защитная оболочка.",
       "constructionSource": "https://beltelecabel.by/production/volokonno-opticheskie-kabeli-11/",
       "constructionBasis": "manufacturer"
+    },
+    {
+      "id": "direct-koscab-selfsupport-21",
+      "manufacturer": "koscab",
+      "group": "aramid",
+      "mark": "КОС-ОКС (арамидные нити)",
+      "source": "koscab-catalog",
+      "kind": "catalog",
+      "note": "",
+      "attributes": {
+        "module": "Модули в повиве",
+        "armor": "Без металлической брони",
+        "strength": "Арамидные нити",
+        "shape": "Круглый",
+        "application": "Подвес"
+      },
+      "constructionDescription": "Самонесущий многомодульный кабель. Центральный стеклопластиковый пруток, оптические модули с гидрофобным гелем, арамидные нити, наружная полиэтиленовая оболочка.",
+      "constructionBasis": "manufacturer",
+      "constructionSource": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=21",
+      "descriptionLinks": [
+        {
+          "url": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=21",
+          "label": "КОС-ОКС · каталог производителя",
+          "kind": "pdf"
+        }
+      ],
+      "images": [
+        "koscab-selfsupport-21"
+      ],
+      "priceQuery": "КОС-ОКС"
+    },
+    {
+      "id": "direct-koscab-selfsupport-22",
+      "manufacturer": "koscab",
+      "group": "glass",
+      "mark": "КОС-ОКС (стеклонити)",
+      "source": "koscab-catalog",
+      "kind": "catalog",
+      "note": "",
+      "attributes": {
+        "module": "Модули в повиве",
+        "armor": "Без металлической брони",
+        "strength": "Стеклонити",
+        "shape": "Круглый",
+        "application": "Подвес"
+      },
+      "constructionDescription": "Самонесущий многомодульный кабель. Центральный стеклопластиковый пруток, оптические модули с гидрофобным гелем, стеклонити, наружная полиэтиленовая оболочка.",
+      "constructionBasis": "manufacturer",
+      "constructionSource": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=22",
+      "descriptionLinks": [
+        {
+          "url": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=22",
+          "label": "КОС-ОКС · каталог производителя",
+          "kind": "pdf"
+        }
+      ],
+      "images": [
+        "koscab-selfsupport-22"
+      ],
+      "priceQuery": "КОС-ОКС"
+    },
+    {
+      "id": "direct-koscab-selfsupport-23",
+      "manufacturer": "koscab",
+      "group": "glass",
+      "mark": "КОС-ОКС (стеклонити и промежуточная полимерная оболочка)",
+      "source": "koscab-catalog",
+      "kind": "catalog",
+      "note": "",
+      "attributes": {
+        "module": "Модули в повиве",
+        "armor": "Без металлической брони",
+        "strength": "Стеклонити и промежуточная полимерная оболочка",
+        "shape": "Круглый",
+        "application": "Подвес"
+      },
+      "constructionDescription": "Самонесущий многомодульный кабель. Центральный стеклопластиковый пруток, оптические модули с гидрофобным гелем, стеклонити и промежуточная полимерная оболочка, наружная полиэтиленовая оболочка.",
+      "constructionBasis": "manufacturer",
+      "constructionSource": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=23",
+      "descriptionLinks": [
+        {
+          "url": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=23",
+          "label": "КОС-ОКС · каталог производителя",
+          "kind": "pdf"
+        }
+      ],
+      "images": [
+        "koscab-selfsupport-23"
+      ],
+      "priceQuery": "КОС-ОКС"
     }
   ],
   "sources": {
@@ -14105,8 +14195,8 @@
       },
       {
         "manufacturer": "koscab",
-        "records": 14,
-        "groups": 12,
+        "records": 17,
+        "groups": 14,
         "sources": [
           "koscab",
           "koscab-catalog"
@@ -17096,6 +17186,30 @@
       "sourcePage": "http://www.eurocabel-1.ru/?id=23",
       "original": "http://www.eurocabel-1.ru/img/mid/duplex.gif",
       "alt": "ОВНД"
+    },
+    "koscab-selfsupport-21": {
+      "manufacturer": "koscab",
+      "mark": "КОС-ОКС",
+      "src": "/references/images/koscab-selfsupport-21.svg",
+      "sourcePage": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=21",
+      "original": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=21",
+      "alt": "КОС-ОКС: арамидные нити"
+    },
+    "koscab-selfsupport-22": {
+      "manufacturer": "koscab",
+      "mark": "КОС-ОКС",
+      "src": "/references/images/koscab-selfsupport-22.svg",
+      "sourcePage": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=22",
+      "original": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=22",
+      "alt": "КОС-ОКС: стеклонити"
+    },
+    "koscab-selfsupport-23": {
+      "manufacturer": "koscab",
+      "mark": "КОС-ОКС",
+      "src": "/references/images/koscab-selfsupport-23.svg",
+      "sourcePage": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=23",
+      "original": "https://koscab.ru/upload/img/koscab/Catalog2022.pdf#page=23",
+      "alt": "КОС-ОКС: стеклонити и промежуточная полимерная оболочка"
     }
   }
 }
