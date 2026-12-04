@@ -1,12 +1,16 @@
 name: Deploy production
 
-# Деплой на прод (https://osk.l1num.ru) при каждом слиянии в main.
+# Деплой на прод (https://osk.45.88.161.204.nip.io) при каждом слиянии в main.
 # Можно запустить вручную: вкладка Actions → Deploy production → Run workflow.
 #
 # Обязательные секреты репозитория:
-#   PROD_HOST     — IP или домен сервера (193.164.17.141)
+#   PROD_HOST     — IP или домен сервера (45.88.161.204)
 #   PROD_USER     — пользователь SSH (root)
 #   PROD_SSH_KEY  — приватный ключ ed25519 без пароля (целиком, с BEGIN/END)
+# Необязательный секрет:
+#   PROD_DOMAIN   — публичный домен для HTTPS-проверки после деплоя
+#                   (osk.45.88.161.204.nip.io); без него HTTPS-smoke пропускается
+
 
 on:
   push:
@@ -56,23 +60,36 @@ jobs:
         env:
           HOST: ${{ secrets.PROD_HOST }}
           DEPLOY_USER: ${{ secrets.PROD_USER }}
+          DOMAIN: ${{ secrets.PROD_DOMAIN }}
           COMMIT: ${{ github.sha }}
           ACTOR: ${{ github.actor }}
         run: |
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            "$DEPLOY_USER@$HOST" "ACTOR='$ACTOR' bash -s" <<'REMOTE'
+            "$DEPLOY_USER@$HOST" "ACTOR='$ACTOR' DOMAIN='$DOMAIN' bash -s" <<'REMOTE'
           #!/usr/bin/env bash
           set -euo pipefail
 
           APP_DIR=/root/osk-map
-          cd "$APP_DIR"
+          cd "$APP_DIR" || { echo "::error::Каталог $APP_DIR не найден — на сервере не выполнен git clone"; exit 1; }
 
-          # Репозиторный compose.yaml поднимает Caddy и занимает 80/443 —
-          # на этом сервере там Traefik, поэтому деплой только через compose.prod.yaml.
+          # Репозиторный compose.yaml поднимает Caddy и занимает 80/443 — на сервере эти порты
+          # держит общий Traefik, поэтому деплой идёт только через compose.prod.yaml
+          # (он публикует 127.0.0.1:8000 и маршрутизируется метками Traefik).
           [ -f compose.prod.yaml ] || {
             echo "::error::compose.prod.yaml не найден в $APP_DIR — деплой остановлен"
             exit 1
           }
+          [ -f .env ] || {
+            echo "::error::.env не найден в $APP_DIR — деплой остановлен (APP_USER/APP_PASSWORD/OSK_DOMAIN)"
+            exit 1
+          }
+
+          # Без работающего Traefik приложение поднимется, но снаружи будет недоступно —
+          # лучше упасть до пересборки, чем «успешно» задеплоить невидимый сайт.
+          if ! docker ps --format '{{.Names}}' | grep -qx traefik; then
+            echo "::error::Контейнер traefik не запущен — сайт снаружи будет недоступен, деплой остановлен"
+            exit 1
+          fi
 
           PREV=$(git rev-parse HEAD)
           echo "Сейчас на сервере: $PREV — $(git log -1 --pretty=%s "$PREV")"
@@ -107,6 +124,10 @@ jobs:
           docker run --rm -v osk-map_crm_data:/data -v /root/backups:/backup python:3.12-slim \
             python -c "import shutil;shutil.copy('/data/crm.sqlite3','/backup/crm-before-deploy-$TS.sqlite3')"
           echo "Бэкап базы: /root/backups/crm-before-deploy-$TS.sqlite3"
+          # База выросла до ~0.6 ГБ, копия на каждый деплой — держим только 5 последних.
+          find /root/backups -maxdepth 1 -name 'crm-before-deploy-*.sqlite3' -printf '%T@ %p\n' 2>/dev/null \
+            | sort -rn | tail -n +6 | cut -d' ' -f2- | xargs -r rm -f
+          echo "Копий в /root/backups: $(find /root/backups -maxdepth 1 -name 'crm-before-deploy-*.sqlite3' | wc -l), свободно $(df -h / | awk 'NR==2{print $4}')"
 
           # Сброс на целевой коммит. .env и compose.prod.yaml не отслеживаются git — они сохраняются.
           git reset --quiet --hard "$TARGET"
@@ -129,7 +150,17 @@ jobs:
             [ "$code" = 200 ] || { echo "::error::/login вернул $code"; return 1; }
             code=$(curl -s -o /dev/null -w '%{http_code}' -m 15 http://127.0.0.1:8000/api/records)  || code=000
             [ "$code" = 401 ] || { echo "::error::/api/records без сессии вернул $code (ожидали 401)"; return 1; }
-            echo "Проверки: /healthz 200, /login 200, /api/records 401 (доступ закрыт)"
+            echo "Проверки контейнера: /healthz 200, /login 200, /api/records 401 (доступ закрыт)"
+          }
+          # Снаружи: Traefik + сертификат. Домен берётся из секрета PROD_DOMAIN.
+          https_smoke() {
+            [ -n "${DOMAIN:-}" ] || { echo "PROD_DOMAIN не задан — HTTPS-проверка пропущена"; return 0; }
+            local code
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "https://$DOMAIN/healthz") || code=000
+            [ "$code" = 200 ] || { echo "::error::https://$DOMAIN/healthz вернул $code (маршрут Traefik или сертификат)"; return 1; }
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "https://$DOMAIN/login") || code=000
+            [ "$code" = 200 ] || { echo "::error::https://$DOMAIN/login вернул $code"; return 1; }
+            echo "Проверки снаружи: https://$DOMAIN/healthz 200, /login 200"
           }
           rollback() {
             echo "::error::Деплой $TARGET не прошёл проверки — откат на $PREV"
@@ -144,14 +175,19 @@ jobs:
             echo "::error::Сборка или запуск контейнера не удались"
             rollback
           fi
-          healthy || rollback
-          smoke   || rollback
+          healthy    || rollback
+          smoke      || rollback
+          https_smoke || rollback
 
           # One-time, backed-up company branch alignment; later deploys do not reassign again.
-          docker compose -f compose.prod.yaml exec -T app python branch_assignments.py --apply-once < /dev/null
-          docker compose -f compose.prod.yaml exec -T app python bitrix_contacts.py --backfill-once < /dev/null
-          docker compose -f compose.prod.yaml exec -T app python transport_catalog.py --apply-once < /dev/null
+          # На чистой установке данных модулей ещё нет — шаги не должны валить уже успешный деплой.
+          docker compose -f compose.prod.yaml exec -T app python branch_assignments.py --apply-once < /dev/null \
+            || echo "::warning::branch_assignments --apply-once не выполнен (см. вывод выше)"
+          docker compose -f compose.prod.yaml exec -T app python bitrix_contacts.py --backfill-once < /dev/null \
+            || echo "::warning::bitrix_contacts --backfill-once не выполнен (см. вывод выше)"
+          docker compose -f compose.prod.yaml exec -T app python transport_catalog.py --apply-once < /dev/null \
+            || echo "::warning::transport_catalog --apply-once пропущен: каталог транспорта не импортирован"
 
           docker image prune -f >/dev/null 2>&1 || true
-          echo "Готово: $TARGET развёрнут на https://osk.l1num.ru (запустил $ACTOR)"
+          echo "Готово: $TARGET развёрнут на https://${DOMAIN:-$HOST} (запустил $ACTOR)"
           REMOTE
