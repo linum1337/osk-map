@@ -29,4 +29,25 @@ with tempfile.TemporaryDirectory() as tmp:
  assert c.get('/api/industry-news?page=0',headers=auth('admin')).status_code==400
  assert c.get('/api/industry-news',headers=auth('News Reader')).json['articles'][0]['sources'][0]['url']=='https://factory.example/news/1'
  home=c.get('/',headers=auth('News Reader')).get_data(as_text=True);assert 'id="industry-news"' in home
+ # The ten-day deadline uses portal insertion time, not the source's date.
+ from unittest.mock import patch
+ from time import time
+ now=int(time());cutoff=now-news_store.RETENTION_SECONDS
+ article_id=d['articles'][0]['id']
+ with crm_store.connect() as db:
+  db.execute('UPDATE industry_news SET created=?,published=? WHERE id=?',(cutoff+1,'2000-01-01',article_id))
+ with patch.object(news_store.time,'time',return_value=now):
+  assert len(c.get('/api/industry-news',headers=auth('News Reader')).json['articles'])==1
+  assert news_store.purge_expired(now)==0
+  with crm_store.connect() as db:db.execute('UPDATE industry_news SET created=? WHERE id=?',(cutoff,article_id))
+  assert c.get('/api/industry-news',headers=auth('News Reader')).json['articles']==[]
+  assert news_store.purge_expired(now)==1 and news_store.purge_expired(now)==0
+  with crm_store.connect() as db:
+   assert db.execute('SELECT COUNT(*) FROM industry_news').fetchone()[0]==0
+   assert db.execute('SELECT id FROM news_retired_ids').fetchall()==[(article_id,)]
+   assert db.execute('SELECT COUNT(*) FROM news_imports').fetchone()[0]==1
+  p=preview(archive()).json;assert p['new']==0
+  assert c.post('/api/admin/news/apply',headers=auth('admin'),json={'token':p['token'],'confirm':True}).json=={'added':0,'skipped':1}
+  assert c.get('/api/industry-news',headers=auth('News Reader')).json['articles']==[]
+ print('PASS retention: portal timestamp cutoff, physical deletion, unrelated import history preserved and expired content not restored')
  print('PASS digest: ZIP/HTML schema, plain text, source/license links, owner management boundary, CSRF, preview-before-publish, idempotence, invalid archives/URLs/dates, manager reading and Valeria denial')
