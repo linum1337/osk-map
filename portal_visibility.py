@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin,urlsplit
 import section_access
 
-IDS={'portal-rights':['exports'],'crm-bitrix-import':['administration'],'prices-tab':['warehouse','prices'],'prices-view':['warehouse','prices'],'download-prices':['warehouse','prices'],'download-stock':['warehouse','administration','exports'],'product-cable':['references','referenceCable'],'reference-cable':['references','referenceCable'],'product-closures':['references','referenceClosures'],'reference-closures':['references','referenceClosures']}
+IDS={'portal-rights':['exports'],'crm-bitrix-import':['administration'],'prices-tab':['warehouse','prices'],'prices-view':['warehouse','prices'],'download-prices':['warehouse','prices'],'download-stock':['warehouse','administration','exports'],'product-cable':['references','referenceCable'],'reference-cable':['references','referenceCable'],'product-hardware':['references','referenceHardware'],'reference-hardware':['references','referenceHardware'],'product-closures':['references','referenceClosures'],'reference-closures':['references','referenceClosures']}
 STYLE='<style id="section-visibility-style">[hidden],[data-access-denied]{display:none!important}</style>'
 
 

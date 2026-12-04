@@ -28,6 +28,9 @@ with tempfile.TemporaryDirectory() as tmp:
   assert c.get(path,headers=headers('Section manager')).status_code==403,path
  for path in ['/references/closures/closures.json','/companies/references/closures/closures.json']:
   assert c.get(path,headers=headers('Section manager')).status_code==200,path
+ for path in ['/references/hardware/hardware.json','/references/hardware/analogs.js','/companies/references/hardware/hardware.json']:
+  assert c.get(path,headers=headers('Section manager')).status_code==403,path
+  assert c.get(path,headers=headers()).status_code==200,path
  p=section_access.defaults('warehouse');p.update(references=True,referenceCable=True)
  assert update('Section warehouse',p).status_code==200
  assert c.get('/references/cables.json',headers=headers('Section warehouse')).status_code==200
