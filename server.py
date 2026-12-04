@@ -101,6 +101,8 @@ def headers(response):
  if response.status_code==200 and response.mimetype=='text/html' and getattr(g,'user',None):
   response.direct_passthrough=False
   html=response.get_data(as_text=True)
+  import portal_visibility
+  html=portal_visibility.render(html,g.user,request.path,request.host)
   if '/activity.js' not in html:
    marker='</body>' if '</body>' in html else '</html>' if '</html>' in html else ''
    script='<script src="/activity.js" defer></script>'
