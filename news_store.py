@@ -1,16 +1,41 @@
 """Structured news imported from a private HTML digest, never executed as HTML."""
-import hashlib,json,secrets,stat,time,zipfile,io
+import hashlib,json,logging,secrets,stat,threading,time,zipfile,io
+from contextlib import closing
 from datetime import date
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit,urlunsplit,parse_qsl,urlencode
 from bs4 import BeautifulSoup,NavigableString
 import crm_store,admin_store
 MAX=2_000_000
+RETENTION_SECONDS=10*24*60*60
+_cleanup_log=logging.getLogger(__name__)
 
 def init():
  with crm_store.connect() as c:c.executescript('''CREATE TABLE IF NOT EXISTS industry_news(id TEXT PRIMARY KEY,published TEXT NOT NULL,data TEXT NOT NULL,created INTEGER NOT NULL);
+ CREATE INDEX IF NOT EXISTS industry_news_created ON industry_news(created);
+ CREATE TABLE IF NOT EXISTS news_retired_ids(id TEXT PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS news_previews(token TEXT PRIMARY KEY,actor TEXT NOT NULL,expires INTEGER NOT NULL,digest TEXT NOT NULL,data TEXT NOT NULL,result TEXT);
  CREATE TABLE IF NOT EXISTS news_imports(digest TEXT PRIMARY KEY,filename TEXT NOT NULL,actor TEXT NOT NULL,created INTEGER NOT NULL,result TEXT NOT NULL);''')
+
+def purge_expired(now=None):
+ """Remove expired article bodies from live storage; keep only deduplication IDs."""
+ now=int(time.time() if now is None else now)
+ cutoff=now-RETENTION_SECONDS
+ with closing(crm_store.connect()) as c, c:
+  c.execute('BEGIN IMMEDIATE')
+  c.execute('INSERT OR IGNORE INTO news_retired_ids SELECT id FROM industry_news WHERE created<=?',(cutoff,))
+  removed=c.execute('DELETE FROM industry_news WHERE created<=?',(cutoff,)).rowcount
+  c.execute('DELETE FROM news_previews WHERE expires<=?',(now,))
+ return removed
+
+def start_retention_worker():
+ """Run independently of requests and imports, including weekends."""
+ def sweep():
+  while True:
+   try:purge_expired()
+   except Exception:_cleanup_log.exception('Industry news retention sweep failed')
+   time.sleep(60)
+ threading.Thread(target=sweep,name='industry-news-retention',daemon=True).start()
 
 def url(value):
  p=urlsplit(value or '')
@@ -73,7 +98,7 @@ def parse(raw,filename):
 def preview(raw,filename,actor):
  data=parse(raw,filename);digest=hashlib.sha256(raw).hexdigest();token=secrets.token_urlsafe(32)
  with crm_store.connect() as c:
-  present={r[0] for r in c.execute('SELECT id FROM industry_news')}
+  present={r[0] for r in c.execute('SELECT id FROM industry_news UNION ALL SELECT id FROM news_retired_ids')}
   c.execute('DELETE FROM news_previews WHERE expires<?',(int(time.time()),))
   c.execute('INSERT INTO news_previews VALUES(?,?,?,?,?,NULL)',(token,actor,int(time.time())+1800,digest,json.dumps({'filename':filename,'digest':data},ensure_ascii=False)))
  return {'token':token,'title':data['title'],'date':data['date'],'summary':data['summary'],'articles':[dict(a,exists=a['id'] in present) for a in data['articles']],'new':sum(a['id'] not in present for a in data['articles'])}
@@ -84,9 +109,9 @@ def apply(token,actor):
   if not row or row[0]!=actor:raise ValueError('Загрузите файл и проверьте его заново')
   if row[4]:return json.loads(row[4])
   if row[1]<time.time():raise ValueError('Срок проверки истёк. Загрузите файл ещё раз')
-  data=json.loads(row[3]);added=0
+  data=json.loads(row[3]);added=0;created=int(time.time())
   for a in data['digest']['articles']:
-   added+=c.execute('INSERT OR IGNORE INTO industry_news VALUES(?,?,?,?)',(a['id'],a['published'],json.dumps(a,ensure_ascii=False),int(time.time()))).rowcount
+   added+=c.execute('INSERT OR IGNORE INTO industry_news SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM news_retired_ids WHERE id=?)',(a['id'],a['published'],json.dumps(a,ensure_ascii=False),created,a['id'])).rowcount
   result={'added':added,'skipped':len(data['digest']['articles'])-added}
   c.execute('INSERT OR IGNORE INTO news_imports VALUES(?,?,?,?,?)',(row[2],data['filename'],actor,int(time.time()),json.dumps(result)))
   c.execute('UPDATE news_previews SET result=? WHERE token=?',(json.dumps(result),token));admin_store.record_in(c,actor,'news_import','Новости отрасли','Загружен выпуск новостей',dict(result,filename=data['filename']))
@@ -94,5 +119,5 @@ def apply(token,actor):
 
 def listing(page=1):
  with crm_store.connect() as c:
-  rows=c.execute('SELECT data FROM industry_news ORDER BY published DESC,created DESC,rowid DESC LIMIT 7 OFFSET ?',((page-1)*6,)).fetchall()
+  rows=c.execute('SELECT data FROM industry_news WHERE created>? ORDER BY published DESC,created DESC,rowid DESC LIMIT 7 OFFSET ?',(int(time.time())-RETENTION_SECONDS,(page-1)*6)).fetchall()
  return {'articles':[json.loads(r[0]) for r in rows[:6]],'hasNext':len(rows)>6,'page':page}

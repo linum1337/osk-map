@@ -3,6 +3,9 @@ def post_worker_init(worker):
  import closure_prices
  closure_prices.start_scheduler()
 
+ import news_store
+ news_store.start_retention_worker()
+
  import competitor_catalog,threading,time,os
  if os.environ.get('COMPETITOR_PRICES_AUTOMATIC','1')!='0':
   def competitors_daily():
