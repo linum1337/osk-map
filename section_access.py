@@ -1,7 +1,7 @@
 """Per-user section policy; defaults preserve existing access."""
 import json,posixpath
 import auth_store,crm_store
-SECTIONS=[('news','Новости отрасли'),('transport','Транспортные компании'),('suppliers','Поставщики'),('companies','Компании и таблица'),('requests','Запрос в головной офис'),('warehouse','Склад Краснодар'),('prices','Прайс и цены склада'),('references','Справочные материалы'),('referenceCable','Оптический кабель'),('referenceClosures','Муфты оптические'),('training','Обучение'),('administration','Администрирование'),('exports','Выгрузки данных'),('competitors','Продукция и цены конкурентов')]
+SECTIONS=[('news','Новости отрасли'),('transport','Транспортные компании'),('suppliers','Поставщики'),('companies','Компании и таблица'),('requests','Запрос в головной офис'),('warehouse','Склад Краснодар'),('prices','Прайс и цены склада'),('references','Справочные материалы'),('referenceCable','Оптический кабель'),('referenceClosures','Муфты оптические'),('referenceHardware','Арматура'),('training','Обучение'),('administration','Администрирование'),('exports','Выгрузки данных'),('competitors','Продукция и цены конкурентов')]
 KEYS={k for k,_ in SECTIONS}
 def init():
  with crm_store.connect() as c:c.execute('CREATE TABLE IF NOT EXISTS user_section_access(login TEXT PRIMARY KEY,permissions TEXT NOT NULL)')
@@ -35,6 +35,7 @@ def required(path):
   if p.startswith('/warehouse/api/prices'):return ['warehouse','prices']
   return ['warehouse']
  if p=='/references' or p.startswith('/references/'):
+  if p.startswith('/references/hardware/'):return ['references','referenceHardware']
   if p.startswith('/references/closures/'):return ['references','referenceClosures']
   if p.startswith('/references/images/') or p.endswith(('/cables.json','/references.js')):return ['references','referenceCable']
   return ['references']
