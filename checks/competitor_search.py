@@ -22,6 +22,14 @@ with tempfile.TemporaryDirectory() as tmp:
  box=add('Коробка распределительная HTTB-X20','HTTB-X20',{},category_path='Кроссы и боксы')
  assert box in [p['id'] for p in find('HTTB-X20','Муфты и оптические боксы')]
  assert not find('SAFE-1','Муфты и оптические боксы')
+ subscriber=add('Абонентская коробка ОКМ-88-2SC (корпус, крышка)','OKM88',{},category_path='Кроссы и боксы')
+ assert subscriber in [p['id'] for p in find('ОКМ-88-2SC','Муфты и оптические боксы')]
+ assert not find('ОКМ-88-2SC','Оптический кабель')
+ assert c.category('Кабель оптический ОКМ-8')=='Оптический кабель'
+ with c.crm_store.connect() as db:
+  raw=db.execute('SELECT payload FROM competitor_products WHERE id=?',(subscriber,)).fetchone()[0];legacy=json.loads(raw);legacy['category']='Оптический кабель';db.execute('UPDATE competitor_products SET category=?,payload=? WHERE id=?',('Оптический кабель',json.dumps(legacy),subscriber))
+ c.init()
+ assert subscriber in [p['id'] for p in find('ОКМ-88-2SC','Муфты и оптические боксы')],'existing boxes must be recategorized without losing prices'
  assert find('130103-00905')[0]['id']==exact,'exact SKU must rank before embedded reference'
  assert other not in [p['id'] for p in find('48 волокон')]
  assert exact not in [p['id'] for p in find('МТОК','Арматура и крепёж')]

@@ -66,6 +66,8 @@ def fetch(src,url):
  raw,charset=fetch_bytes(src,url,True);return raw.decode(charset,errors='replace')
 def category(name,path=''):
  s=name.lower();matches=[]
+ # Subscriber boxes such as OKM-88 are enclosures, not optical cable markings.
+ if re.search(r'\bабонентск[а-яё]*\s+коробк',s):return 'Кроссы и боксы'
  if re.match(r'^(?:оптическая\s+)?кабельная\s+сборка',s):return 'Пассивные компоненты'
  for value,pattern in [('Муфты',r'муфт|muft'),('Кроссы и боксы',r'кросс|бокс|крт|kross|box'),('Витая пара',r'витая|витой|utp|ftp|sftp|vitaya|mednye-kabeli'),('Оптический кабель',r'кабель.*оптич|оптич.*кабел|kabel.*optic|optic.*kabel|дроп.кабел|adss|flat.drop|(?:^|\s)(?:ок[а-я]{1,6}|о[тсцпд][а-я]{0,4})[-–\d]|\d+\s*(?:волокон|волокна|ов\b)'),('Арматура и крепёж',r'арматур|зажим|креплен|подвес|кронштейн|хомут|скрепа|упмк|креп[её]ж|armatur|kreplen|podves'),('Инструмент и измерение',r'инструмент|измер|сварочн|рефлектом|стриппер|скалывател|instrument|izmer'),('Шкафы и стойки',r'шкаф|стойк|shkaf|stoyk'),('Колодцы и кабельная канализация',r'колод|люк|узк|труб|kolod|kanaliz'),('Сетевое оборудование',r'коммутатор|трансивер|роутер|медиаконверт|gpon|gepon|xpon|sfp|switch|wdm'),('Пассивные компоненты',r'патч|пигтейл|адаптер|разветв|аттенюат|розет|коннектор|кдзс|кассет|сплиттер|patch|pigt|splitter')]:
   match=re.search(pattern,s)
