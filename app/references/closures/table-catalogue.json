@@ -22751,6 +22751,2080 @@
         "nomenclatureSource": "VolSip - Каталог Продукции (1).pdf",
         "nomenclaturePage": 20
       }
+    },
+    {
+      "id": "c7b451e925eba78b",
+      "name": "Абонентская коробка ОКМ-88-2SC (корпус, крышка)",
+      "supplier": "Volsip",
+      "brand": "Volsip",
+      "manufacturer": "Volsip",
+      "brandSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka",
+      "manufacturerSource": "https://volsip.ru/katalog",
+      "url": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka",
+      "fields": {
+        "layout": "Абонентская",
+        "adapterType": "SC",
+        "adapters": "до 2",
+        "capacity": "до 2",
+        "dimensions": "86х86х23",
+        "temperature": "от минус 40 °C до 50 °C",
+        "weight": "0,04 кг",
+        "purpose": "Подключение конечного абонента к оптической сети в офисе, доме или квартире."
+      },
+      "analogueKind": "terminal",
+      "modelAliases": [
+        "ОКМ-88-2SC"
+      ],
+      "evidence": {
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka",
+        "propertyRows": [
+          [
+            "Адаптеров",
+            "до 2"
+          ],
+          [
+            "Тип",
+            "SC"
+          ],
+          [
+            "Сварок:",
+            "до 2"
+          ],
+          [
+            "Комплектация",
+            "Min"
+          ],
+          [
+            "Масса изделия ±10%, кг",
+            "0,04"
+          ],
+          [
+            "Допустимый диаметр вводимых кабелей",
+            "≥ 3 мм"
+          ],
+          [
+            "Кол-во оптических портов, шт.",
+            "2"
+          ],
+          [
+            "Размеры (Д х Ш х В), мм",
+            "86х86х23"
+          ],
+          [
+            "Температура эксплуатации, °С",
+            "от минус 40 °C до 50 °C"
+          ],
+          [
+            "Кол-во вводов линейного кабеля, шт.",
+            "1"
+          ],
+          [
+            "Кол-во выводов абонентского кабеля, шт.",
+            "2"
+          ]
+        ]
+      },
+      "specifications": {
+        "Адаптеров": [
+          "до 2"
+        ],
+        "Тип": [
+          "SC"
+        ],
+        "Сварок:": [
+          "до 2"
+        ],
+        "Комплектация": [
+          "Min"
+        ],
+        "Масса изделия ±10%, кг": [
+          "0,04"
+        ],
+        "Допустимый диаметр вводимых кабелей": [
+          "≥ 3 мм"
+        ],
+        "Кол-во оптических портов, шт.": [
+          "2"
+        ],
+        "Размеры (Д х Ш х В), мм": [
+          "86х86х23"
+        ],
+        "Температура эксплуатации, °С": [
+          "от минус 40 °C до 50 °C"
+        ],
+        "Кол-во вводов линейного кабеля, шт.": [
+          "1"
+        ],
+        "Кол-во выводов абонентского кабеля, шт.": [
+          "2"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/table/ed66d22451d587bb7d4ef77a.svg",
+        "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06858.JPG",
+        "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka",
+        "label": "Абонентская коробка ОКМ-88-2SC (корпус, крышка)",
+        "reviewed": true,
+        "reviewDate": "2026-12-04"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/table/ed66d22451d587bb7d4ef77a.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06858.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka",
+          "label": "Абонентская коробка ОКМ-88-2SC (корпус, крышка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Абонентская настенная коробка для оконцовки оптического кабеля. Устанавливается на стену, гипсокартон или кабельный короб."
+        }
+      ],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "корпус",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "крышка",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "скобка",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор (скоба) кабеля",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "гайка м4",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "винт м4х16",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "дюбель крепежный 6х28",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "саморез крепежный 4х25",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "втулка резиновая",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор ftth кабеля (адаптер)",
+            "нет"
+          ]
+        }
+      ],
+      "equipmentSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka",
+      "equipmentEvidence": {
+        "confirmedForExactModification": true,
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka"
+      },
+      "cassettes": [],
+      "tableEvidence": {
+        "source": "аналоги.xlsx",
+        "models": [
+          "ОКМ-88-2SC"
+        ]
+      }
+    },
+    {
+      "id": "15171e907b800fa7",
+      "name": "Абонентская коробка ОКМ-88-2SC (корпус, крышка, вставка)",
+      "supplier": "Volsip",
+      "brand": "Volsip",
+      "manufacturer": "Volsip",
+      "brandSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka-vstavka",
+      "manufacturerSource": "https://volsip.ru/katalog",
+      "url": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka-vstavka",
+      "fields": {
+        "layout": "Абонентская",
+        "adapterType": "SC",
+        "adapters": "до 2",
+        "capacity": "до 2",
+        "dimensions": "86х86х23",
+        "temperature": "от минус 40 °C до 50 °C",
+        "weight": "0,04 кг",
+        "purpose": "Подключение конечного абонента к оптической сети в офисе, доме или квартире."
+      },
+      "analogueKind": "terminal",
+      "modelAliases": [
+        "ОКМ-88-2SC"
+      ],
+      "evidence": {
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka-vstavka",
+        "propertyRows": [
+          [
+            "Адаптеров",
+            "до 2"
+          ],
+          [
+            "Тип",
+            "SC"
+          ],
+          [
+            "Сварок:",
+            "до 2"
+          ],
+          [
+            "Комплектация",
+            "1"
+          ],
+          [
+            "Масса изделия ±10%, кг",
+            "0,04"
+          ],
+          [
+            "Допустимый диаметр вводимых кабелей",
+            "≥ 3 мм"
+          ],
+          [
+            "Кол-во оптических портов, шт.",
+            "2"
+          ],
+          [
+            "Размеры (Д х Ш х В), мм",
+            "86х86х23"
+          ],
+          [
+            "Температура эксплуатации, °С",
+            "от минус 40 °C до 50 °C"
+          ],
+          [
+            "Кол-во вводов линейного кабеля, шт.",
+            "1"
+          ],
+          [
+            "Кол-во выводов абонентского кабеля, шт.",
+            "2"
+          ]
+        ]
+      },
+      "specifications": {
+        "Адаптеров": [
+          "до 2"
+        ],
+        "Тип": [
+          "SC"
+        ],
+        "Сварок:": [
+          "до 2"
+        ],
+        "Комплектация": [
+          "1"
+        ],
+        "Масса изделия ±10%, кг": [
+          "0,04"
+        ],
+        "Допустимый диаметр вводимых кабелей": [
+          "≥ 3 мм"
+        ],
+        "Кол-во оптических портов, шт.": [
+          "2"
+        ],
+        "Размеры (Д х Ш х В), мм": [
+          "86х86х23"
+        ],
+        "Температура эксплуатации, °С": [
+          "от минус 40 °C до 50 °C"
+        ],
+        "Кол-во вводов линейного кабеля, шт.": [
+          "1"
+        ],
+        "Кол-во выводов абонентского кабеля, шт.": [
+          "2"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/table/de907e158d9c43c513d8898c.svg",
+        "source": "https://volsip.ru/components/com_jshopping/files/img_products/______-88_-______.jpg",
+        "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka-vstavka",
+        "label": "Абонентская коробка ОКМ-88-2SC (корпус, крышка, вставка)",
+        "reviewed": true,
+        "reviewDate": "2026-12-04"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/table/de907e158d9c43c513d8898c.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/______-88_-______.jpg",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka-vstavka",
+          "label": "Абонентская коробка ОКМ-88-2SC (корпус, крышка, вставка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/6eca1d16abe5a57c510b780a.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06857.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka-vstavka",
+          "label": "Абонентская коробка ОКМ-88-2SC (корпус, крышка, вставка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/ed66d22451d587bb7d4ef77a.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06858.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka-vstavka",
+          "label": "Абонентская коробка ОКМ-88-2SC (корпус, крышка, вставка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/972df818677fc6754e2da7e7.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06861.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka-vstavka",
+          "label": "Абонентская коробка ОКМ-88-2SC (корпус, крышка, вставка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Абонентская настенная коробка для оконцовки оптического кабеля. Устанавливается на стену, гипсокартон или кабельный короб."
+        }
+      ],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "корпус",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "крышка",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "скобка",
+            "2 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор (скоба) кабеля",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "гайка м4",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "винт м4х16",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "дюбель крепежный 6х28",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "саморез крепежный 4х25",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "втулка резиновая",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор ftth кабеля (адаптер)",
+            "1 шт"
+          ]
+        }
+      ],
+      "equipmentSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka-vstavka",
+      "equipmentEvidence": {
+        "confirmedForExactModification": true,
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-korpus-kryshka-vstavka"
+      },
+      "cassettes": [],
+      "tableEvidence": {
+        "source": "аналоги.xlsx",
+        "models": [
+          "ОКМ-88-2SC"
+        ]
+      }
+    },
+    {
+      "id": "922c2d85ad201bcc",
+      "name": "Абонентская коробка ОКМ-88-2SC (мет.скоба малая х 2)",
+      "supplier": "Volsip",
+      "brand": "Volsip",
+      "manufacturer": "Volsip",
+      "brandSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-malaya-kh-2",
+      "manufacturerSource": "https://volsip.ru/katalog",
+      "url": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-malaya-kh-2",
+      "fields": {
+        "layout": "Абонентская",
+        "adapterType": "SC",
+        "adapters": "до 2",
+        "capacity": "до 2",
+        "dimensions": "86х86х23",
+        "temperature": "от минус 40 °C до 50 °C",
+        "weight": "0,04 кг",
+        "purpose": "Подключение конечного абонента к оптической сети в офисе, доме или квартире."
+      },
+      "analogueKind": "terminal",
+      "modelAliases": [
+        "ОКМ-88-2SC"
+      ],
+      "evidence": {
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-malaya-kh-2",
+        "propertyRows": [
+          [
+            "Адаптеров",
+            "до 2"
+          ],
+          [
+            "Тип",
+            "SC"
+          ],
+          [
+            "Сварок:",
+            "до 2"
+          ],
+          [
+            "Комплектация",
+            "2"
+          ],
+          [
+            "Масса изделия ±10%, кг",
+            "0,04"
+          ],
+          [
+            "Допустимый диаметр вводимых кабелей",
+            "≥ 3 мм"
+          ],
+          [
+            "Кол-во оптических портов, шт.",
+            "2"
+          ],
+          [
+            "Размеры (Д х Ш х В), мм",
+            "86х86х23"
+          ],
+          [
+            "Температура эксплуатации, °С",
+            "от минус 40 °C до 50 °C"
+          ],
+          [
+            "Кол-во вводов линейного кабеля, шт.",
+            "1"
+          ],
+          [
+            "Кол-во выводов абонентского кабеля, шт.",
+            "2"
+          ]
+        ]
+      },
+      "specifications": {
+        "Адаптеров": [
+          "до 2"
+        ],
+        "Тип": [
+          "SC"
+        ],
+        "Сварок:": [
+          "до 2"
+        ],
+        "Комплектация": [
+          "2"
+        ],
+        "Масса изделия ±10%, кг": [
+          "0,04"
+        ],
+        "Допустимый диаметр вводимых кабелей": [
+          "≥ 3 мм"
+        ],
+        "Кол-во оптических портов, шт.": [
+          "2"
+        ],
+        "Размеры (Д х Ш х В), мм": [
+          "86х86х23"
+        ],
+        "Температура эксплуатации, °С": [
+          "от минус 40 °C до 50 °C"
+        ],
+        "Кол-во вводов линейного кабеля, шт.": [
+          "1"
+        ],
+        "Кол-во выводов абонентского кабеля, шт.": [
+          "2"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/table/ff9dc72d42938d82f3b362f9.svg",
+        "source": "https://volsip.ru/components/com_jshopping/files/img_products/______-88_-4.jpg",
+        "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-malaya-kh-2",
+        "label": "Абонентская коробка ОКМ-88-2SC (мет.скоба малая х 2)",
+        "reviewed": true,
+        "reviewDate": "2026-12-04"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/table/ff9dc72d42938d82f3b362f9.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/______-88_-4.jpg",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-malaya-kh-2",
+          "label": "Абонентская коробка ОКМ-88-2SC (мет.скоба малая х 2)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/6eca1d16abe5a57c510b780a.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06857.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-malaya-kh-2",
+          "label": "Абонентская коробка ОКМ-88-2SC (мет.скоба малая х 2)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/ed66d22451d587bb7d4ef77a.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06858.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-malaya-kh-2",
+          "label": "Абонентская коробка ОКМ-88-2SC (мет.скоба малая х 2)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/972df818677fc6754e2da7e7.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06861.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-malaya-kh-2",
+          "label": "Абонентская коробка ОКМ-88-2SC (мет.скоба малая х 2)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Абонентская настенная коробка для оконцовки оптического кабеля. Устанавливается на стену, гипсокартон или кабельный короб."
+        }
+      ],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "корпус",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "крышка",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "скобка",
+            "2 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор (скоба) кабеля",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "гайка м4",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "винт м4х16",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "дюбель крепежный 6х28",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "саморез крепежный 4х25",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "втулка резиновая",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор ftth кабеля (адаптер)",
+            "нет"
+          ]
+        }
+      ],
+      "equipmentSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-malaya-kh-2",
+      "equipmentEvidence": {
+        "confirmedForExactModification": true,
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-malaya-kh-2"
+      },
+      "cassettes": [],
+      "tableEvidence": {
+        "source": "аналоги.xlsx",
+        "models": [
+          "ОКМ-88-2SC"
+        ]
+      }
+    },
+    {
+      "id": "6147eb836c2dd65d",
+      "name": "Абонентская коробка ОКМ-88-2SC (мет.скоба, винт, гайка)",
+      "supplier": "Volsip",
+      "brand": "Volsip",
+      "manufacturer": "Volsip",
+      "brandSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-vint-gajka",
+      "manufacturerSource": "https://volsip.ru/katalog",
+      "url": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-vint-gajka",
+      "fields": {
+        "layout": "Абонентская",
+        "adapterType": "SC",
+        "adapters": "до 2",
+        "capacity": "до 2",
+        "dimensions": "86х86х23",
+        "temperature": "от минус 40 °C до 50 °C",
+        "weight": "0,04 кг",
+        "purpose": "Подключение конечного абонента к оптической сети в офисе, доме или квартире."
+      },
+      "analogueKind": "terminal",
+      "modelAliases": [
+        "ОКМ-88-2SC"
+      ],
+      "evidence": {
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-vint-gajka",
+        "propertyRows": [
+          [
+            "Адаптеров",
+            "до 2"
+          ],
+          [
+            "Тип",
+            "SC"
+          ],
+          [
+            "Сварок:",
+            "до 2"
+          ],
+          [
+            "Комплектация",
+            "3"
+          ],
+          [
+            "Масса изделия ±10%, кг",
+            "0,04"
+          ],
+          [
+            "Допустимый диаметр вводимых кабелей",
+            "≥ 3 мм"
+          ],
+          [
+            "Кол-во оптических портов, шт.",
+            "2"
+          ],
+          [
+            "Размеры (Д х Ш х В), мм",
+            "86х86х23"
+          ],
+          [
+            "Температура эксплуатации, °С",
+            "от минус 40 °C до 50 °C"
+          ],
+          [
+            "Кол-во вводов линейного кабеля, шт.",
+            "1"
+          ],
+          [
+            "Кол-во выводов абонентского кабеля, шт.",
+            "2"
+          ]
+        ]
+      },
+      "specifications": {
+        "Адаптеров": [
+          "до 2"
+        ],
+        "Тип": [
+          "SC"
+        ],
+        "Сварок:": [
+          "до 2"
+        ],
+        "Комплектация": [
+          "3"
+        ],
+        "Масса изделия ±10%, кг": [
+          "0,04"
+        ],
+        "Допустимый диаметр вводимых кабелей": [
+          "≥ 3 мм"
+        ],
+        "Кол-во оптических портов, шт.": [
+          "2"
+        ],
+        "Размеры (Д х Ш х В), мм": [
+          "86х86х23"
+        ],
+        "Температура эксплуатации, °С": [
+          "от минус 40 °C до 50 °C"
+        ],
+        "Кол-во вводов линейного кабеля, шт.": [
+          "1"
+        ],
+        "Кол-во выводов абонентского кабеля, шт.": [
+          "2"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/table/500747648ac3b68812dbdd0e.svg",
+        "source": "https://volsip.ru/components/com_jshopping/files/img_products/______-88_-3.jpg",
+        "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-vint-gajka",
+        "label": "Абонентская коробка ОКМ-88-2SC (мет.скоба, винт, гайка)",
+        "reviewed": true,
+        "reviewDate": "2026-12-04"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/table/500747648ac3b68812dbdd0e.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/______-88_-3.jpg",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-vint-gajka",
+          "label": "Абонентская коробка ОКМ-88-2SC (мет.скоба, винт, гайка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/6eca1d16abe5a57c510b780a.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06857.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-vint-gajka",
+          "label": "Абонентская коробка ОКМ-88-2SC (мет.скоба, винт, гайка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/ed66d22451d587bb7d4ef77a.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06858.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-vint-gajka",
+          "label": "Абонентская коробка ОКМ-88-2SC (мет.скоба, винт, гайка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/972df818677fc6754e2da7e7.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06861.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-vint-gajka",
+          "label": "Абонентская коробка ОКМ-88-2SC (мет.скоба, винт, гайка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Абонентская настенная коробка для оконцовки оптического кабеля. Устанавливается на стену, гипсокартон или кабельный короб."
+        }
+      ],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "корпус",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "крышка",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "скобка",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор (скоба) кабеля",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "гайка м4",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "винт м4х16",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "дюбель крепежный 6х28",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "саморез крепежный 4х25",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "втулка резиновая",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор ftth кабеля (адаптер)",
+            "нет"
+          ]
+        }
+      ],
+      "equipmentSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-vint-gajka",
+      "equipmentEvidence": {
+        "confirmedForExactModification": true,
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-met-skoba-vint-gajka"
+      },
+      "cassettes": [],
+      "tableEvidence": {
+        "source": "аналоги.xlsx",
+        "models": [
+          "ОКМ-88-2SC"
+        ]
+      }
+    },
+    {
+      "id": "d1bd2e8bb40d9055",
+      "name": "Абонентская коробка ОКМ-88-2SC (дюбель х 2, саморез х 2, мет.скоба, винт, гайка)",
+      "supplier": "Volsip",
+      "brand": "Volsip",
+      "manufacturer": "Volsip",
+      "brandSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-dyubel-kh-2-damorez-kh-2-met-skoba-vint-gajka",
+      "manufacturerSource": "https://volsip.ru/katalog",
+      "url": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-dyubel-kh-2-damorez-kh-2-met-skoba-vint-gajka",
+      "fields": {
+        "layout": "Абонентская",
+        "adapterType": "SC",
+        "adapters": "до 2",
+        "capacity": "до 2",
+        "dimensions": "86х86х23",
+        "temperature": "от минус 40 °C до 50 °C",
+        "weight": "0,04 кг",
+        "purpose": "Подключение конечного абонента к оптической сети в офисе, доме или квартире."
+      },
+      "analogueKind": "terminal",
+      "modelAliases": [
+        "ОКМ-88-2SC"
+      ],
+      "evidence": {
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-dyubel-kh-2-damorez-kh-2-met-skoba-vint-gajka",
+        "propertyRows": [
+          [
+            "Адаптеров",
+            "до 2"
+          ],
+          [
+            "Тип",
+            "SC"
+          ],
+          [
+            "Сварок:",
+            "до 2"
+          ],
+          [
+            "Комплектация",
+            "4"
+          ],
+          [
+            "Масса изделия ±10%, кг",
+            "0,04"
+          ],
+          [
+            "Допустимый диаметр вводимых кабелей",
+            "≥ 3 мм"
+          ],
+          [
+            "Кол-во оптических портов, шт.",
+            "2"
+          ],
+          [
+            "Размеры (Д х Ш х В), мм",
+            "86х86х23"
+          ],
+          [
+            "Температура эксплуатации, °С",
+            "от минус 40 °C до 50 °C"
+          ],
+          [
+            "Кол-во вводов линейного кабеля, шт.",
+            "1"
+          ],
+          [
+            "Кол-во выводов абонентского кабеля, шт.",
+            "2"
+          ]
+        ]
+      },
+      "specifications": {
+        "Адаптеров": [
+          "до 2"
+        ],
+        "Тип": [
+          "SC"
+        ],
+        "Сварок:": [
+          "до 2"
+        ],
+        "Комплектация": [
+          "4"
+        ],
+        "Масса изделия ±10%, кг": [
+          "0,04"
+        ],
+        "Допустимый диаметр вводимых кабелей": [
+          "≥ 3 мм"
+        ],
+        "Кол-во оптических портов, шт.": [
+          "2"
+        ],
+        "Размеры (Д х Ш х В), мм": [
+          "86х86х23"
+        ],
+        "Температура эксплуатации, °С": [
+          "от минус 40 °C до 50 °C"
+        ],
+        "Кол-во вводов линейного кабеля, шт.": [
+          "1"
+        ],
+        "Кол-во выводов абонентского кабеля, шт.": [
+          "2"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/table/32f7476bcec75da169eb3be8.svg",
+        "source": "https://volsip.ru/components/com_jshopping/files/img_products/______-88_-2.jpg",
+        "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-dyubel-kh-2-damorez-kh-2-met-skoba-vint-gajka",
+        "label": "Абонентская коробка ОКМ-88-2SC (дюбель х 2, саморез х 2, мет.скоба, винт, гайка)",
+        "reviewed": true,
+        "reviewDate": "2026-12-04"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/table/32f7476bcec75da169eb3be8.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/______-88_-2.jpg",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-dyubel-kh-2-damorez-kh-2-met-skoba-vint-gajka",
+          "label": "Абонентская коробка ОКМ-88-2SC (дюбель х 2, саморез х 2, мет.скоба, винт, гайка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/6eca1d16abe5a57c510b780a.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06857.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-dyubel-kh-2-damorez-kh-2-met-skoba-vint-gajka",
+          "label": "Абонентская коробка ОКМ-88-2SC (дюбель х 2, саморез х 2, мет.скоба, винт, гайка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/ed66d22451d587bb7d4ef77a.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06858.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-dyubel-kh-2-damorez-kh-2-met-skoba-vint-gajka",
+          "label": "Абонентская коробка ОКМ-88-2SC (дюбель х 2, саморез х 2, мет.скоба, винт, гайка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/95570660ef78e4d91e21b288.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06863.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-dyubel-kh-2-damorez-kh-2-met-skoba-vint-gajka",
+          "label": "Абонентская коробка ОКМ-88-2SC (дюбель х 2, саморез х 2, мет.скоба, винт, гайка)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Абонентская настенная коробка для оконцовки оптического кабеля. Устанавливается на стену, гипсокартон или кабельный короб."
+        }
+      ],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "корпус",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "крышка",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "скобка",
+            "нет"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор (скоба) кабеля",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "гайка м4",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "винт м4х16",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "дюбель крепежный 6х28",
+            "2 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "саморез крепежный 4х25",
+            "2 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "втулка резиновая",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор ftth кабеля (адаптер)",
+            "нет"
+          ]
+        }
+      ],
+      "equipmentSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-dyubel-kh-2-damorez-kh-2-met-skoba-vint-gajka",
+      "equipmentEvidence": {
+        "confirmedForExactModification": true,
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-dyubel-kh-2-damorez-kh-2-met-skoba-vint-gajka"
+      },
+      "cassettes": [],
+      "tableEvidence": {
+        "source": "аналоги.xlsx",
+        "models": [
+          "ОКМ-88-2SC"
+        ]
+      }
+    },
+    {
+      "id": "5d399cf5997d3a2f",
+      "name": "Абонентская коробка ОКМ-88-2SC (полная комплектация)",
+      "supplier": "Volsip",
+      "brand": "Volsip",
+      "manufacturer": "Volsip",
+      "brandSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-polnaya-komplektatsiya",
+      "manufacturerSource": "https://volsip.ru/katalog",
+      "url": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-polnaya-komplektatsiya",
+      "fields": {
+        "layout": "Абонентская",
+        "adapterType": "SC",
+        "adapters": "до 2",
+        "capacity": "до 2",
+        "dimensions": "86х86х23",
+        "temperature": "от минус 40 °C до 50 °C",
+        "weight": "0,04 кг",
+        "purpose": "Подключение конечного абонента к оптической сети в офисе, доме или квартире."
+      },
+      "analogueKind": "terminal",
+      "modelAliases": [
+        "ОКМ-88-2SC"
+      ],
+      "evidence": {
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-polnaya-komplektatsiya",
+        "propertyRows": [
+          [
+            "Адаптеров",
+            "до 2"
+          ],
+          [
+            "Тип",
+            "SC"
+          ],
+          [
+            "Сварок:",
+            "до 2"
+          ],
+          [
+            "Комплектация",
+            "Max"
+          ],
+          [
+            "Масса изделия ±10%, кг",
+            "0,04"
+          ],
+          [
+            "Допустимый диаметр вводимых кабелей",
+            "≥ 3 мм"
+          ],
+          [
+            "Кол-во оптических портов, шт.",
+            "2"
+          ],
+          [
+            "Размеры (Д х Ш х В), мм",
+            "86х86х23"
+          ],
+          [
+            "Температура эксплуатации, °С",
+            "от минус 40 °C до 50 °C"
+          ],
+          [
+            "Кол-во вводов линейного кабеля, шт.",
+            "1"
+          ],
+          [
+            "Кол-во выводов абонентского кабеля, шт.",
+            "2"
+          ]
+        ]
+      },
+      "specifications": {
+        "Адаптеров": [
+          "до 2"
+        ],
+        "Тип": [
+          "SC"
+        ],
+        "Сварок:": [
+          "до 2"
+        ],
+        "Комплектация": [
+          "Max"
+        ],
+        "Масса изделия ±10%, кг": [
+          "0,04"
+        ],
+        "Допустимый диаметр вводимых кабелей": [
+          "≥ 3 мм"
+        ],
+        "Кол-во оптических портов, шт.": [
+          "2"
+        ],
+        "Размеры (Д х Ш х В), мм": [
+          "86х86х23"
+        ],
+        "Температура эксплуатации, °С": [
+          "от минус 40 °C до 50 °C"
+        ],
+        "Кол-во вводов линейного кабеля, шт.": [
+          "1"
+        ],
+        "Кол-во выводов абонентского кабеля, шт.": [
+          "2"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/table/98498841ce3ecf2353f6cf41.svg",
+        "source": "https://volsip.ru/components/com_jshopping/files/img_products/______-88_-____________.jpg",
+        "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-polnaya-komplektatsiya",
+        "label": "Абонентская коробка ОКМ-88-2SC (полная комплектация)",
+        "reviewed": true,
+        "reviewDate": "2026-12-04"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/table/98498841ce3ecf2353f6cf41.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/______-88_-____________.jpg",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-polnaya-komplektatsiya",
+          "label": "Абонентская коробка ОКМ-88-2SC (полная комплектация)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/6eca1d16abe5a57c510b780a.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06857.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-polnaya-komplektatsiya",
+          "label": "Абонентская коробка ОКМ-88-2SC (полная комплектация)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/972df818677fc6754e2da7e7.svg",
+          "source": "https://volsip.ru/components/com_jshopping/files/img_products/full_DSC06861.JPG",
+          "sourcePage": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-polnaya-komplektatsiya",
+          "label": "Абонентская коробка ОКМ-88-2SC (полная комплектация)",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Абонентская настенная коробка для оконцовки оптического кабеля. Устанавливается на стену, гипсокартон или кабельный короб."
+        }
+      ],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "корпус",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "крышка",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "скобка",
+            "2 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор (скоба) кабеля",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "гайка м4",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "винт м4х16",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "дюбель крепежный 6х28",
+            "2 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "саморез крепежный 4х25",
+            "2 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "втулка резиновая",
+            "1 шт"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "фиксатор ftth кабеля (адаптер)",
+            "1 шт"
+          ]
+        }
+      ],
+      "equipmentSource": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-polnaya-komplektatsiya",
+      "equipmentEvidence": {
+        "confirmedForExactModification": true,
+        "source": "https://volsip.ru/katalog/abonentskie-korobki-okm-88/okm-88-2sc-polnaya-komplektatsiya"
+      },
+      "cassettes": [],
+      "tableEvidence": {
+        "source": "аналоги.xlsx",
+        "models": [
+          "ОКМ-88-2SC"
+        ]
+      }
+    },
+    {
+      "id": "3e98d38f41f5fe5d",
+      "name": "HTSC-318-8SC",
+      "supplier": "Huatel",
+      "brand": "Huatel",
+      "manufacturer": "HUATEL TELECOM LIMITED",
+      "brandSource": "https://www.huatel.net/HTSC-318-8SC.html",
+      "manufacturerSource": "https://www.huatel.net/",
+      "url": "https://www.huatel.net/HTSC-318-8SC.html",
+      "fields": {
+        "layout": "Купольная кросс-муфта",
+        "material": "PP+GF; внутренние элементы ABS; металлические детали — нержавеющая сталь",
+        "dimensions": "Ø230×345 мм",
+        "ports": "1 овальный, 4 круглых",
+        "cableDiameter": "6–17,5 мм",
+        "portSeal": "Механическая",
+        "ip": "IP68",
+        "purpose": "Размещение оптических соединений и разветвителей 1:2, 1:4 или 1:8.",
+        "capacity": "72",
+        "cassetteType": "T059A",
+        "cassettesMax": "3",
+        "cassetteCapacity": "24"
+      },
+      "analogueKind": "terminal",
+      "modelAliases": [
+        "HTSC-318-8-SC"
+      ],
+      "evidence": {
+        "source": "https://www.huatel.net/HTSC-318-8SC.html",
+        "propertyRows": [
+          [
+            "Material of housing",
+            "High-strength PP+GF"
+          ],
+          [
+            "Material of internal components",
+            "High-strength ABS"
+          ],
+          [
+            "Material of metal accessory",
+            "High-quality stainless steel"
+          ],
+          [
+            "External dimension(mm)",
+            "Φ230*345"
+          ],
+          [
+            "Color",
+            "Black"
+          ],
+          [
+            "Number of ports",
+            "1 oval port, 4 round ports"
+          ],
+          [
+            "Fiber cable diameter of oval port (mm)",
+            "Φ6~Φ17.5mm"
+          ],
+          [
+            "Fiber cable dimension of round port (mm)",
+            "Φ6~Φ17.5mm"
+          ],
+          [
+            "Sealing type",
+            "Mechanical"
+          ],
+          [
+            "IP grade",
+            "IP68"
+          ],
+          [
+            "Compatibility split ratio splitter",
+            "1:2, 1:4, 1:8"
+          ],
+          [
+            "Max quantity of splitter",
+            "1 for each splice tray"
+          ],
+          [
+            "Splicing capacity(Max) T059A",
+            "3x24=72F"
+          ]
+        ]
+      },
+      "specifications": {
+        "Material of housing": [
+          "High-strength PP+GF"
+        ],
+        "Material of internal components": [
+          "High-strength ABS"
+        ],
+        "Material of metal accessory": [
+          "High-quality stainless steel"
+        ],
+        "External dimension(mm)": [
+          "Φ230*345"
+        ],
+        "Color": [
+          "Black"
+        ],
+        "Number of ports": [
+          "1 oval port, 4 round ports"
+        ],
+        "Fiber cable diameter of oval port (mm)": [
+          "Φ6~Φ17.5mm"
+        ],
+        "Fiber cable dimension of round port (mm)": [
+          "Φ6~Φ17.5mm"
+        ],
+        "Sealing type": [
+          "Mechanical"
+        ],
+        "IP grade": [
+          "IP68"
+        ],
+        "Compatibility split ratio splitter": [
+          "1:2, 1:4, 1:8"
+        ],
+        "Max quantity of splitter": [
+          "1 for each splice tray"
+        ],
+        "Splicing capacity(Max) T059A": [
+          "3x24=72F"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/table/e6005d165fc0ed118baeb844.svg",
+        "source": "https://www.huatel.net/assets/resource/images/repertory/2024/7/3/HTSC-318-8SC(1).jpg",
+        "sourcePage": "https://www.huatel.net/HTSC-318-8SC.html",
+        "label": "HTSC-318-8SC",
+        "reviewed": true,
+        "reviewDate": "2026-12-04"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/table/e6005d165fc0ed118baeb844.svg",
+          "source": "https://www.huatel.net/assets/resource/images/repertory/2024/7/3/HTSC-318-8SC(1).jpg",
+          "sourcePage": "https://www.huatel.net/HTSC-318-8SC.html",
+          "label": "HTSC-318-8SC",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/02fa18daaed5c36e13f175a8.svg",
+          "source": "https://www.huatel.net/assets/resource/images/repertory/2024/7/3/HTSC-318-8SC-1(1).jpg",
+          "sourcePage": "https://www.huatel.net/HTSC-318-8SC.html",
+          "label": "HTSC-318-8SC",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/6675db182f5173e85c492379.svg",
+          "source": "https://www.huatel.net/assets/resource/images/repertory/2024/7/3/HTSC-318-8SC-2(1).jpg",
+          "sourcePage": "https://www.huatel.net/HTSC-318-8SC.html",
+          "label": "HTSC-318-8SC",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/204c490a36b7a28a89d2c32e.svg",
+          "source": "https://www.huatel.net/assets/resource/images/repertory/2024/7/3/HTSC-318-8SC-3(1).jpg",
+          "sourcePage": "https://www.huatel.net/HTSC-318-8SC.html",
+          "label": "HTSC-318-8SC",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/8ee4b20df82aa86b2c2bdc74.svg",
+          "source": "https://www.huatel.net/assets/resource/images/repertory/2024/7/3/HTSC-318-8SC-4(1).jpg",
+          "sourcePage": "https://www.huatel.net/HTSC-318-8SC.html",
+          "label": "HTSC-318-8SC",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Купольная оптическая кросс-муфта с механической герметизацией вводов. Поддерживает разветвители 1:2, 1:4 и 1:8; по одному разветвителю на кассету. Максимальная ёмкость с кассетами T059A — 72 сварки (3×24); кассеты — по запросу."
+        }
+      ],
+      "equipment": [],
+      "equipmentSource": "https://www.huatel.net/HTSC-318-8SC.html",
+      "equipmentEvidence": {
+        "confirmedForExactModification": false,
+        "source": "https://www.huatel.net/HTSC-318-8SC.html"
+      },
+      "cassettes": [],
+      "tableEvidence": {
+        "source": "аналоги.xlsx",
+        "models": [
+          "HTSC-318-8-SC"
+        ]
+      }
+    },
+    {
+      "id": "801d1d64cf17e41d",
+      "name": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+      "supplier": "ССД",
+      "brand": "ССД",
+      "manufacturer": "Связьстройдеталь",
+      "brandSource": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+      "manufacturerSource": "https://ssd.ru/",
+      "url": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+      "fields": {
+        "layout": "Кросс-муфта",
+        "capacity": "48",
+        "ports": "10",
+        "portSeal": "ТУТ",
+        "bodySeal": "Хомут",
+        "ip": "IP68",
+        "transit": "Да",
+        "cableDiameter": "16 мм",
+        "adapters": "20",
+        "adapterType": "SC",
+        "cassetteType": "К-24 и К4-Л2",
+        "cassettesMax": "4",
+        "cassettesIncluded": "3",
+        "dimensions": "488×215 мм",
+        "temperature": "от -60 до +70 °C",
+        "weight": "2,5 кг",
+        "purpose": "Оптическая кросс-муфта для установки на опоре с панелью на 20 адаптеров SC."
+      },
+      "analogueKind": "terminal",
+      "modelAliases": [
+        "МКО-Г3/C09-20SC"
+      ],
+      "evidence": {
+        "source": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+        "propertyRows": [
+          [
+            "Производитель",
+            "ССД"
+          ],
+          [
+            "Тип товара",
+            "Муфта оптическая"
+          ],
+          [
+            "Тип муфты",
+            "Муфты кроссы"
+          ],
+          [
+            "Серия",
+            "МКО-Г3"
+          ],
+          [
+            "Исполнение",
+            "Абонентская"
+          ],
+          [
+            "Место установки",
+            "На опоре"
+          ],
+          [
+            "Макс. кол-во вводимых кабелей, шт",
+            "10"
+          ],
+          [
+            "Макс. кол-во сварных соединений, шт",
+            "48"
+          ],
+          [
+            "Степень пылевлагозащиты",
+            "IP68"
+          ],
+          [
+            "Кол-во выводимых абонентских дроп-кабелей, шт",
+            "16"
+          ],
+          [
+            "Ввод для не разрезного модульного транзита",
+            "Да"
+          ],
+          [
+            "Макс. диаметр вводимого кабеля, мм",
+            "16"
+          ],
+          [
+            "Сплиттерный модуль",
+            "Нет"
+          ],
+          [
+            "Разветвитель",
+            "Нет"
+          ],
+          [
+            "Макс. кол-во разъемных соединений",
+            "20"
+          ],
+          [
+            "Тип адаптеров",
+            "SC"
+          ],
+          [
+            "Макс. кол-во сварных соединений",
+            "48"
+          ],
+          [
+            "Тип кассет",
+            "К-24 и К4-Л2"
+          ],
+          [
+            "Макс. кол-во кассет",
+            "4"
+          ],
+          [
+            "- круглый ступенчатый, до 20 мм",
+            "2"
+          ],
+          [
+            "- круглый ступенчатый, до 16 мм",
+            "4"
+          ],
+          [
+            "- овальный, до 10 мм/до 25 мм/транзит",
+            "4/2/1"
+          ],
+          [
+            "Герметизация корпуса",
+            "Хомут"
+          ],
+          [
+            "Герметизация вводов",
+            "ТУТ"
+          ],
+          [
+            "Температура эксплуатации ºС",
+            "от -60 до +70"
+          ],
+          [
+            "- длина, мм",
+            "488"
+          ],
+          [
+            "- диаметр, мм",
+            "215"
+          ],
+          [
+            "Масса, кг",
+            "2,5"
+          ]
+        ]
+      },
+      "specifications": {
+        "Производитель": [
+          "ССД"
+        ],
+        "Тип товара": [
+          "Муфта оптическая"
+        ],
+        "Тип муфты": [
+          "Муфты кроссы"
+        ],
+        "Серия": [
+          "МКО-Г3"
+        ],
+        "Исполнение": [
+          "Абонентская"
+        ],
+        "Место установки": [
+          "На опоре"
+        ],
+        "Макс. кол-во вводимых кабелей, шт": [
+          "10"
+        ],
+        "Макс. кол-во сварных соединений, шт": [
+          "48"
+        ],
+        "Степень пылевлагозащиты": [
+          "IP68"
+        ],
+        "Кол-во выводимых абонентских дроп-кабелей, шт": [
+          "16"
+        ],
+        "Ввод для не разрезного модульного транзита": [
+          "Да"
+        ],
+        "Макс. диаметр вводимого кабеля, мм": [
+          "16"
+        ],
+        "Сплиттерный модуль": [
+          "Нет"
+        ],
+        "Разветвитель": [
+          "Нет"
+        ],
+        "Макс. кол-во разъемных соединений": [
+          "20"
+        ],
+        "Тип адаптеров": [
+          "SC"
+        ],
+        "Макс. кол-во сварных соединений": [
+          "48"
+        ],
+        "Тип кассет": [
+          "К-24 и К4-Л2"
+        ],
+        "Макс. кол-во кассет": [
+          "4"
+        ],
+        "- круглый ступенчатый, до 20 мм": [
+          "2"
+        ],
+        "- круглый ступенчатый, до 16 мм": [
+          "4"
+        ],
+        "- овальный, до 10 мм/до 25 мм/транзит": [
+          "4/2/1"
+        ],
+        "Герметизация корпуса": [
+          "Хомут"
+        ],
+        "Герметизация вводов": [
+          "ТУТ"
+        ],
+        "Температура эксплуатации ºС": [
+          "от -60 до +70"
+        ],
+        "- длина, мм": [
+          "488"
+        ],
+        "- диаметр, мм": [
+          "215"
+        ],
+        "Масса, кг": [
+          "2,5"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/table/d18a403e487cc81f492e8c1a.svg",
+        "source": "https://ssd.ru/upload/resta.ssd/fde/2pobkvqkdlgenvtlvw81ktpcd97y8rbs/5dm_2227.webp",
+        "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+        "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+        "reviewed": true,
+        "reviewDate": "2026-12-04"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/table/d18a403e487cc81f492e8c1a.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/fde/2pobkvqkdlgenvtlvw81ktpcd97y8rbs/5dm_2227.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/1e802695a905e6978062affe.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/2c2/syuvopl4nrcjegcv81pth3oquihiwzau/2.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/c46f0ed159028e984e7cbb94.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/897/lg80dj6dw3x0umwe303plkb83xo0iw8z/3.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/4ffb08c7ee829554727f2174.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/d72/5mylsvjbd2zev0sofajnr7g5035w4va5/4.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/756d549792781fa3a71f16a9.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/402/3wz9b0lveomvphql7o5061s8fnrpt31u/5.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/01021c75d60e9df953bde5d4.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/f01/x2srbex8i77n6ek7ss698o0pzmurs8fq/6.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/1f97a361dec3e61c199a5c72.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/492/sc1528udp9h9xyy1r3m4sdhy0so9ycx8/7.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/cb080e224c9ab0aebdcbb03e.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/fb9/s3hqmygp8pl1zs4ljwxiixnhy8crj3jt/8.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/84927012b5758598925d48e2.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/ca5/blgvtiy52ittuf1zenurog3abi08lxr8/9.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/182fdbe48c6aaa9568f5a4d7.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/2f9/d4ihl4beebkmtgv9qq3ave3jj1f74dld/10.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/be8d244473f0b5fac5a45e21.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/aad/l5pabm5x90z3tuhp0ogftidnmf9ctrbt/11.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/329c11c4f4c298fb916a7ee7.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/fe3/z5t9q82vokc30gqhe7wunsi4m2yh7ynx/12.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/0993af2993de87587a9cc8d8.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/8c9/tyryc0acn38y52dwlmjznzshpyxu2ob8/13.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/561cbcae41d91dbcc352d429.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/4c8/0iulr2izbvhvee9nhtq7xlh8iu0xzmeh/14.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/c65ff68568e405ea1b96e8a3.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/1fa/34wg8vzpbnw1ityfx6pho1ntes7w3d8n/15.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        },
+        {
+          "src": "/references/closures/images/table/856f4557795b1a1ed14b4d22.svg",
+          "source": "https://ssd.ru/upload/resta.ssd/6c4/kjhh24oymybyjlkbk9xcb3rws6p4oq1v/P1144422_1.webp",
+          "sourcePage": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+          "label": "Муфта-кросс оптическая МКО-Г3/С09-20SC ССД",
+          "reviewed": true,
+          "reviewDate": "2026-12-04"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Кросс-муфта в корпусе Г3 с панелью на 20 адаптеров SC и вводом для неразрезного модульного транзита. Вводы герметизируются термоусаживаемыми трубками; корпус закрывается хомутом. В комплекте три кассеты К-24; максимально устанавливаются четыре кассеты."
+        }
+      ],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "Корпус",
+            "1"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Кассета К-24",
+            "3"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Крышка кассеты К-24",
+            "1"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Ложемент Л12-4525",
+            "5"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Ложемент Л-2СП",
+            "1"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Панель адаптеров 20SC",
+            "1"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Гильзы КДЗС-4525",
+            "20"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Трубка ТУТ 33/8 для круглых вводов ОК",
+            "2"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Трубка ТУТ 19/5 для круглых вводов ОК",
+            "2"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Комплект маркеров и стяжек",
+            "1"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Силикагель (пакет)",
+            "1"
+          ]
+        }
+      ],
+      "equipmentSource": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/",
+      "equipmentEvidence": {
+        "confirmedForExactModification": true,
+        "source": "https://ssd.ru/product/mufta-kross-mko-g3-a-18sc/"
+      },
+      "cassettes": [],
+      "tableEvidence": {
+        "source": "аналоги.xlsx",
+        "models": [
+          "МКО-Г3/C09-20SC"
+        ]
+      }
     }
   ],
   "identities": {
