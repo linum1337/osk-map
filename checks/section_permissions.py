@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as tmp:
  assert c.get('/references/',headers=headers('Section manager')).status_code==200
  for path in ['/references/cables.json','/references/references.js','/references/images/ultra-0.webp','/companies/references/cables.json']:
   assert c.get(path,headers=headers('Section manager')).status_code==403,path
- for path in ['/references/closures/closures.json','/companies/references/closures/closures.json']:
+ for path in ['/references/closures/closures.json','/companies/references/closures/closures.json','/references/closures/parameter-help.js','/companies/references/closures/parameter-help.js']:
   assert c.get(path,headers=headers('Section manager')).status_code==200,path
  for path in ['/references/hardware/hardware.json','/references/hardware/analogs.js','/references/hardware/parameter-help.js','/references/hardware/cable-fit.js','/references/hardware/cable-specifications.json','/companies/references/hardware/cable-specifications.json','/references/hardware/product-details.js','/companies/references/hardware/hardware.json']:
   assert c.get(path,headers=headers('Section manager')).status_code==403,path
