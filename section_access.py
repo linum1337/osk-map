@@ -1,12 +1,12 @@
 """Per-user section policy; defaults preserve existing access."""
 import json,posixpath
 import auth_store,crm_store
-SECTIONS=[('transport','Транспортные компании'),('suppliers','Поставщики'),('companies','Компании и таблица'),('requests','Запрос в головной офис'),('warehouse','Склад Краснодар'),('prices','Прайс и цены склада'),('references','Справочные материалы'),('referenceCable','Оптический кабель'),('referenceClosures','Муфты оптические'),('training','Обучение'),('administration','Администрирование'),('exports','Выгрузки данных'),('competitors','Продукция и цены конкурентов')]
+SECTIONS=[('news','Новости отрасли'),('transport','Транспортные компании'),('suppliers','Поставщики'),('companies','Компании и таблица'),('requests','Запрос в головной офис'),('warehouse','Склад Краснодар'),('prices','Прайс и цены склада'),('references','Справочные материалы'),('referenceCable','Оптический кабель'),('referenceClosures','Муфты оптические'),('training','Обучение'),('administration','Администрирование'),('exports','Выгрузки данных'),('competitors','Продукция и цены конкурентов')]
 KEYS={k for k,_ in SECTIONS}
 def init():
  with crm_store.connect() as c:c.execute('CREATE TABLE IF NOT EXISTS user_section_access(login TEXT PRIMARY KEY,permissions TEXT NOT NULL)')
 def defaults(role):
- enabled=KEYS if role=='admin' else {'transport','suppliers','companies','requests','warehouse','prices','references','referenceCable'} if role=='manager' else {'warehouse'}
+ enabled=KEYS if role=='admin' else {'transport','suppliers','companies','requests','warehouse','prices','references','referenceCable','news'} if role=='manager' else {'warehouse','news'}
  return {k:k in enabled for k in KEYS}
 def permissions(login,role,connection=None):
  if role=='admin':return defaults(role)
@@ -14,6 +14,7 @@ def permissions(login,role,connection=None):
   with crm_store.connect() as c:return permissions(login,role,c)
  row=connection.execute('SELECT permissions FROM user_section_access WHERE login=?',(auth_store.normalize(login),)).fetchone()
  result=defaults(role)
+ if auth_store.normalize(login)==auth_store.normalize("Валерия Алексеева"):result["news"]=False
  if row:result.update({k:v for k,v in json.loads(row[0]).items() if k in KEYS and type(v) is bool})
  return result
 def has(user,key):return bool(user.get('permissions',defaults(user.get('role'))).get(key,False))
@@ -27,6 +28,7 @@ def canonical(path):
  return path
 def required(path):
  p=canonical(path)
+ if p=='/api/industry-news':return ['news']
  if p=='/admin' or p.startswith(('/admin/','/api/admin/')):return ['administration']
  if p=='/warehouse' or p.startswith('/warehouse/'):
   if p.startswith('/warehouse/api/admin/'):return ['warehouse','administration']
