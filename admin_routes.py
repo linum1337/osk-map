@@ -27,6 +27,14 @@ def register(app,admin_name):
    history=c.execute('SELECT COUNT(*) FROM warehouse_history').fetchone()[0]
   users=admin_store.users(admin_name);totals=warehouse_store.snapshot()['totals']
   return jsonify(companies=companies,users=sum(r['active'] for r in users),warehouse=totals,warehouseHistory=history)
+ @bp.post('/api/admin/modules/restore')
+ def restore_map_modules():
+  if g.user.get('role')!='admin' or g.user.get('login')!=admin_name:return jsonify(error='Доступно только владельцу портала'),403
+  from module_restore import restore
+  try:result=restore(crm_store.DB.parent,request.get_json(silent=True))
+  except ValueError as error:return jsonify(error=str(error)),400
+  admin_store.record(g.user['login'],'module_restore','Карты ТК и поставщиков','Восстановлены отсутствующие файлы карт',result)
+  return jsonify(result)
  @bp.get('/api/admin/accounts')
  def users():return jsonify(admin_store.users(admin_name))
  @bp.post('/api/admin/accounts')
