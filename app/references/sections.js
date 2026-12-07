@@ -6,7 +6,7 @@ if(categories.includes('closures')){
  const css=document.createElement('link');css.rel='stylesheet';css.href='/references/closures/closures.css';document.head.append(css);
  script('/references/closures/parameter-help.js').then(()=>script('/references/closures/analogs.js')).then(()=>script('/references/closures/functional-analogs.js')).then(()=>script('/references/closures/catalogue.js')).then(()=>script('/references/closures/closures.js')).catch(()=>{const p=document.createElement('p');p.textContent='Не удалось загрузить муфты. Обновите страницу.';document.getElementById('reference-closures').append(p)});
 }
-if(categories.includes('hardware')){const css=document.createElement('link');css.rel='stylesheet';css.href='/references/hardware/hardware.css';document.head.append(css);hardwareReady.then(()=>script('/references/hardware/analogs.js')).then(()=>script('/references/hardware/hardware.js')).catch(()=>{const p=document.createElement('p');p.textContent='Не удалось загрузить арматуру. Обновите страницу.';document.getElementById('reference-hardware').append(p)})}
+if(categories.includes('hardware')){const css=document.createElement('link');css.rel='stylesheet';css.href='/references/hardware/hardware.css';document.head.append(css);hardwareReady.then(()=>script('/references/hardware/analogs.js')).then(()=>script('/references/hardware/parameter-picker.js')).then(()=>script('/references/hardware/hardware.js')).catch(()=>{const p=document.createElement('p');p.textContent='Не удалось загрузить арматуру. Обновите страницу.';document.getElementById('reference-hardware').append(p)})}
 function selectCategory(id){
   if(!categories.includes(id))id=categories[0];
   for(const key of categories){
