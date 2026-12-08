@@ -122,5 +122,5 @@ def apply(token,actor):
 
 def listing(page=1):
  with crm_store.connect() as c:
-  rows=c.execute('SELECT data FROM industry_news WHERE created>? ORDER BY published DESC,created DESC,rowid DESC LIMIT 7 OFFSET ?',(int(time.time())-RETENTION_SECONDS,(page-1)*6)).fetchall()
+  rows=c.execute('SELECT data FROM industry_news WHERE created>? ORDER BY created DESC,rowid DESC LIMIT 7 OFFSET ?',(int(time.time())-RETENTION_SECONDS,(page-1)*6)).fetchall()
  return {'articles':[json.loads(r[0]) for r in rows[:6]],'hasNext':len(rows)>6,'page':page}
