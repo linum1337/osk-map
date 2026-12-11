@@ -9,7 +9,7 @@ with tempfile.TemporaryDirectory() as tmp:
  import server,crm_store,auth_store,warehouse_store as stock,warehouse_prices
  from portable_restore import verify,setup
  c=server.app.test_client();endpoint='/api/admin/backup/portable'
- passphrase='archive-fixture-passphrase-42'
+ passphrase='t9!QZ2vg'
  new_password='restored-fixture-password-42'
  def auth(name,pw):return {'Authorization':'Basic '+base64.b64encode((name+':'+pw).encode()).decode(),'X-Requested-With':'OSK-Map'}
  admin=auth('admin',password)
@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory() as tmp:
  assert c.post(endpoint,headers={'Authorization':admin['Authorization']},json={}).status_code==403
  assert c.post(endpoint,headers=admin|{'Origin':'https://other.invalid'},json={}).status_code==403
  assert c.post('/api/admin/backup',headers=admin,json={}).status_code==403
- assert c.post(endpoint,headers=admin,json={'passphrase':'short'}).status_code==400
+ assert c.post(endpoint,headers=admin,json={'passphrase':passphrase[:-1]}).status_code==400
  response=c.post(endpoint,headers=admin,json={'passphrase':passphrase});assert response.status_code==200
  assert response.mimetype=='application/octet-stream' and response.headers['Cache-Control']=='private, no-store'
  restore=Path(tmp)/'restore';restore.mkdir()

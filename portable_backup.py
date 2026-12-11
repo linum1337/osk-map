@@ -31,9 +31,9 @@ class BackupUnavailable(Exception): pass
 
 
 def validate_passphrase(value):
-    if (not isinstance(value,str) or not 16<=len(value)<=128
+    if (not isinstance(value,str) or not 8<=len(value)<=128
             or any(ord(c)<32 or ord(c)==127 for c in value) or value!=value.strip()):
-        raise ValueError('Пароль архива: 16–128 символов, без управляющих символов и пробелов по краям.')
+        raise ValueError('Пароль архива: 8–128 символов, без управляющих символов и пробелов по краям.')
     try: return value.encode('utf-8')
     except UnicodeError as error: raise ValueError('Недопустимый символ в пароле архива.') from error
 
