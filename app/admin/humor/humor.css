@@ -1,0 +1,24 @@
+.humor-shell{width:min(100%,780px);margin:auto;padding:clamp(12px,3vw,30px)}
+.osk-humor .osk-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.osk-humor .osk-hero p:last-child{margin:8px 0 0}
+.humor-link{display:inline-flex;padding:8px 13px;border:1px solid #a6d7ce;border-radius:8px;text-decoration:none;font-weight:650}
+.humor-link:hover{background:#ffffff24}
+.humor-editor,.humor-post{background:white;border:1px solid #ccdae2;border-radius:14px;padding:clamp(15px,3vw,24px);margin:0 0 14px;overflow-wrap:anywhere}
+.humor-editor h2,.humor-post h2{margin:0 0 8px;line-height:1.2}
+.humor-editor label{display:grid;gap:4px;margin:12px 0 0;font-weight:640}
+.humor-editor textarea{resize:vertical}
+.humor-editor input,.humor-editor textarea,.osk-humor button{font:inherit;box-sizing:border-box;border:1px solid #c1d3dc;border-radius:8px;padding:9px 11px;color:#132a3c;background:white}
+.humor-editor input,.humor-editor textarea{width:100%;min-width:0}
+.osk-humor button{cursor:pointer;font-weight:650}
+.osk-humor button:disabled{opacity:.55;cursor:progress}
+.osk-humor button:not(.primary):hover{background:#e2f2ef}
+.humor-actions{display:flex;flex-wrap:wrap;gap:8px}
+.humor-note,.humor-meta{color:#486176;font-size:.88rem}
+.humor-meta{margin:0 0 12px}
+.humor-error{color:#9e2929}
+.humor-post p.humor-copy{white-space:pre-wrap;line-height:1.55;margin:9px 0}
+.humor-media{display:block;width:100%;max-height:min(65vh,680px);object-fit:contain;background:#0d2f47;border-radius:9px;margin:12px 0 0}
+.humor-post .humor-actions{margin-top:12px}
+#humor-load-status{color:#486176}
+#humor-more{display:block;margin:10px auto 22px}
+.osk-humor [hidden]{display:none!important}

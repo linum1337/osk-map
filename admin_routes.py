@@ -2,6 +2,7 @@
 from pathlib import Path
 from flask import Blueprint,g,request,jsonify,send_from_directory,redirect
 import admin_store,admin_imports,crm_store,warehouse_store,section_access
+import industry_humor
 
 ROOT=Path(__file__).resolve().parent/'app/admin'
 
@@ -65,3 +66,4 @@ def register(app,admin_name):
  def import_apply():
   status,data=admin_imports.apply(request.get_json(silent=True),g.user['login']);return jsonify(data),status
  app.register_blueprint(bp)
+ industry_humor.register(app,admin_name)

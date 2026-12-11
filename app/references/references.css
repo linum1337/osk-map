@@ -13,3 +13,22 @@
 .competitor-price-link{display:inline-block;margin:8px 8px 8px 0;padding:8px 12px;border:1px solid #b8c8d8;border-radius:6px;color:#164d86;background:#fff;text-decoration:none;font-weight:600}.competitor-price-link:hover{background:#edf4fb}.competitor-price-link:focus-visible{outline:2px solid #1959a6;outline-offset:3px}
 
 .reference-price-dialog{width:min(1200px,94vw);max-height:90vh;border:1px solid #b8c8d8;border-radius:10px;padding:20px}.reference-price-dialog::backdrop{background:#10203799}.reference-price-dialog>button{float:right}.reference-price-table{overflow:auto}.reference-price-table table{min-width:760px}.reference-price-queries{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.reference-price-table td{vertical-align:top}
+
+/* Search and reset are actions on the same filter group, not another field. */
+#reference-cable .filters{gap:12px;grid-template-columns:minmax(0,1.65fr) minmax(0,.95fr) repeat(2,minmax(0,1.25fr)) auto}
+#reference-cable .filters :is(input,select,.ref-filter-actions button){height:44px;border-radius:8px;line-height:1.2}
+#reference-cable .filters :is(input,select){padding-block:8px}
+.ref-filter-actions{display:flex;align-items:end;justify-content:end;gap:8px;min-width:0}
+#reference-cable .ref-filter-actions button{margin:0;padding:0 12px;white-space:nowrap;min-width:82px}
+#reference-cable .ref-filter-actions #reset{color:#075653;border-color:#bacfd2;background:#f6faf9}
+#reference-cable .ref-filter-actions #reset:hover{background:#e2f2ef}
+#reference-cable .ref-filter-actions .portal-query-submit{min-width:104px}
+@media(max-width:1100px){
+  #reference-cable .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #reference-cable .ref-filter-actions{align-self:end}
+}
+@media(max-width:440px){
+  #reference-cable .filters{grid-template-columns:minmax(0,1fr)}
+  #reference-cable .ref-filter-actions{grid-column:1/-1}
+  #reference-cable .ref-filter-actions button{flex:1}
+}
