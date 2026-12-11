@@ -28,6 +28,7 @@ def member(root,name):
 
 
 def verify(root):
+    """Проверяет распакованную копию без записи в базу и без запуска сайта."""
     root=Path(root).resolve()
     manifest=json.loads(member(root,'BACKUP-MANIFEST.json').read_text(encoding='utf-8'))
     if manifest.get('format')!=FORMAT:raise ValueError('Неизвестный формат дампа.')
@@ -35,6 +36,7 @@ def verify(root):
     dbs=manifest['databases']
     require={'Dockerfile','compose.restore.yaml','Caddyfile','data/crm.sqlite3','requirements.txt','server.py','portable_restore.py'}
     if not require.issubset(files) or 'data/crm.sqlite3' not in dbs:raise ValueError('Не хватает файлов для восстановления.')
+    # Сначала проверяем каждый файл по описи, затем открываем снимки SQLite.
     for name,expected in files.items():
         path=member(root,name)
         with path.open('rb') as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()
@@ -59,6 +61,7 @@ def verify(root):
 
 
 def setup(root,domain,password):
+    """Записывает новые настройки только после проверки чистой копии."""
     root=Path(root).resolve()
     manifest=verify(root)
     if not isinstance(domain,str) or len(domain)>253 or not re.fullmatch(r'(?:(?!-)[a-zA-Z0-9-]{1,63}(?<!-)\.)+(?!-)[a-zA-Z0-9-]{1,63}(?<!-)',domain):
@@ -67,6 +70,7 @@ def setup(root,domain,password):
         raise ValueError('Новый пароль владельца должен содержать 16–128 символов.')
     paths={root/'.env':f'DOMAIN={domain}\n',root/'data/runtime-settings.json':json.dumps(
         {'APP_USER':manifest['adminLogin'],'APP_PASSWORD':password},ensure_ascii=False)+'\n'}
+    # Повторный запуск не должен заменить рабочий пароль или домен.
     if any(p.exists() or p.is_symlink() for p in paths):
         raise ValueError('Настройки уже существуют. Используйте отдельный чистый каталог восстановления.')
     created=[]
