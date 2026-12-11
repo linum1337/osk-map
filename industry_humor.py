@@ -1,4 +1,4 @@
-"""Private, owner-only industry humor posts and inline media."""
+"""Staff-readable humor feed with owner-only publishing and drafts."""
 import os
 import re
 import shutil
@@ -7,13 +7,17 @@ import tempfile
 import uuid
 from contextlib import closing
 from datetime import datetime, timezone
+from pathlib import Path
 
-from flask import Blueprint, abort, g, jsonify, render_template_string, request, send_file
+from flask import Blueprint, abort, g, jsonify, redirect, render_template_string, request, send_file, send_from_directory
 from werkzeug.exceptions import RequestEntityTooLarge
 
 import crm_store
 
-FEED = '/admin/humor/'
+FEED = '/humor/'
+LEGACY_FEED = '/admin/humor/'
+STAFF_API = '/api/humor'
+ASSET_ROOT = Path(__file__).resolve().parent / 'app/admin/humor'
 EDITOR = '/admin/humor/manage/'
 API = '/api/admin/humor'
 PAGE_SIZE = 8
@@ -28,13 +32,13 @@ PAGE = """<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }} · ОСК</title>
 <link rel="stylesheet" href="/portal-nav.css"><link rel="stylesheet" href="/portal-sections.css">
-<link rel="stylesheet" href="/admin/humor/humor.css">
-<script src="/portal-nav.js" defer></script><script src="/admin/humor/humor.js" defer></script>
-</head><body class="osk-section osk-humor" data-manage="{{ 'true' if manage else 'false' }}">
+<link rel="stylesheet" href="/humor/humor.css">
+<script src="/portal-nav.js" defer></script><script src="/humor/humor.js" defer></script>
+</head><body class="osk-section osk-humor" data-manage="{{ 'true' if manage else 'false' }}" data-api="{{ api }}">
 <main class="humor-shell">
-<header class="osk-hero"><div><p class="eyebrow">ОСК · ПРИВАТНЫЙ РАЗДЕЛ</p><h1>{{ title }}</h1>
-<p>{{ 'Создавай текстовые посты и загружай короткие ролики или картинки.' if manage else 'Мемы, истории и ролики про связь. Эту ленту видишь только ты.' }}</p></div>
-<a class="humor-link" href="{{ '/admin/humor/' if manage else '/admin/humor/manage/' }}">{{ 'Открыть ленту' if manage else 'Управлять публикациями' }}</a>
+<header class="osk-hero"><div><p class="eyebrow">ОСК · ЛЕНТА</p><h1>{{ title }}</h1>
+<p>{{ 'Создавай текстовые посты и загружай короткие ролики или картинки.' if manage else 'Мемы, истории и ролики про связь.' }}</p></div>
+{% if manage or owner %}<a class="humor-link" href="{{ feed if manage else editor }}">{{ 'Открыть ленту' if manage else 'Управлять публикациями' }}</a>{% endif %}
 </header>
 {% if manage %}
 <section class="humor-editor" aria-labelledby="create-title">
@@ -43,7 +47,7 @@ PAGE = """<!doctype html>
 <label>Заголовок <input name="title" maxlength="120" placeholder="Например: Пятница на ВОЛС"></label>
 <label>Текст <textarea name="body" maxlength="5000" rows="5" placeholder="История, шутка или подпись к ролику"></textarea></label>
 <label>Ролик или изображение <input type="file" name="media" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" aria-describedby="media-help"></label>
-<p id="media-help" class="humor-note">Один файл: MP4, WebM, JPG, PNG или WebP, до 64 МБ.</p>
+<p id="media-help" class="humor-note">Один файл: MP4, WebM, JPG, PNG или WebP, до 64 МБ. Опубликованные посты видят все вошедшие в портал. Черновики видишь только ты.</p>
 <div class="humor-actions"><button type="submit" class="primary" data-publish="true">Опубликовать</button>
 <button type="submit" data-publish="false">Сохранить черновик</button></div>
 <p id="humor-form-status" role="status" aria-live="polite"></p>
@@ -57,10 +61,6 @@ PAGE = """<!doctype html>
 </section>
 </main></body></html>"""
 
-HOME_CARD = ('<a class="portal-card portal-card--owner" href="/admin/humor/">'
-             '<span class="card-label">ТОЛЬКО ТЕБЕ</span><h3>Отраслевой юмор</h3>'
-             '<p>Мемы, истории и ролики про связь.</p>'
-             '<span class="open-section">Открыть ленту <span aria-hidden="true">→</span></span></a>')
 ADMIN_LINK = '<a class="button" href="/admin/humor/manage/">Отраслевой юмор</a>'
 
 
@@ -115,11 +115,11 @@ def kind_of(header):
     return None
 
 
-def describe(row):
+def describe(row, endpoint):
     post_id, title, body, media, _, created, published = row
     ext = MEDIA_NAME.fullmatch(media)[1] if media and MEDIA_NAME.fullmatch(media) else None
     return dict(id=post_id, title=title, body=body, created=created, published=published,
-                media=dict(url=f'{API}/{post_id}/media', mime=MIMES[ext]) if ext else None)
+                media=dict(url=f'{endpoint}/{post_id}/media', mime=MIMES[ext]) if ext else None)
 
 
 def cursor(raw, manage):
@@ -144,14 +144,21 @@ def register(app, username):
     bp = Blueprint('industry_humor', __name__)
 
     @bp.before_request
-    def owner_only():
-        if not is_owner(getattr(g, 'user', None), username):
+    def authorize():
+        user = getattr(g, 'user', None)
+        staff_routes = {'feed_page', 'staff_posts', 'staff_media', 'asset'}
+        endpoint = (request.endpoint or '').split('.')[-1]
+        if endpoint in staff_routes and request.method in {'GET', 'HEAD'} and user:
+            return None
+        if not is_owner(user, username):
             abort(403)
 
     @bp.after_request
     def private(response):
         response.headers['Cache-Control'] = 'private, no-store'
         response.headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive'
+        response.vary.add('Cookie')
+        response.vary.add('Authorization')
         if response.mimetype == 'text/html':
             response.headers['Content-Security-Policy'] = (
                 "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; "
@@ -160,30 +167,41 @@ def register(app, username):
         return response
 
     @bp.after_app_request
-    def owner_links(response):
-        if request.method != 'GET' or response.status_code != 200 or not is_owner(getattr(g, 'user', None), username):
-            return response
-        path = request.path
-        if path in {'/', '/admin/'} and response.mimetype == 'text/html':
+    def editor_link(response):
+        if (request.method == 'GET' and request.path == '/admin/' and response.status_code == 200
+                and response.mimetype == 'text/html' and is_owner(getattr(g, 'user', None), username)):
             response.direct_passthrough = False
-            marker, content = ('<!-- OWNER_HUMOR -->', HOME_CARD) if path == '/' else ('<!-- OWNER_HUMOR_ADMIN -->', ADMIN_LINK)
-            response.set_data(response.get_data(as_text=True).replace(marker, content, 1))
-        if path == '/access.js' and response.mimetype == 'application/javascript':
-            response.set_data(response.get_data() + b';window.OSK_OWNER_HUMOR=true;')
-            response.headers['Cache-Control'] = 'private, no-store'
+            response.set_data(response.get_data(as_text=True).replace('<!-- OWNER_HUMOR_ADMIN -->', ADMIN_LINK, 1))
         return response
 
     @bp.get(FEED)
     def feed_page():
-        return render_template_string(PAGE, title='Отраслевой юмор', manage=False)
+        return render_template_string(PAGE, title='Отраслевой юмор', manage=False,
+                                      owner=is_owner(g.user, username), feed=FEED, editor=EDITOR, api=STAFF_API)
+
+    @bp.get(LEGACY_FEED)
+    def legacy_feed():
+        return redirect(FEED)
+
+    @bp.get('/humor/<any(humor.css,humor.js):name>')
+    def asset(name):
+        return send_from_directory(ASSET_ROOT, name)
 
     @bp.get(EDITOR)
     def manage_page():
-        return render_template_string(PAGE, title='Отраслевой юмор · Управление', manage=True)
+        return render_template_string(PAGE, title='Отраслевой юмор · Управление', manage=True,
+                                      owner=True, feed=FEED, editor=EDITOR, api=API)
+
+    @bp.get(STAFF_API)
+    def staff_posts():
+        # Reader access never accepts manage=1, even if appended by hand.
+        return list_posts(manage=False, endpoint=STAFF_API)
 
     @bp.get(API)
     def posts():
-        manage = request.args.get('manage') == '1'
+        return list_posts(manage=request.args.get('manage') == '1', endpoint=API)
+
+    def list_posts(manage, endpoint):
         try:
             point = cursor(request.args.get('at', ''), manage)
         except ValueError as exc:
@@ -200,7 +218,7 @@ def register(app, username):
             rows = db.execute(f'SELECT * FROM industry_humor {clause} ORDER BY {order} LIMIT ?',
                               (*(point or ()), PAGE_SIZE + 1)).fetchall()
         more = dict(before=rows[PAGE_SIZE-1][0], at=rows[PAGE_SIZE-1][6]) if len(rows) > PAGE_SIZE else None
-        return jsonify(posts=[describe(row) for row in rows[:PAGE_SIZE]], next=more)
+        return jsonify(posts=[describe(row, endpoint) for row in rows[:PAGE_SIZE]], next=more)
 
     @bp.errorhandler(RequestEntityTooLarge)
     def too_large(_):
@@ -285,10 +303,20 @@ def register(app, username):
                 abort(404)
         return jsonify(published=payload['published'])
 
+    @bp.get(STAFF_API + '/<int:post_id>/media')
+    def staff_media(post_id):
+        return send_media(post_id, published_only=True)
+
     @bp.get(API + '/<int:post_id>/media')
     def media(post_id):
+        return send_media(post_id, published_only=False)
+
+    def send_media(post_id, published_only):
+        sql = 'SELECT media FROM industry_humor WHERE id=?'
+        if published_only:
+            sql += ' AND published_at IS NOT NULL'
         with closing(connect()) as db:
-            row = db.execute('SELECT media FROM industry_humor WHERE id=?', (post_id,)).fetchone()
+            row = db.execute(sql, (post_id,)).fetchone()
         match = MEDIA_NAME.fullmatch(row[0]) if row and row[0] else None
         if not match:
             abort(404)

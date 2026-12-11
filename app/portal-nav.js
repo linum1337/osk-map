@@ -68,8 +68,10 @@
     ['Знания и рынок', [
       ['references','/references/','Справочные материалы'],
       ['training','/training/','Обучение'],
-      ['humor','/admin/humor/','Отраслевой юмор'],
       ['news','/#industry-news','Новости отрасли']
+    ]],
+    ['Лента', [
+      ['humor','/humor/','Отраслевой юмор']
     ]],
     ['Управление', [
       ['administration','/admin/','Администрирование']
@@ -89,7 +91,7 @@
   }
   function allowed(user,key) {
     if (key === 'home') return true;
-    if (key === 'humor') return typeof window !== 'undefined' && window.OSK_OWNER_HUMOR === true;
+    if (key === 'humor') return !!user;
     if (key === 'manager-desk') return user?.role === 'admin' && !!user?.permissions?.administration;
     return !!user?.permissions?.[key];
   }
