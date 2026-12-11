@@ -24,6 +24,57 @@
     }
     return response.json();
   }
+  const nearbyVideo = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      nearbyVideo.unobserve(target);
+      target.preload = 'metadata';
+    }
+  }, {rootMargin:'160px'}) : null;
+
+  function videoCard(post) {
+    const player = make('div', null, 'humor-video-player');
+    const stage = make('div', null, 'humor-video-stage');
+    const video = make('video', null, 'humor-video');
+    const controls = make('div', null, 'humor-video-actions');
+    const full = make('button', 'На весь экран');
+    const message = make('span', null, 'humor-note');
+    full.type = 'button';
+    message.setAttribute('role','status');
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = nearbyVideo ? 'none' : 'metadata';
+    video.setAttribute('aria-label', post.title || 'Ролик к публикации');
+    video.addEventListener('loadedmetadata', () => {
+      if (video.videoWidth && video.videoHeight) video.dataset.frameReady = 'true';
+    });
+    video.addEventListener('play', () => {
+      for (const other of items.querySelectorAll('video')) if (other !== video) other.pause();
+    });
+    video.addEventListener('error', () => {
+      nearbyVideo?.unobserve(video);
+      player.replaceWith(make('p', 'Ролик не удалось открыть.', 'humor-note'));
+    }, {once:true});
+    const fullscreen = document.fullscreenEnabled && typeof video.requestFullscreen === 'function';
+    const safariFullscreen = typeof video.webkitEnterFullscreen === 'function';
+    full.hidden = !fullscreen && !safariFullscreen;
+    full.addEventListener('click', async () => {
+      message.textContent = '';
+      try {
+        if (fullscreen) await video.requestFullscreen();
+        else if (safariFullscreen) video.webkitEnterFullscreen();
+      } catch {
+        message.textContent = 'Не удалось развернуть. Сначала запусти ролик и попробуй снова.';
+      }
+    });
+    stage.append(video);
+    controls.append(full, message);
+    player.append(stage, controls);
+    video.src = post.media.url;
+    nearbyVideo?.observe(video);
+    return player;
+  }
+
   function card(post) {
     const node = make('article', null, 'humor-post');
     const when = date.format(new Date(post.published || post.created));
@@ -31,20 +82,15 @@
     if (post.title) node.append(make('h2', post.title));
     if (post.body) node.append(make('p', post.body, 'humor-copy'));
     if (post.media) {
-      const video = post.media.mime.startsWith('video/');
-      const box = make(video ? 'video' : 'img', null, 'humor-media');
-      if (video) {
-        box.controls = true; box.playsInline = true; box.preload = 'none';
-        box.setAttribute('aria-label', post.title || 'Ролик к публикации');
-        box.addEventListener('play', () => {
-          for (const other of items.querySelectorAll('video')) if (other !== box) other.pause();
-        });
+      if (post.media.mime.startsWith('video/')) {
+        node.append(videoCard(post));
       } else {
-        box.alt = post.title || 'Изображение к публикации'; box.loading = 'lazy'; box.decoding = 'async';
+        const image = make('img', null, 'humor-media');
+        image.alt = post.title || 'Изображение к публикации';
+        image.loading = 'lazy'; image.decoding = 'async'; image.src = post.media.url;
+        image.addEventListener('error', () => image.replaceWith(make('p', 'Файл не удалось открыть.', 'humor-note')), {once:true});
+        node.append(image);
       }
-      box.src = post.media.url;
-      box.addEventListener('error', () => box.replaceWith(make('p', 'Файл не удалось открыть.', 'humor-note')), {once:true});
-      node.append(box);
     }
     if (managing) {
       const actions = make('div', null, 'humor-actions');
@@ -70,7 +116,11 @@
   }
   async function load(reset = false) {
     if (!reset && (loading || (!first && !next))) return;
-    if (reset) {first = true; next = null; items.replaceChildren();}
+    if (reset) {
+      first = true; next = null;
+      for (const video of items.querySelectorAll('video')) nearbyVideo?.unobserve(video);
+      items.replaceChildren();
+    }
     const token = ++epoch;
     loading = true;
     const params = new URLSearchParams();
