@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тренажёр «Собери сеть» · ОСК</title>
+<link rel="stylesheet" href="/portal-nav.css"><link rel="stylesheet" href="/portal-sections.css">
+<style>
+*{box-sizing:border-box}.builder{width:min(1160px,calc(100% - 24px));margin:22px auto 42px;color:#142d44;font-family:system-ui,sans-serif;line-height:1.55}.builder [hidden]{display:none!important}.builder .hero{border-radius:22px;color:white;background:linear-gradient(118deg,#11354d,#225b74);padding:clamp(18px,4vw,36px)}.hero h1{font-size:clamp(2rem,4vw,3rem);margin:.1em 0;line-height:1.13;color:white}.hero a{color:white}.hero p{margin:.5em 0;max-width:70ch}.flag{font-size:.77rem;letter-spacing:.08em;font-weight:800}.panel{background:white;border:1px solid #d5e4ef;border-radius:16px;padding:clamp(13px,3vw,24px);margin-top:14px;min-width:0}.builder button,.builder select{font:inherit}.builder button{cursor:pointer;border:1px solid #afc8da;background:white;color:#1b4562;border-radius:10px;padding:8px 13px;font-weight:700;min-height:44px}.builder button:disabled{opacity:.55;cursor:not-allowed}.builder button:focus-visible,.builder select:focus-visible,.builder a:focus-visible{outline:3px solid #207ab3;outline-offset:3px}.builder .primary{background:#175579;color:white;border-color:#175579}.panel h2,.panel h3{line-height:1.2;color:#142d44;margin:.2em 0 .45em}.cases,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cases button[aria-pressed=true]{color:white;background:#18577a;border-color:#18577a}.cases+p{max-width:85ch}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.map{margin:0;padding:0;list-style:none}.map li{padding:0 0 15px 25px;position:relative}.map li:not(:last-child)::before{content:'';position:absolute;left:8px;top:17px;bottom:-4px;border-left:2px solid #7fa8c1}.map li::after{content:'';position:absolute;left:2px;top:14px;width:10px;height:10px;border:2px solid #2e688d;border-radius:50%;background:#fff}.map li.copper::after{border-color:#9c531c}.map li.optic::after{background:#c9e6f4}.map button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left}.map button small{font-weight:500;line-height:1.2;color:#365b72}.map button[aria-current=true]{border:2px solid #237397;background:#edf7fb;padding:7px 12px}.map button[data-status=ok] small{color:#176247}.map button[data-status=bad] small{color:#921e25}.branches{margin:.3em 0 0 25px;color:#536d80}.editor p{max-width:63ch}.field-label{display:block;margin:.7em 0 .3em;font-weight:700}.editor select{width:100%;color:#142d44;border:1px solid #9db8ce;border-radius:8px;background:white;padding:8px}.editor label:not(.field-label){display:flex;gap:.45em;line-height:1.4;margin:.45em 0}.editor input{accent-color:#216b92}.status{border-radius:10px;padding:10px 12px;background:#edf5fa;color:#234862}.status:empty{display:none}.status[data-tone=bad]{background:#fff0e4;color:#70340a}.status[data-tone=ok]{background:#e8f6ec;color:#184f38}.status ul{margin:.35em 0;padding-left:1.25em}.spec ul{margin:0;padding-left:1.4em}.spec li{padding:.35em 0}.spec li span{display:block;color:#466078;font-size:.88rem}.muted{color:#466078}.preview-note{font-size:.87rem}.live-count{font-weight:650}.tag{display:inline-block;background:#e8f1f7;border-radius:999px;padding:.25em .7em;font-size:.87rem;color:#315b75}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr);gap:0}.builder{margin-top:12px}.cases button{width:100%;text-align:left}.editor{scroll-margin:70px}}
+@media print{.builder .hero,.cases,.layout,.actions,.preview-note,nav{display:none!important}.builder{margin:0;width:100%}.panel{border:0}}
+</style></head>
+<body class="osk-section osk-training">
+<main class="builder">
+<header class="hero"><a href="/training/">← Обучение ОСК</a><p class="flag">ОСК · ПРАКТИКА ДЛЯ АДМИНИСТРАТОРА</p><h1>Собери сеть</h1><p>Щёлкай узлы на схеме, добавляй кабель, муфты и крепёж. После проверки получишь учебную спецификацию именно той сети, которую собрал.</p></header>
+<noscript><p class="panel">Для тренажёра нужен JavaScript.</p></noscript>
+<section class="panel" id="workspace" hidden aria-labelledby="case-title">
+  <h2 id="case-title">1. Выбери объект</h2><div class="cases" role="group" aria-label="Учебные объекты" id="cases"></div>
+  <p id="brief"></p><p class="preview-note muted">Размеры и материалы вымышлены. Это упражнение на комплектность, не расчёт ВОЛС, не монтажная инструкция и не готовое КП.</p>
+</section>
+<div class="layout" id="build-area" hidden>
+<section class="panel" aria-labelledby="map-title">
+  <h2 id="map-title">2. Собери участки и узлы</h2><p class="muted">Схема условная, не в масштабе. Схема меняется по мере заполнения.</p>
+  <ol class="map" id="network-map"></ol>
+  <p class="branches" id="branch-note"></p><p class="live-count" id="count"></p>
+</section>
+<section class="panel editor" id="editor" aria-labelledby="editor-title">
+  <span class="tag" id="node-type"></span><h2 id="editor-title" tabindex="-1"></h2>
+  <p id="node-description"></p>
+  <label class="field-label" for="material">Основная позиция</label><select id="material"></select>
+  <div id="parts-wrap"><h3 class="field-label">Добавь комплектующие</h3><div id="parts"></div></div>
+  <div class="actions"><button type="button" class="primary" id="apply">Сохранить узел</button></div>
+  <p class="status" id="editor-status" role="status"></p>
+</section>
+</div>
+<section class="panel spec" id="revision" hidden aria-labelledby="review-title">
+  <h2 id="review-title">3. Проверь сеть и спецификацию</h2>
+  <div class="actions"><button type="button" class="primary" id="validate">Проверить сеть</button><button type="button" id="reset">Сбросить текущий объект</button></div>
+  <p class="preview-note muted">Сборка сохраняется только в этом браузере. В CRM ничего не отправляется.</p>
+  <div id="review" class="status" role="status"></div>
+  <div id="spec" hidden><h3>Учебная ведомость материалов</h3><p class="muted">Длины относятся к условиям задания. Строительная длина, запас и документация в реальном проекте согласуются отдельно.</p><ul id="spec-list"></ul><div class="actions"><button type="button" id="download">Скачать ведомость CSV</button></div></div>
+</section>
+</main>
+<script src="/access.js"></script><script src="/portal-nav.js"></script>
+<script>
+(() => {
+'use strict';
+const item=(name,n=1,unit='шт.')=>({name,n,unit});
+const opt=(name,rows=[],attrs={})=>({name,rows,...attrs});
+const part=(name,n,unit,needed=true)=>({name,n,unit,needed});
+const node=(id,type,title,brief,options,answer,check,parts=[])=>({id,type,title,brief,options,answer,check,parts});
+const aerial=opt('Самонесущий ОК 24 ОВ · Ø 11 мм',[item('Самонесущий ОК 24 ОВ',280,'м')],{d:11,f:24,env:'aerial'});
+const duct=opt('ОК для защитной трубы 24 ОВ · Ø 10 мм',[item('ОК для защитной трубы 24 ОВ',120,'м')],{d:10,f:24,env:'duct'});
+const drop=opt('Абонентский drop 2 ОВ · Ø 5 мм',[item('Абонентский drop 2 ОВ',45,'м')],{d:5,f:2,env:'drop'});
+const city=opt('ОК для канализации 48 ОВ · Ø 12 мм',[item('ОК для канализации 48 ОВ',420,'м')],{d:12,f:48,env:'duct'});
+const ground=opt('Кабель прямой прокладки в грунт 48 ОВ · Ø 15 мм',[item('Грунтовый ОК 48 ОВ',260,'м')],{d:15,f:48,env:'ground'});
+const branch=opt('Распределительный ОК 12 ОВ · Ø 8 мм',[item('Распределительный ОК 12 ОВ',60,'м')],{d:8,f:12,env:'drop'});
+const indoor=opt('Внутренняя медная витая пара Cat 6',[item('Медная витая пара Cat 6, внутренняя',35,'м')]);
+const outdoor=opt('Наружная медная витая пара Cat 6',[item('Медная витая пара Cat 6, наружная',45,'м')]);
+const closure=(name,env,ports,splices,transit=false)=>opt(name,[item(name)],{env,ports,splices,transit});
+const end=(name)=>opt(name,[item(name)]);
+const cases=[
+ {id:'village',title:'Посёлок · опоры и переход дороги',brief:'Небольшой провайдер ведёт FTTH до удалённого здания. По учебной ведомости: 280 м по опорам, прямой стык при переходе в трубу, затем 120 м в трубе. На другой стороне — ответвление на абонентский drop 45 м, после ONT ещё 35 м Ethernet в здании.',branch:'На муфте № 2 часть волокон остаётся транзитом; схема показывает выбранную абонентскую ветвь.',
+ nodes:[
+  node('air','Подвес','Участок А · 280 м по опорам','Проектом заданы 24 ОВ и самонесущий круглый кабель Ø 11 мм. Из ведомости: 2 натяжных и 4 поддерживающих узла.',[duct,aerial,drop],1,'Здесь нужен самонесущий конструктив; зажимы и крепления сверяются с кабелем и ведомостью узлов.',[part('Натяжной комплект под Ø 11 мм',2,'компл.'),part('Поддерживающий комплект под Ø 11 мм',4,'компл.'),part('Универсальный зажим «без диапазона»',1,'шт.',false)]),
+  node('join','Оптическая муфта','Узел B · переход с опор в трубу','Стык 24 волокон, по одному кабелю с каждой стороны. Муфта устанавливается на опоре. Кассета на 24 места входит в подходящую учебную муфту.',[closure('Муфта для опоры · 2 ввода Ø 9–13 мм · 24 сварки','pole',[[9,13],[9,13]],24),closure('Муфта для опоры · 2 ввода Ø 5–9 мм · 24 сварки','pole',[[5,9],[5,9]],24),closure('Кросс для стойки · 24 порта','rack',[],24)],0,'Для прямого стыка нужен наружный корпус на опору, два герметичных рабочих ввода и 24 места сварки.',[part('КДЗС — гильзы защиты сварок',24,'шт.'),part('Крепление муфты на опору',1,'компл.'),part('Дополнительная кассета на 24 места',1,'шт.',false)]),
+  node('duct','Прокладка в трубе','Участок C · 120 м под дорогой','Трубу поставляет ОСК по заданию: 120 м и два концевых уплотнения. Волокно — 24 ОВ, кабель Ø 10 мм, совместимость с трубой подтверждена ведомостью.',[aerial,ground,duct],2,'Для этого проекта задан кабель именно для протяжки в трубе; трубы и концевые уплотнения заказываются отдельно.',[part('Защитная труба по ведомости',120,'м'),part('Концевое уплотнение трубы',2,'шт.'),part('Зажим натяжной',1,'шт.',false)]),
+  node('split','Оптическая муфта','Узел D · ответвление в камере','Магистраль входит и выходит; третий кабель — drop. Нужен транзитный ввод по выбранному корпусу и 2 сварки для ветки. Остальные волокна не разрезают; место сплиттера в этой учебной трассе определено на узле вне рисунка.',[closure('Муфта для опоры · 3 ввода · 12 сварок','pole',[[8,13],[8,13],[4,7]],12,true),closure('Муфта для камеры · транзит и ответвление · 12 сварок','chamber',[[8,13],[8,13],[4,7]],12,true),closure('Муфта для камеры · 2 ввода без транзита','chamber',[[8,13],[4,7]],12)],1,'Нужна муфта для условий камеры, с транзитом, тремя рабочими проходами для кабелей и маленьким вводом под drop.',[part('КДЗС — гильзы защиты сварок',2,'шт.'),part('Комплект крепления муфты в камере',1,'компл.'),part('Сплиттер 1×16 для этой муфты',1,'шт.',false)]),
+  node('drop','Абонентская оптика','Участок E · 45 м до оптического терминала','Проектом для этой ветки утверждены 2 ОВ и drop Ø 5 мм в защитном канале. Терминал поставляет провайдер, не ОСК.',[drop,duct,indoor],0,'Drop соответствует абонентской ветке и вводу муфты. ONT не относится к поставке ОСК в этом упражнении.',[part('Защитный канал для абонентской ветки',45,'м'),part('Абонентский ONT в поставку ОСК',1,'шт.',false)]),
+  node('lan','Медный Ethernet','Участок F · 35 м после ONT','После оптического терминала — внутренний Ethernet до рабочей розетки. Витая пара и оконцевание входят в КП ОСК.',[drop,outdoor,indoor],2,'На этом отрезке сигнал уже электрический: в задании требуется внутренняя витая пара Cat 6.',[part('Комплект оконцевания Cat 6 для линии',1,'компл.')])
+ ],closures:[{target:'join',inputs:['air','duct'],env:'pole',splices:24},{target:'split',inputs:['duct','duct','drop'],env:'chamber',splices:2,transit:true}]},
+ {id:'plant',title:'Промплощадка · между корпусами',brief:'Подрядчик прокладывает оптику между корпусами, затем разводит сеть в цех и к наружной камере. Дано: 420 м в существующей канализации, 260 м прямого грунта, ответвление 60 м и медный участок 45 м. Активное оборудование поставляет интегратор.',branch:'У ответвительной муфты часть волокон продолжается по магистрали; показана ветвь к шкафу.',nodes:[
+  node('canal','Канализация','Участок А · 420 м в канализации','Существующая канализация принадлежит предприятию. Материалы трубы не закупаются. Проект: 48 ОВ, Ø 12 мм.',[city,ground,aerial],0,'Считай кабель для существующей канализации, но не включай новую трубу в поставку подрядчику.'),
+  node('join','Оптическая муфта','Узел B · стык в колодце','В колодце сварить все 48 волокон. Диаметры: 12 и 15 мм. Кассеты на 48 сварок входят в выбранный корпус.',[closure('Муфта для колодца · 2 ввода Ø 9–13 · 48 сварок','chamber',[[9,13],[9,13]],48),closure('Муфта для колодца · 2 ввода Ø 11–17 · 48 сварок','chamber',[[11,17],[11,17]],48),closure('Муфта для колодца · 2 ввода Ø 11–17 · 24 сварки','chamber',[[11,17],[11,17]],24)],1,'Проверь одновременно оба диаметра и фактическую ёмкость под 48 сварок.',[part('КДЗС — гильзы защиты сварок',48,'шт.'),part('Комплект крепления муфты в камере',1,'компл.')]),
+  node('ground','Прямой грунт','Участок C · 260 м в грунте','По утверждённому проекту отдельный кабель прямой грунтовой прокладки Ø 15 мм, 48 ОВ. Сигнальная лента и 4 маркера входят в поставку.',[city,aerial,ground],2,'Требуется конструкция именно для прямого грунта. Не подменяй её кабелем для трубы только потому, что число волокон совпадает.',[part('Сигнальная лента по проекту',260,'м'),part('Маркер трассы',4,'шт.'),part('Поддерживающий зажим для опоры',1,'шт.',false)]),
+  node('split','Оптическая муфта','Узел D · отвод к шкафу','Перепуск магистрали Ø 15 мм и одна ветка Ø 8 мм. 12 сварок, остальное транзитом. Вводы и кассеты должны подойти без переделки корпуса.',[closure('Транзитная муфта камеры · 2× Ø 13–17, 1× Ø 7–10 · 24 сварки','chamber',[[13,17],[13,17],[7,10]],24,true),closure('Муфта камеры · 3× Ø 11–17 · 24 сварки','chamber',[[11,17],[11,17],[11,17]],24,true),closure('Муфта камеры · 3 ввода, без транзита · 24 сварки','chamber',[[13,17],[13,17],[7,10]],24)],0,'Малый кабель должен герметизироваться отдельным вводом. Передача транзита без разрезания предусмотрена схемой.',[part('КДЗС — гильзы защиты сварок',12,'шт.'),part('Комплект крепления муфты в камере',1,'компл.')]),
+  node('drop','Распределительная оптика','Участок E · 60 м до шкафа','На ветке нужен утверждённый проектом ОК 12 ОВ Ø 8 мм. У шкафа нужен пассивный узел разъёмной коммутации с 12 портами.',[drop,branch,city],1,'Ветка должна соответствовать числу волокон и диапазону малого ввода муфты.',[part('Оптический кросс 12 портов с согласованным комплектом',1,'компл.'),part('Дополнительная сварочная муфта в шкафу',1,'шт.',false)]),
+  node('lan','Медный Ethernet','Участок F · 45 м к камере','Камеру питает PoE-порт в шкафу. По проекту нужен наружный медный Cat 6; шкаф и PoE-коммутатор поставляет интегратор.',[indoor,branch,outdoor],2,'От шкафа нужна наружная витая пара с оконцеванием. Не выдавай 45 м за подтверждение бюджета PoE: его отдельно подтверждает интегратор.',[part('Комплект наружного оконцевания Cat 6',1,'компл.'),part('PoE-коммутатор в поставку ОСК',1,'шт.',false)])
+ ],closures:[{target:'join',inputs:['canal','ground'],env:'chamber',splices:48},{target:'split',inputs:['ground','ground','drop'],env:'chamber',splices:12,transit:true}]}
+];
+const $=id=>document.getElementById(id);
+const storeKey='osk-net-builder-v1';
+let current=cases[0].id, selected=cases[0].nodes[0].id, assembled={};
+const findCase=()=>cases.find(c=>c.id===current);
+const row=()=>assembled[current]||(assembled[current]={});
+const active=()=>findCase().nodes.find(n=>n.id===selected);
+try{
+ const saved=JSON.parse(localStorage.getItem(storeKey)||'{}');
+ if(cases.some(c=>c.id===saved.current))current=saved.current;
+ for(const c of cases){
+  assembled[c.id]={};
+  for(const n of c.nodes){
+   const value=saved.assembled?.[c.id]?.[n.id];
+   if(value && Number.isInteger(value.option) && n.options[value.option]){
+    assembled[c.id][n.id]={option:value.option,parts:Array.isArray(value.parts)?[...new Set(value.parts.filter(i=>Number.isInteger(i)&&n.parts[i]))]:[]};
+   }
+  }
+ }
+ selected=findCase().nodes[0].id;
+}catch{}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify({current,assembled}));}catch{}}
+function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);return b;}
+function result(el,msg,tone=''){el.textContent=msg;el.dataset.tone=tone;}
+function clearReview(){$('spec').hidden=true;result($('review'),''); statuses={};}
+let statuses={};
+function editor(n,focus=false){
+ const saved=row()[n.id];
+ $('node-type').textContent=n.type;
+ $('editor-title').textContent=n.title;
+ $('node-description').textContent=n.brief;
+ const blank=document.createElement('option');blank.value='';blank.textContent='Выбрать материал';
+ $('material').replaceChildren(blank,...n.options.map((o,i)=>{
+  const v=document.createElement('option');v.value=i;v.textContent=o.name;return v;
+ }));
+ $('material').value=saved?String(saved.option):'';
+ $('parts-wrap').hidden=!n.parts.length;
+ $('parts').replaceChildren(...n.parts.map((p,i)=>{
+  const l=document.createElement('label'), box=document.createElement('input');
+  box.type='checkbox';box.value=i;box.checked=Boolean(saved?.parts.includes(i));
+  l.append(box,document.createTextNode(p.name+' · '+p.n+' '+p.unit));return l;
+ }));
+ result($('editor-status'),'');
+ if(focus)$('editor-title').focus();
+}
+function graph(){
+ const model=findCase(), state=row();
+ $('brief').textContent=model.brief;
+ $('branch-note').textContent='↳ '+model.branch;
+ $('count').textContent='Сохранено участков и узлов: '+Object.keys(state).length+' из '+model.nodes.length+'.';
+ $('network-map').replaceChildren(...model.nodes.map(n=>{
+  const li=document.createElement('li');li.className=n.id==='lan'?'copper':'optic';
+  const b=button(n.title,()=>{selected=n.id;graph();editor(n,true);});
+  b.dataset.node=n.id;b.dataset.status=statuses[n.id]||'';
+  b.setAttribute('aria-current',String(n.id===selected));
+  const small=document.createElement('small');
+  small.textContent=statuses[n.id]==='ok'?'✓ Проверено':statuses[n.id]==='bad'?'! Сверить':state[n.id]?'Добавлено':'Не собрано';
+  b.append(small);li.append(b);return li;
+ }));
+}
+function renderCases(){
+ $('cases').replaceChildren(...cases.map(c=>{
+  const b=button(c.title,()=>{
+   current=c.id;selected=c.nodes[0].id;
+   clearReview();save();graph();editor(active());
+   for(const option of $('cases').children)option.setAttribute('aria-pressed',String(option.dataset.case===current));
+  });
+  b.dataset.case=c.id;b.setAttribute('aria-pressed',String(c.id===current));return b;
+ }));
+}
+function portFit(diameters,ports){
+ if(!diameters.length)return true;
+ return ports.some(([lo,hi],i)=>diameters[0]>=lo&&diameters[0]<=hi&&portFit(diameters.slice(1),ports.filter((_,idx)=>idx!==i)));
+}
+function assess(model,state){
+ const issues={};
+ const add=(id,msg)=>{(issues[id]||(issues[id]=[])).push(msg);};
+ for(const n of model.nodes){
+  const selection=state[n.id];
+  if(!selection){add(n.id,'Сначала выбери материал и сохрани узел.');continue;}
+  if(selection.option!==n.answer)add(n.id,n.check);
+  for(const [i,p] of n.parts.entries()){
+   if(p.needed&&!selection.parts.includes(i))add(n.id,'Не хватает: '+p.name+'.');
+   if(!p.needed&&selection.parts.includes(i))add(n.id,'Не входит в этот узел или границы поставки: '+p.name+'.');
+  }
+ }
+ for(const joint of model.closures){
+  if(!state[joint.target])continue;
+  const target=model.nodes.find(n=>n.id===joint.target);
+  const component=target.options[state[joint.target].option];
+  if(component.env!==joint.env)add(joint.target,'Место установки корпуса не совпадает с заданием.');
+  if(component.splices<joint.splices)add(joint.target,'Мест сварки '+component.splices+', требуется '+joint.splices+'.');
+  if(joint.transit&&!component.transit)add(joint.target,'В этом узле требуется транзитный пропуск кабеля.');
+  const diameters=joint.inputs.map(id=>model.nodes.find(n=>n.id===id).options[state[id]?.option]?.d);
+  if(diameters.every(Number.isFinite)&&!portFit(diameters,component.ports||[])){
+   add(joint.target,'Выбранные диаметры '+diameters.join(' / ')+' мм не распределяются по доступным вводам муфты.');
+  }
+ }
+ return issues;
+}
+function bill(model,state){
+ const rows=new Map();
+ function add(material,nodeName){
+  const key=material.name+'|'+material.unit, known=rows.get(key);
+  if(known){known.n+=material.n;known.nodes.add(nodeName);}
+  else rows.set(key,{...material,nodes:new Set([nodeName])});
+ }
+ for(const n of model.nodes){
+  const selection=state[n.id], option=n.options[selection.option];
+  option.rows.forEach(x=>add(x,n.title));
+  for(const i of selection.parts)add(n.parts[i],n.title);
+ }
+ return [...rows.values()];
+}
+$('apply').addEventListener('click',()=>{
+ if($('material').value===''){result($('editor-status'),'Выбери основную позицию.','bad');return;}
+ row()[selected]={option:Number($('material').value),parts:[...$('parts').querySelectorAll('input:checked')].map(e=>Number(e.value))};
+ clearReview();save();graph();
+ result($('editor-status'),'Узел сохранён. Можно перейти к следующему или проверить сеть.','ok');
+});
+$('validate').addEventListener('click',()=>{
+ const model=findCase(),state=row(),issues=assess(model,state);
+ statuses=Object.fromEntries(model.nodes.map(n=>[n.id,issues[n.id]?'bad':'ok']));
+ graph();const review=$('review');review.replaceChildren();$('spec').hidden=true;
+ if(Object.keys(issues).length){
+  review.dataset.tone='bad';
+  const title=document.createElement('strong');title.textContent='Нужно сверить '+Object.keys(issues).length+' из '+model.nodes.length+' элементов.';review.append(title);
+  const list=document.createElement('ul');
+  for(const n of model.nodes){
+   if(!issues[n.id])continue;
+   const li=document.createElement('li');
+   li.append(button(n.title,()=>{selected=n.id;graph();editor(n,true);}),document.createTextNode(' '+issues[n.id].join(' ')));
+   list.append(li);
+  }
+  review.append(list);return;
+ }
+ result(review,'Сеть собрана по учебной ведомости. Кабели, муфты, вводы и комплектующие совместимы в рамках задания.','ok');
+ $('spec-list').replaceChildren(...bill(model,state).map(m=>{
+  const li=document.createElement('li'), where=document.createElement('span');
+  where.textContent=[...m.nodes].join('; ');
+  li.append(document.createTextNode(m.name+' · '+m.n+' '+m.unit),where);return li;
+ }));
+ $('spec').hidden=false;
+});
+$('reset').addEventListener('click',()=>{
+ if(Object.keys(row()).length&&!window.confirm('Сбросить материалы только для текущего объекта?'))return;
+ assembled[current]={};selected=findCase().nodes[0].id;clearReview();save();graph();editor(active(),true);
+});
+$('download').addEventListener('click',()=>{
+ const model=findCase(),state=row();
+ if(Object.keys(assess(model,state)).length)return;
+ const cells=([name,count,unit,location])=>[name,count,unit,location].map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';');
+ const rows=[cells(['Материал','Количество','Ед.','Узел или участок']),...bill(model,state).map(m=>cells([m.name,m.n,m.unit,[...m.nodes].join('; ')]))];
+ const href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=href;a.download='osk-uchebnaya-set-'+model.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(href),3000);
+});
+renderCases();graph();editor(active());for(const id of ['workspace','build-area','revision'])$(id).hidden=false;
+})();
+</script>
+</body></html>
