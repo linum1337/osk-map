@@ -309,14 +309,20 @@
       // The portal already has a catalogue copy; the original is opened only on request.
       img.addEventListener('error', () => {
         img.hidden = true;
-        caption.prepend(makeElement('p', 'Изображение не загрузилось. Открой оригинал по ссылке.'));
+        caption.prepend(makeElement('p', 'Изображение не загрузилось. Попробуй открыть его крупнее.'));
       });
     }
     img.src = data.src;
     img.alt = data.alt;
     img.loading = 'lazy';
     img.decoding = 'async';
-    caption.append(makeElement('p', data.caption));
+    if (data.caption) caption.append(makeElement('p', data.caption));
+    // Keep source metadata for maintenance but show only the portal's enlargement link when requested.
+    if (course.displaySources === false) {
+      caption.append(externalLink(data.src, 'Открыть рисунок крупнее', 'diagram-full-size'));
+      figure.append(img, caption);
+      return figure;
+    }
     if (data.src.endsWith('.svg')) {
       const larger = makeLink(data.src, 'Открыть схему крупнее');
       larger.target = '_blank';
@@ -522,7 +528,7 @@
     );
     if (!guided) example.append(makeLink('#' + data.visualLesson + '/diagram', 'Открыть схему в уроке', 'course-example-next'));
     const refs = Object.keys(course.sources).filter((key) => /^handbook[0-9]+$/.test(key));
-    if (refs.length) {
+    if (refs.length && course.displaySources !== false) {
       const citation = makeElement('p', undefined, 'course-example-source');
       citation.append(
         'Источник для проверки: ',
@@ -652,10 +658,12 @@
       card.append(makeElement('h4', 'Что означают подписи на разрезе'), list);
     }
     const links = makeElement('nav', undefined, 'course-start-actions');
-    links.setAttribute('aria-label', 'Документы и позиции по этому типу');
-    if (!type.image) links.append(externalLink(type.sourceUrl, 'Карточка Инкаб'));
-    if (type.specification && type.id !== 'self') {
-      links.append(externalLink(type.specification, 'Чертёж в спецификации (PDF)'));
+    links.setAttribute('aria-label', course.displaySources === false ? 'Позиции по этому типу' : 'Документы и позиции по этому типу');
+    if (course.displaySources !== false) {
+      if (!type.image) links.append(externalLink(type.sourceUrl, 'Карточка Инкаб'));
+      if (type.specification && type.id !== 'self') {
+        links.append(externalLink(type.specification, 'Чертёж в спецификации (PDF)'));
+      }
     }
     links.append(cableCatalogueLink('Сравнить конструкции в базе ОСК', type.group));
     card.append(links);
@@ -780,6 +788,10 @@
     memos: 'Рабочие памятки', glossary: 'Словарь терминов', sources: 'Источники',
   };
 
+  function guidedReferenceSections() {
+    return course.displaySources === false ? ['memos', 'glossary'] : ['memos', 'glossary', 'sources'];
+  }
+
   function guidedLessonTitle(lesson) {
     return lesson.id === 'construction' ? 'Из чего состоит оптический кабель' : lesson.title;
   }
@@ -793,7 +805,7 @@
     }
     const lessonById = new Map(course.lessons.map((lesson) => [lesson.id, lesson]));
     const allStages = [...course.learningPath, {
-      id: 'help', title: 'Справочные материалы', items: ['memos', 'glossary', 'sources'],
+      id: 'help', title: 'Справочные материалы', items: guidedReferenceSections(),
     }];
     let found = 0;
     if (!query) nav.append(item('start', 'Короткий старт'));
@@ -915,7 +927,7 @@
     appendPractice(l.practice, practice);
     decorateTerms(practice);
     target.append(practice);
-    if (l.sources.length) {
+    if (course.displaySources !== false && l.sources.length) {
       const refs = makeElement('div', undefined, 'course-inline-sources');
       refs.id = l.id + '/sources';
       appendSources(l.sources, refs);
@@ -1227,7 +1239,7 @@
       target.classList.add('course-path-stage');
       target.append(makeElement('div', 'НЕОБЯЗАТЕЛЬНО ДЛЯ ПЕРВОГО ПРОХОДА', 'lesson-kicker'),
         makeElement('h2', 'Справочные материалы'));
-      for (const id of ['memos', 'glossary', 'sources']) renderItem(target, id);
+      for (const id of guidedReferenceSections()) renderItem(target, id);
       addContentsLink(target);
     });
   }
