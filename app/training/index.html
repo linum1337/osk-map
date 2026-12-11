@@ -4,7 +4,7 @@
 @media(max-width:640px){.net-map{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:5px}.net-map li:nth-child(3)::after{content:"↙";right:3px;top:auto;bottom:-13px}.net-picker{grid-template-columns:1fr}}
 
 .net-buyers{border:1px solid var(--net-edge);border-radius:11px;padding:10px 12px}.net-buyers p{margin-bottom:0}
-</style></head><body class="osk-section osk-training"><main class="training-home beginner-home"><header class="osk-hero"><div class="eyebrow">ОСК · РАЗВИТИЕ ПРОДАЖ</div><h1>Обучение продавца ОСК</h1><p class="lead">Как подбирать и продавать материалы для строительства сетей связи.</p><p class="access-note">Доступно только администратору. Материалы готовятся к обучению менеджеров.</p></header><section id="network-lab" class="network-lab" aria-labelledby="net-title">
+</style></head><body class="osk-section osk-training"><main class="training-home beginner-home"><header class="osk-hero"><div class="eyebrow">ОСК · РАЗВИТИЕ ПРОДАЖ</div><h1>Обучение продавца ОСК</h1><p class="lead">Как подбирать и продавать материалы для строительства сетей связи.</p><p id="network-builder-entry" hidden><a class="onboarding-primary" href="/training/network-builder.html">Открыть тренажёр «Собери сеть» →</a></p><p class="access-note">Доступно только администратору. Материалы готовятся к обучению менеджеров.</p></header><section id="network-lab" class="network-lab" aria-labelledby="net-title">
   <header class="net-head">
     <p class="net-kicker">ПРАКТИКУМ ДЛЯ НОВИЧКА · ОСК</p><h2 id="net-title">От узла до абонента</h2>
     <p>Ты менеджер ОСК. Клиент строит сеть, а тебе нужно понять, кто покупает, кто согласует и какой комплект нужен монтажникам. Выбери объект и пройди шесть шагов.</p>
@@ -246,4 +246,8 @@
   by('reset').addEventListener('click',()=>{data[data.current]=draft();save();render(true);});
   render();by('app').hidden=false;
 })();
+</script><script>
+fetch('/api/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(user=>{
+ if(user && user.role==='admin')document.getElementById('network-builder-entry').hidden=false;
+}).catch(()=>{});
 </script></body></html>

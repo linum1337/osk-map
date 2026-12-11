@@ -1,5 +1,5 @@
 """Per-user section policy; defaults preserve existing access."""
-import json,posixpath
+import json,os,posixpath
 import auth_store,crm_store
 SECTIONS=[('news','Новости отрасли'),('transport','Транспортные компании'),('suppliers','Поставщики'),('companies','Компании и таблица'),('requests','Запрос в головной офис'),('warehouse','Склад Краснодар'),('prices','Прайс и цены склада'),('references','Справочные материалы'),('referenceCable','Оптический кабель'),('referenceClosures','Муфты оптические'),('referenceHardware','Арматура'),('training','Обучение'),('administration','Администрирование'),('exports','Выгрузки данных'),('competitors','Продукция и цены конкурентов')]
 KEYS={k for k,_ in SECTIONS}
@@ -47,7 +47,10 @@ def required(path):
  if p.startswith(('/api/records','/api/export/table/')):return ['companies']
  if p in ['/data.js','/city-centres.js','/scope-data.js','/scope.js'] or p=='/companies' or p.startswith('/companies/'):return ['companies']
  return []
-def allowed_path(user,path):return all(has(user,k) for k in required(path))
+def allowed_path(user,path):
+ if canonical(path)=='/training/network-builder.html':
+  return user.get('role')=='admin' and user.get('login')==os.environ.get('APP_USER','osk')
+ return all(has(user,k) for k in required(path))
 def landing(user):
  if user['role']!='warehouse' or any(has(user,k) for k in ['transport','suppliers','companies','requests','references','training','administration']):return '/'
  return '/warehouse/' if has(user,'warehouse') else '/'
