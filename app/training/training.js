@@ -1216,8 +1216,13 @@
     for (const [index, stage] of course.learningPath.entries()) {
       addSection(lessonContent, 'stage-' + stage.id, (target) => {
         target.classList.add('course-path-stage');
-        target.append(makeElement('div', 'БЛОК ' + (index + 1) + ' ИЗ ' + course.learningPath.length, 'lesson-kicker'),
-          makeElement('h2', stage.title), makeElement('p', stage.intro, 'lesson-goal'));
+        if (stage.intro) {
+          target.append(
+            makeElement('div', 'БЛОК ' + (index + 1) + ' ИЗ ' + course.learningPath.length, 'lesson-kicker'),
+            makeElement('h2', stage.title),
+            makeElement('p', stage.intro, 'lesson-goal'),
+          );
+        }
         for (const id of stage.items) renderItem(target, id);
         target.append(makeElement('p', stage.takeaway, 'course-path-takeaway'));
         addContentsLink(target);
