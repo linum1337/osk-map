@@ -32,3 +32,42 @@
   #reference-cable .ref-filter-actions{grid-column:1/-1}
   #reference-cable .ref-filter-actions button{flex:1}
 }
+
+/* Accessory catalogues follow the same labelled fields and action group as cable. */
+.ref-catalog-filters{
+  display:grid;align-items:end;gap:12px;padding:20px;margin:18px 0;
+  background:#fff;border:1px solid #ccdae2;border-radius:11px
+}
+.ref-hardware-filters{
+  grid-template-columns:minmax(0,1.65fr) minmax(0,.82fr) minmax(0,1.15fr) repeat(2,minmax(0,1fr)) auto
+}
+.ref-closure-filters{grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(0,1fr)) auto}
+.ref-catalog-filters label{display:grid;min-width:0;gap:6px;color:#132a3c;font-size:14px;font-weight:650}
+.ref-catalog-filters :is(input,select,.ref-filter-actions button){
+  width:100%;height:44px;min-width:0;padding:0 12px;margin:0;
+  font:400 16px/1.2 system-ui,sans-serif;border:1px solid #bdccdd;border-radius:8px;
+  color:#132a3c;background:#fff
+}
+.ref-catalog-filters select{
+  appearance:none;padding-right:32px;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23536b84' stroke-width='1.8'/%3E%3C/svg%3E") right 11px center no-repeat
+}
+.ref-catalog-filters .ref-filter-actions button{width:auto;min-width:82px;white-space:nowrap;cursor:pointer}
+.ref-catalog-filters .ref-filter-actions button:not(.portal-query-submit){background:#f6faf9;color:#075653;border-color:#bacfd2}
+.ref-catalog-filters .ref-filter-actions button:not(.portal-query-submit):hover{background:#e2f2ef}
+.ref-catalog-filters .ref-filter-actions .portal-query-submit{min-width:104px;color:#fff;background:#086a67;border-color:#086a67}
+.ref-catalog-filters .ref-filter-actions .portal-query-submit:hover,
+.ref-catalog-filters .ref-filter-actions .portal-query-submit[aria-busy=true]{background:#075653;border-color:#075653}
+@media(max-width:1120px){
+  .ref-hardware-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ref-hardware-filters :is(.ref-query-field,.ref-filter-actions){grid-column:1/-1}
+}
+@media(max-width:780px){
+  .ref-closure-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ref-closure-filters :is(.ref-query-field,.ref-filter-actions){grid-column:1/-1}
+  .ref-catalog-filters{padding:15px}
+}
+@media(max-width:440px){
+  .ref-catalog-filters{grid-template-columns:minmax(0,1fr)}
+  .ref-catalog-filters .ref-filter-actions button{flex:1}
+}
