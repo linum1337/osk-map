@@ -23,6 +23,12 @@ with tempfile.TemporaryDirectory() as tmp:
  assert client.get('/training/',headers={'Accept':'text/html'}).status_code==302
  data=client.get('/training/optical-cable/course.json',headers=admin).json
  assert len(data['lessons'])==18 and len(data['quiz'])==24
+ assert [stage['id'] for stage in data['learningPath']]==['overview','application','selling']
+ order=[id for stage in data['learningPath'] for id in stage['items']]
+ assert len(order)==len(set(order))
+ assert set(order)=={lesson['id'] for lesson in data['lessons']}|{'cable-types','sales-example','cases','quiz'}
+ assert order[:4]==['basics','fiber','construction','cable-types']
+ assert order.index('cable-types') < order.index('sales-example') < order.index('pricing') < order.index('quiz')
  assert len({x['id'] for x in data['lessons']})==18
  assert data['audience']=='Продажи в России'
  allowed_sources={'ocs01.ru','incab.ru','incab-holding.ru','mk-f.ru','spkb.ru','vols.expert','www.expert-labs.ru','cdn.nag.ru'}

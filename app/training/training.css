@@ -180,3 +180,10 @@
 .course-contents-jump{display:inline-block;margin-top:20px;font-size:.875rem;font-weight:680}
 .course-inline-diagram{margin-top:24px}
 @media(min-width:761px){.course-contents-jump{display:none}}
+
+/* Three guided chapters in the optical-cable course; reference material follows the last exercise. */
+.course-path-summary{margin:0;padding:10px 18px 10px 38px;border:1px solid #d6e5f1;border-radius:10px;background:#f6fafc}
+.course-path-summary li{padding-left:4px}
+.course-path-stage>.lesson-kicker{display:inline-block;padding:4px 10px;margin-bottom:8px;border-radius:5px;color:#11565e;background:#e8f4f3;font-weight:720}
+.course-path-stage>.continuous-course-section{margin-top:24px;padding-top:22px;border-top:1px solid #e1eaf1}
+.course-path-takeaway{margin:30px 0 0;padding:12px 15px;border-left:3px solid #578997;background:#f1f8f8;color:#234758}
