@@ -1,2 +1,14 @@
-/* Screenshot walkthrough, no simulated or interactive CRM actions. */
-.osk-chat-guide{margin:14px 0;padding:clamp(12px,3vw,20px);background:#fff;border:1px solid #cfe2ee;border-radius:12px;scroll-margin-top:5rem}.osk-chat-guide h5{margin:.2em 0;color:#153a55;font-size:clamp(1.12rem,2.4vw,1.52rem)}.osk-chat-guide>p{margin:.45em 0}.osk-guide-steps{counter-reset:guide;list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.osk-guide-steps li{counter-increment:guide;min-width:0;padding:12px;border:1px solid #d6e5f1;border-radius:10px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}.osk-guide-steps li::before{content:counter(guide);display:grid;place-items:center;align-self:start;height:28px;background:#dceffc;border-radius:50%;font-weight:750;color:#164767}.osk-guide-steps h6{margin:.15em 0 .4em;font-size:1.04rem;line-height:1.25;color:#174768}.osk-guide-steps p{margin:.45em 0}.osk-guide-shot{max-width:750px;margin:9px 0}.osk-guide-shot-small{max-width:530px}.osk-guide-shot a{display:block;width:fit-content;max-width:100%;border:1px solid #ccdeea;border-radius:7px;overflow:hidden;background:#f3f8fa}.osk-guide-shot img{display:block;width:100%;max-width:100%;height:auto}.osk-guide-shot figcaption{font-size:.84rem;margin:4px 0;color:#425b72}.osk-chat-guide-caution{background:#fff4e5;border:1px solid #ecd2aa;border-radius:8px;padding:8px 10px}.osk-chat-sources{font-size:.86rem}.osk-chat-guide a{color:#1b638d;text-decoration:underline}@media(max-width:740px){.osk-guide-steps{grid-template-columns:1fr}}
+/* Real Bitrix screenshots with redactions flattened into the shipped image files. */
+.osk-chat-guide{margin:14px 0;padding:clamp(12px,3vw,20px);background:#fff;border:1px solid #cfe2ee;border-radius:12px;scroll-margin-top:5rem}
+.osk-chat-guide h5{margin:.2em 0;color:#153a55;font-size:clamp(1.12rem,2.4vw,1.52rem)}
+.osk-chat-guide>p{margin:.45em 0}.osk-guide-steps{display:grid;gap:14px;margin:12px 0}
+.osk-guide-panel{min-width:0;padding:clamp(9px,2vw,15px);border:1px solid #d6e5f1;border-radius:10px}
+.osk-guide-panel h6{margin:.1em 0 .4em;font-size:1.04rem;line-height:1.25;color:#174768}
+.osk-guide-panel p{margin:.45em 0}.osk-guide-shot{max-width:1080px;margin:10px 0 0}
+.osk-guide-shot a{display:block;border:1px solid #ccdeea;border-radius:7px;overflow:hidden;background:#f3f8fa;cursor:zoom-in}
+.osk-guide-shot img{display:block;width:100%;height:auto}.osk-guide-shot a:focus-visible{outline:2px solid #006864;outline-offset:3px}
+.osk-guide-invite-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(58%,560px));align-items:start;gap:14px}
+.osk-guide-points{margin:.5em 0;padding-inline-start:1.65rem}.osk-guide-points li{padding-inline-start:.2rem;margin:.5em 0}.osk-guide-points li::marker{font-weight:750;color:#006864}
+.osk-chat-guide-caution{background:#fff4e5;border:1px solid #ecd2aa;border-radius:8px;padding:8px 10px}
+.osk-chat-sources{font-size:.86rem}.osk-chat-guide a{color:#1b638d;text-decoration:underline}
+@media(max-width:720px){.osk-guide-invite-layout{grid-template-columns:minmax(0,1fr);gap:0}}
