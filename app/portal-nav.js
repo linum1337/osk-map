@@ -5,19 +5,21 @@
   const PortalSearch = {
     value(input) { return applied.get(input) ?? input.value; },
     set(input, value) { applied.set(input, value); input.value = value; },
-    bind(input, onSubmit) {
+    bind(input, onSubmit, existingButton = null) {
       applied.set(input, input.value);
       input.dataset.explicitSearch = 'true';
       input.enterKeyHint = 'search';
-      const field = input.parentElement.matches('label') ? input.parentElement : input;
-      const wrap = document.createElement('div');
-      const button = document.createElement('button');
-      wrap.className = 'portal-query';
-      button.className = 'portal-query-submit';
+      const button = existingButton || document.createElement('button');
+      button.classList.add('portal-query-submit');
       button.type = 'button';
       button.textContent = 'Поиск';
-      field.before(wrap);
-      wrap.append(field, button);
+      if (!existingButton) {
+        const field = input.parentElement.matches('label') ? input.parentElement : input;
+        const wrap = document.createElement('div');
+        wrap.className = 'portal-query';
+        field.before(wrap);
+        wrap.append(field, button);
+      }
       async function submit() {
         if (button.disabled) return;
         const started = performance.now();
@@ -66,6 +68,7 @@
     ['Знания и рынок', [
       ['references','/references/','Справочные материалы'],
       ['training','/training/','Обучение'],
+      ['humor','/admin/humor/','Отраслевой юмор'],
       ['news','/#industry-news','Новости отрасли']
     ]],
     ['Управление', [
@@ -80,12 +83,13 @@
     if (first === 'companies' && ['admin','training','references','warehouse','suppliers','transport','requests','competitors'].includes(second)) {
       [,first,second] = parts;
     }
-    if (first === 'admin') return second === 'manager-desk' ? 'manager-desk' : 'administration';
+    if (first === 'admin') return second === 'manager-desk' ? 'manager-desk' : second === 'humor' ? 'humor' : 'administration';
     if (!first && hash === '#industry-news') return 'news';
     return known.has(first) ? first : 'home';
   }
   function allowed(user,key) {
     if (key === 'home') return true;
+    if (key === 'humor') return typeof window !== 'undefined' && window.OSK_OWNER_HUMOR === true;
     if (key === 'manager-desk') return user?.role === 'admin' && !!user?.permissions?.administration;
     return !!user?.permissions?.[key];
   }
