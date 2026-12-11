@@ -1,5 +1,56 @@
 (() => {
   'use strict';
+  // Search drafts must not affect any render until explicitly applied.
+  const applied = new WeakMap();
+  const PortalSearch = {
+    value(input) { return applied.get(input) ?? input.value; },
+    set(input, value) { applied.set(input, value); input.value = value; },
+    bind(input, onSubmit) {
+      applied.set(input, input.value);
+      input.dataset.explicitSearch = 'true';
+      input.enterKeyHint = 'search';
+      const field = input.parentElement.matches('label') ? input.parentElement : input;
+      const wrap = document.createElement('div');
+      const button = document.createElement('button');
+      wrap.className = 'portal-query';
+      button.className = 'portal-query-submit';
+      button.type = 'button';
+      button.textContent = 'Поиск';
+      field.before(wrap);
+      wrap.append(field, button);
+      async function submit() {
+        if (button.disabled) return;
+        const started = performance.now();
+        PortalSearch.set(input, input.value);
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        button.textContent = 'Ищем…';
+        input.dispatchEvent(new Event('osk:search', {bubbles:true}));
+        // Let the browser paint the indicator even before a local table scan.
+        // The small timer also covers a tab that goes into the background.
+        try {
+          await Promise.race([
+            new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+            new Promise(resolve => setTimeout(resolve, 70))
+          ]);
+          await onSubmit();
+        } finally {
+          const remaining = 220 - (performance.now() - started);
+          if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+          button.removeAttribute('aria-busy');
+          button.textContent = 'Поиск';
+          button.disabled = false;
+        }
+      }
+      button.addEventListener('click', submit);
+      input.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+        event.preventDefault();
+        if (!event.repeat) submit();
+      });
+    }
+  };
+  if (typeof window !== 'undefined') window.PortalSearch = PortalSearch;
   const sections = [
     ['Продажи', [
       ['manager-desk','/admin/manager-desk/','Кабинет руководителя'],

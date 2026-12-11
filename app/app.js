@@ -47,7 +47,7 @@ function drawMarkers(){
  });
 }
 function update(fitIfOutside=false){
- const q=$('q').value.toLowerCase().replace(/ё/g,'е');
+ const q=PortalSearch.value($('q')).toLowerCase().replace(/ё/g,'е');
  matches=D.filter(x=>(!$('offices').checked||(x.lat!=null&&x.lon!=null))&&(!$('local').checked||local(x)||x.fromBitrix)&&(!$('district').value||x.district===$('district').value)&&(!$('region').value||x.region===$('region').value)&&(!$('service').value||x.services.includes($('service').value))&&(!q||[x.name,x.city,x.region,x.address].join(' ').toLowerCase().replace(/ё/g,'е').includes(q))).sort((a,b)=>Number(local(b))-Number(local(a))||a.name.localeCompare(b.name,'ru'));
  drawMarkers();
  const points=matches.map(mapPosition).filter(Boolean).map(p=>[p.lat,p.lon]);
@@ -56,9 +56,9 @@ function update(fitIfOutside=false){
 }
 map.on('moveend',syncViewport);map.on('zoomend',drawMarkers);
 ['service','local','offices'].forEach(id=>$(id).addEventListener('change',()=>update()));
-$('q').addEventListener('input',()=>update(true));
+PortalSearch.bind($('q'),()=>update(true));
 $('region').addEventListener('change',()=>update(true));
 $('inview').addEventListener('change',syncViewport);
 $('district').onchange=()=>{fill('region',uniq(D.filter(x=>!$('district').value||x.district===$('district').value).map(x=>x.region)));update(true)};
-$('reset').onclick=()=>{$('q').value='';$('district').value='';fill('region',uniq(D.map(x=>x.region)));$('region').value='';$('service').value='';$('local').checked=true;$('offices').checked=false;$('inview').checked=true;map.setView([55,44],4);update()};
+$('reset').onclick=()=>{PortalSearch.set($('q'),'');$('district').value='';fill('region',uniq(D.map(x=>x.region)));$('region').value='';$('service').value='';$('local').checked=true;$('offices').checked=false;$('inview').checked=true;map.setView([55,44],4);update()};
 $('about').onclick=$('method').onclick=e=>{e.preventDefault();$('info').showModal()};$('close').onclick=()=>$('info').close();update();

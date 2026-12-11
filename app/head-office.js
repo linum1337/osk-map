@@ -1,7 +1,7 @@
 (()=>{
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],revision=0;const completing=new Set();
-const selected=()=>{const q=$('hq-search').value.toLowerCase();return rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q))};
+const selected=()=>{const q=PortalSearch.value($('hq-search')).toLowerCase();return rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q))};
 function render(){
  const rs=selected();$('hq-status').textContent=`Запросов: ${rs.length} из ${rows.length}`;
  $('hq-body').innerHTML=rs.map(r=>{const c=r.client,matches=c.crmMatches||[],done=r.requestHistory?.at(-1);return `<tr><td><b>№${r.id} · ${esc(r.status)}</b><br>${esc(r.createdAt)} UTC<br>${esc(r.createdBy)}${done?`<p>${esc(done.status)}: ${esc(done.actor)}<br>${esc(done.changedAt)} UTC</p>`:''}</td><td><b>${esc(c.name)}</b><br>${esc(c.city)} · ${esc(c.region)}<br>${esc(c.address)}</td><td>${esc(c.manager)}</td><td>${esc([c.website,c.officePhone,c.generalPhone,c.email,...matches.flatMap(x=>[x.phone,x.email])].filter(Boolean).join('\n'))}</td><td>${esc(c.status)}<br>${esc(c.notes)}</td><td>${esc(r.comment)}</td><td><button data-detail="${r.id}">Данные клиента и история</button>${r.canComplete&&r.status!=='Отработано'?`<button data-complete="${r.id}" ${completing.has(r.id)?'disabled':''}>Отработано</button>`:''}</td></tr>`}).join('');
@@ -21,7 +21,7 @@ async function complete(id){
  }catch(error){$('hq-status').textContent=error.message}
  finally{completing.delete(id);document.querySelector(`[data-complete="${id}"]`)?.removeAttribute('disabled')}
 }
-$('hq-detail-close').onclick=()=>$('hq-detail').close();$('hq-search').oninput=render;
+$('hq-detail-close').onclick=()=>$('hq-detail').close();PortalSearch.bind($('hq-search'),render);
 async function load(){
  const turn=revision;
  try{const res=await fetch('/api/head-office-requests',{cache:'no-store'});if(!res.ok)throw Error();const fresh=await res.json();if(turn!==revision||completing.size)return;rows=fresh;render()}

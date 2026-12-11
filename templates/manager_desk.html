@@ -20,7 +20,7 @@ dialog{max-width:min(670px,calc(100% - 24px));width:100%;max-height:90vh;color:v
 dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;justify-content:space-between;gap:8px}
 #digest-results{grid-template-columns:1fr}#write-digest .wide{width:100%}#digest-form{margin:16px 0}[hidden]{display:none!important}.status{min-height:1.5em;margin:8px 0}.error{color:#981a1a}
 </style>
-<link rel="stylesheet" href="/portal-nav.css"><script src="/portal-nav.js" defer></script><link rel="stylesheet" href="/portal-sections.css"></head>
+<link rel="stylesheet" href="/portal-nav.css"><script src="/portal-nav.js"></script><link rel="stylesheet" href="/portal-sections.css"></head>
 <body class="osk-section osk-manager">
 <header><a href="/">ОСК · Рабочий портал</a></header>
 <main>
@@ -137,7 +137,7 @@ function pager(show, canPrev, canNext, text){
   $('pager').hidden=!show;$('prev').disabled=!canPrev;$('next').disabled=!canNext;$('range').textContent=text;
 }
 function draw(){
-  const m=$('manager').value,q=$('search').value.trim().toLowerCase();
+  const m=$('manager').value,q=PortalSearch.value($('search')).trim().toLowerCase();
   const matches=rows.filter(r=>(!m||r.manager===m)&&(!q||(r.company+' '+r.crm).toLowerCase().includes(q)));
   const start=Math.min(offset,Math.max(0,Math.floor((matches.length-1)/30)*30));
   $('results').replaceChildren(...matches.slice(start,start+30).map(card));
@@ -232,11 +232,11 @@ function switchTab(kind, day=''){
   $('import-box').hidden=kind==='digests';$('digest-panel').hidden=kind!=='digests';
   if(kind==='digests'){$('results').replaceChildren();$('pager').hidden=true;return loadDigests();}
   if(kind==='comments')return loadComments();
-  $('upload').elements.kind.value=kind;$('search').value='';return loadSnapshot(day);
+  $('upload').elements.kind.value=kind;PortalSearch.set($('search'),'');return loadSnapshot(day);
 }
 for(const button of document.querySelectorAll('[data-tab]'))button.onclick=()=>switchTab(button.dataset.tab);
 $('day').onchange=()=>loadSnapshot($('day').value);
-$('manager').onchange=()=>{offset=0;draw();};$('search').oninput=()=>{offset=0;draw();};
+$('manager').onchange=()=>{offset=0;draw();};PortalSearch.bind($('search'),()=>{offset=0;draw();});
 $('comment-mode').onchange=()=>{after=0;cursors.length=0;loadComments();};
 $('next').onclick=()=>{if(tab==='comments'){if(commentNext!==null){cursors.push(after);after=commentNext;loadComments();}}else{offset+=30;draw();}};
 $('prev').onclick=()=>{if(tab==='comments'){after=cursors.pop()||0;loadComments();}else{offset=Math.max(0,offset-30);draw();}};
