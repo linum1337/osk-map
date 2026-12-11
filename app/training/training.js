@@ -631,9 +631,9 @@
       card.append(line);
     }
     if (type.id === 'self') {
-      const list = makeElement('ol');
+      const list = makeElement('ul');
       data.cutaway.forEach((value) => list.append(makeElement('li', value)));
-      card.append(makeElement('h4', 'Что обозначают цифры на рисунке'), list);
+      card.append(makeElement('h4', 'Что означают подписи на разрезе'), list);
     }
     const links = makeElement('nav', undefined, 'course-start-actions');
     links.setAttribute('aria-label', 'Документы и позиции по этому типу');
