@@ -9,15 +9,15 @@
 </style></head>
 <body class="osk-section osk-training">
 <main class="builder">
-<header class="hero"><a href="/training/">← Обучение ОСК</a><p class="flag">ОСК · ПРАКТИКА ДЛЯ АДМИНИСТРАТОРА</p><h1>Собери сеть</h1><p>Щёлкай узлы на схеме, добавляй кабель, муфты и крепёж. После проверки получишь учебную спецификацию именно той сети, которую собрал.</p></header>
+<header class="hero"><a href="/training/">← Обучение ОСК</a><p class="flag">ОСК · ПРАКТИКА ДЛЯ АДМИНИСТРАТОРА</p><h1>Собери сеть</h1><p>Выбери объект и пройди по линии от её начала до подключения оборудования. На каждом участке реши, какой кабель нужен и какие детали поставляет ОСК. После проверки получишь учебную ведомость того, что собрал.</p></header>
 <noscript><p class="panel">Для тренажёра нужен JavaScript.</p></noscript>
 <section class="panel" id="workspace" hidden aria-labelledby="case-title">
   <h2 id="case-title">1. Выбери объект</h2><div class="cases" role="group" aria-label="Учебные объекты" id="cases"></div>
-  <p id="brief"></p><p class="preview-note muted">Размеры и материалы вымышлены. Это упражнение на комплектность, не расчёт ВОЛС, не монтажная инструкция и не готовое КП.</p>
+  <p id="brief"></p><details class="preview-note"><summary>Как пройти тренажёр с нуля</summary><ol><li>Прочитай заявку. Отметь, где кабель идёт по опорам, в трубе, в колодцах или прямо в земле.</li><li>Открой первый участок. Выбери основной материал и добавь только то, что ОСК поставляет по заданию. Нажми «Сохранить узел».</li><li>В точке соединения сверь, где стоит муфта, какие кабели туда входят и сколько будет сварок. В точке подключения проверь кросс или компоненты витой пары.</li><li>Когда все точки заполнены, нажми «Проверить сеть». Если есть ошибки, открой указанную точку, сравни её с условиями и проверь снова.</li></ol></details><p class="preview-note muted">Размеры и материалы вымышлены. Это упражнение на комплектность, не расчёт ВОЛС, не монтажная инструкция и не готовое КП.</p>
 </section>
 <div class="layout" id="build-area" hidden>
 <section class="panel" aria-labelledby="map-title">
-  <h2 id="map-title">2. Собери участки и узлы</h2><p class="muted">Схема условная, не в масштабе. Схема меняется по мере заполнения.</p>
+  <h2 id="map-title">2. Собери участки и узлы</h2><p class="muted">Схема не в масштабе. Нажми участок или точку соединения, чтобы открыть его условия. Метки рядом показывают, что уже сохранено и где после проверки нужно исправить выбор.</p>
   <ol class="map" id="network-map"></ol>
   <p class="branches" id="branch-note"></p><p class="live-count" id="count"></p>
 </section>
@@ -25,7 +25,7 @@
   <span class="tag" id="node-type"></span><h2 id="editor-title" tabindex="-1"></h2>
   <p id="node-description"></p>
   <label class="field-label" for="material">Основная позиция</label><select id="material"></select>
-  <div id="parts-wrap"><h3 class="field-label">Добавь комплектующие</h3><div id="parts"></div></div>
+  <div id="parts-wrap"><h3 class="field-label">Добавь комплектующие</h3><p class="muted">Отметь только детали, которые ОСК поставляет по описанию выбранной точки.</p><div id="parts"></div></div>
   <div class="actions"><button type="button" class="primary" id="apply">Сохранить узел</button></div>
   <p class="status" id="editor-status" role="status"></p>
 </section>
@@ -33,7 +33,7 @@
 <section class="panel spec" id="revision" hidden aria-labelledby="review-title">
   <h2 id="review-title">3. Проверь сеть и спецификацию</h2>
   <div class="actions"><button type="button" class="primary" id="validate">Проверить сеть</button><button type="button" id="reset">Сбросить текущий объект</button></div>
-  <p class="preview-note muted">Сборка сохраняется только в этом браузере. В CRM ничего не отправляется.</p>
+  <p class="preview-note muted">Сборка сохраняется только в этом браузере. В Битрикс24 ничего не отправляется. Учебная ведомость не заменяет проект, а цену и условия реальной поставки сначала согласовывают с руководителем.</p>
   <div id="review" class="status" role="status"></div>
   <div id="spec" hidden><h3>Учебная ведомость материалов</h3><p class="muted">Длины относятся к условиям задания. Строительная длина, запас и документация в реальном проекте согласуются отдельно.</p><ul id="spec-list"></ul><div class="actions"><button type="button" id="download">Скачать ведомость CSV</button></div></div>
 </section>
