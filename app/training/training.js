@@ -324,7 +324,7 @@
       for (const [url, label] of [
         [data.sourceUrl, 'Карточка производителя'],
         [data.originalUrl, 'Открыть рисунок крупнее'],
-        [data.specification, 'Спецификация ДПТ-П (PDF)'],
+        [data.specification, data.specificationLabel || 'Спецификация ДПТ-П (PDF)'],
       ]) {
         if (url) credit.append(' · ', externalLink(url, label));
       }

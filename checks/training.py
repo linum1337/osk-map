@@ -74,18 +74,20 @@ with tempfile.TemporaryDirectory() as tmp:
    for cable in types['items']:
     assert cable['group'] in groups and cable['where'] and cable['look'] and cable['ask'] and cable['trap']
     assert urlsplit(cable['sourceUrl']).hostname=='incab.ru'
-    if (image:=cable['image']):
-     if cable['id']=='self':
-      assert image['src']==picture and image['originalUrl']==picture
-      assert urlsplit(image['specification']).hostname=='incab.ru'
-      assert client.get(picture).status_code==401
-      assert client.get(picture,headers=basic('Training manager','training-fixture-pw')).status_code==403
-     else:
-      reference=pictures[image['src']]
-      assert image['sourceUrl']==reference['sourcePage'] and image['originalUrl']==reference['original']
-     assert client.get(image['src'],headers=admin).mimetype=='image/png'
+    image=cable['image']
+    src=image['src']
+    assert src.startswith('/training/assets/material-courses/incab-') and src.endswith('-spec-cutaway.png')
+    assert image['originalUrl']==src and urlsplit(image['specification']).hostname=='incab.ru'
+    assert image['specification'].endswith('#page=1') and 'стр. 1' in image['credit']
+    assert client.get(src,headers=admin).mimetype=='image/png'
+    assert client.get(src).status_code==401
+    assert client.get(src,headers=basic('Training manager','training-fixture-pw')).status_code==403
+    if cable['id']!='tube':
+     prior=image['preceding']
+     reference=pictures[prior['src']]
+     assert prior['sourceUrl']==reference['sourcePage'] and prior['originalUrl']==reference['original']
     else:
-     assert urlsplit(cable['specification']).hostname=='incab.ru'
+     assert 'preceding' not in image
   else:
    assert picture.startswith('/training/assets/material-courses/') and picture.endswith('.svg')
    assert client.get(picture,headers=admin).mimetype=='image/svg+xml'
