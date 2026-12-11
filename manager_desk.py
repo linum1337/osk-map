@@ -1,0 +1,270 @@
+"""Owner-only sales desk. Workbook snapshots and feedback are stored separately."""
+import hashlib
+import hmac
+import io
+import json
+import os
+import re
+import sqlite3
+from contextlib import closing
+from datetime import date
+from pathlib import Path
+from zipfile import BadZipFile, ZipFile
+
+from defusedxml.common import DefusedXmlException
+from flask import abort, g, jsonify, render_template, request
+from openpyxl import load_workbook
+from openpyxl.utils.exceptions import InvalidFileException
+
+import crm_store
+
+PAGE = '/admin/manager-desk/'
+API = '/api/admin/manager-desk'
+SYNC = '/api/manager-desk-sync/comments'
+MAX_FILE = 8_000_000
+MAX_EXPANDED = 40_000_000
+MAX_ROWS = 5_000
+FIELDS = {
+    'plan': ('План', {
+        'crm': 'ID компании в CRM', 'company': 'Компания', 'manager': 'Ответственный',
+        'rank': '№', 'priority': 'Блок', 'detail': 'Задача на день', 'next': 'Следующий шаг',
+        'expected': 'Ожидаемый результат', 'status': 'Статус', 'result': 'Итог / договорённость',
+        'channel': 'Канал', 'next_day': 'Дата следующего шага', 'note': 'Комментарий руководителя',
+    }, {'crm', 'company', 'manager', 'rank', 'detail'}),
+    'analysis': ('Компании', {
+        'crm': 'ID компании', 'company': 'Компания в CRM', 'manager': 'Ответственный в Битрикс24',
+        'priority': 'Приоритет', 'detail': 'Профиль и проверка', 'next': 'Следующий шаг',
+        'region': 'Город / регион', 'basis': 'Основание', 'offer': 'Что может предложить ОСК',
+        'latest': 'Вывод из ежедневных отчётов',
+    }, {'crm', 'company', 'manager', 'priority', 'next'}),
+}
+DATE_RE = re.compile(r'(?<![0-9])([0-9]{4}-[0-9]{2}-[0-9]{2})(?![0-9])')
+TOKEN_RE = re.compile(r'[A-Za-z0-9_-]{43,128}', re.ASCII)
+
+
+def init():
+    with closing(crm_store.connect()) as db, db:
+        db.executescript("""
+        CREATE TABLE IF NOT EXISTS manager_desk_snapshot(
+            kind TEXT NOT NULL, day TEXT NOT NULL, rows_json TEXT NOT NULL,
+            saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(kind, day)
+        );
+        CREATE TABLE IF NOT EXISTS manager_desk_comment(
+            id INTEGER PRIMARY KEY, target TEXT NOT NULL, kind TEXT NOT NULL,
+            day TEXT NOT NULL, crm TEXT NOT NULL, company TEXT NOT NULL,
+            manager TEXT NOT NULL, task TEXT NOT NULL, body TEXT NOT NULL,
+            author TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            resolved_at TEXT, import_key TEXT UNIQUE
+        );
+        CREATE INDEX IF NOT EXISTS manager_desk_comment_target ON manager_desk_comment(target, id);
+        """)
+
+
+def _day(value):
+    if not isinstance(value, str) or not DATE_RE.fullmatch(value):
+        raise ValueError('Укажите дату в формате ГГГГ-ММ-ДД.')
+    return date.fromisoformat(value).isoformat()
+
+
+def _cell(value):
+    return str(value).strip() if value is not None else ''
+
+
+def _target(day, kind, row):
+    # A plan has at most one row for each company and owner on a given day.
+    # An analytical note remains linked to its company across dated snapshots.
+    return json.dumps([kind, day if kind == 'plan' else '', row['crm'],
+                       row['manager'].casefold() if kind == 'plan' else ''],
+                      ensure_ascii=False, separators=(',', ':'))
+
+
+def parse_upload(kind, day, file):
+    title, mapping, required = FIELDS[kind]
+    name = Path(file.filename or '').name
+    if not name.lower().endswith('.xlsx') or DATE_RE.findall(name) != [day]:
+        raise ValueError('Выберите Excel с датой выбранного выпуска в названии.')
+    raw = file.stream.read(MAX_FILE + 1)
+    if len(raw) > MAX_FILE:
+        raise ValueError('Файл больше 8 МБ.')
+    with ZipFile(io.BytesIO(raw)) as archive:
+        entries = archive.infolist()
+        if (len(entries) > 400 or sum(e.file_size for e in entries) > MAX_EXPANDED
+                or any(e.flag_bits & 1 for e in entries)
+                or any('vbaproject' in e.filename.lower() for e in entries)):
+            raise ValueError('Файл слишком большой после распаковки или содержит неподдерживаемые данные.')
+    wb = load_workbook(io.BytesIO(raw), read_only=True, data_only=False, keep_links=False)
+    try:
+        if title not in wb.sheetnames:
+            raise ValueError(f'В книге нет листа «{title}».')
+        ws = wb[title]
+        if ws.max_row and ws.max_row > MAX_ROWS + 15:
+            raise ValueError('В книге больше 5000 строк.')
+        rows = ws.iter_rows(max_col=64, max_row=min(ws.max_row or MAX_ROWS+16, MAX_ROWS+16))
+        found = {}
+        for _, line in zip(range(15), rows):
+            headers = [_cell(c.value) for c in line]
+            found = {key: headers.index(label) for key, label in mapping.items() if label in headers}
+            if required <= found.keys():
+                if any(headers.count(mapping[key]) != 1 for key in found):
+                    raise ValueError('В заголовке повторяются названия колонок.')
+                break
+        else:
+            raise ValueError(f'На листе «{title}» не найдены обязательные колонки.')
+        result, seen = [], set()
+        for line in rows:
+            values = {key: _cell(line[i].value) for key, i in found.items()}
+            if not any(values.values()):
+                continue
+            if len(result) >= MAX_ROWS:
+                raise ValueError('В книге больше 5000 строк.')
+            if any(line[i].data_type == 'f' for i in found.values()):
+                raise ValueError('Поля импорта должны содержать значения, а не формулы.')
+            if any(len(v) > 8000 for v in values.values()):
+                raise ValueError('Одно из текстовых полей длиннее 8000 символов.')
+            if not re.fullmatch(r'[1-9][0-9]{0,15}', values['crm']) or not values['company']:
+                raise ValueError('У каждой строки должны быть ID компании в CRM и название.')
+            if kind == 'plan' and not all(values[k] for k in ('manager', 'detail', 'rank')):
+                raise ValueError('В строке плана нет ответственного, номера или задачи.')
+            values['target'] = _target(day, kind, values)
+            if values['target'] in seen:
+                raise ValueError('В файле повторяется компания для одного ответственного.')
+            seen.add(values['target'])
+            result.append(values)
+        if not result:
+            raise ValueError('В файле нет строк для импорта.')
+        return result
+    finally:
+        wb.close()
+
+
+def _owner(username):
+    if (getattr(g, 'user', {}) or {}).get('role') != 'admin' or g.user['login'] != username:
+        abort(403)
+
+
+def _note(db, row, kind, day, body, actor, import_key=None):
+    return db.execute(
+        'INSERT OR IGNORE INTO manager_desk_comment'
+        '(target,kind,day,crm,company,manager,task,body,author,import_key) VALUES(?,?,?,?,?,?,?,?,?,?)',
+        (row['target'], kind, day, row['crm'], row['company'], row['manager'],
+         row['detail'] if kind == 'plan' else '', body, actor, import_key)
+    ).lastrowid
+
+
+def _comments(db, *, after=0, limit=200, target=None, pending=False):
+    db.row_factory = sqlite3.Row
+    if target is not None:
+        return [dict(row) for row in db.execute(
+            'SELECT * FROM manager_desk_comment WHERE target=? ORDER BY id DESC LIMIT ?', (target,limit))]
+    return [dict(row) for row in db.execute(
+        'SELECT id,kind,day,crm,company,manager,task,body,author,created_at,resolved_at,target '
+        'FROM manager_desk_comment WHERE id>? ' + ('AND resolved_at IS NULL ' if pending else '') +
+        'ORDER BY id LIMIT ?', (after, limit))]
+
+
+def sync_authorized(header):
+    secret = os.environ.get('OSK_MANAGER_DESK_READ_TOKEN', '')
+    supplied = header.removeprefix('Bearer ') if header.startswith('Bearer ') else ''
+    return bool(TOKEN_RE.fullmatch(secret) and TOKEN_RE.fullmatch(supplied)
+                and hmac.compare_digest(secret, supplied))
+
+
+def register(app, username):
+    @app.get(PAGE)
+    def manager_desk_page():
+        _owner(username)
+        return render_template('manager_desk.html')
+
+    @app.get(API + '/snapshot')
+    def manager_desk_snapshot():
+        _owner(username)
+        kind = request.args.get('kind', 'plan')
+        day = request.args.get('day', '')
+        try:
+            if kind not in FIELDS: raise ValueError('Неизвестный вид отчёта.')
+            if day: _day(day)
+        except ValueError as exc:
+            return jsonify(error=str(exc)), 400
+        with closing(crm_store.connect()) as db:
+            days = [row[0] for row in db.execute(
+                'SELECT day FROM manager_desk_snapshot WHERE kind=? ORDER BY day DESC', (kind,))]
+            chosen = day if day in days else (days[0] if not day and days else '')
+            row = db.execute(
+                'SELECT rows_json,saved_at FROM manager_desk_snapshot WHERE kind=? AND day=?',
+                (kind, chosen)).fetchone()
+        return jsonify(days=days,day=chosen,rows=json.loads(row[0]) if row else [],
+                       saved_at=row[1] if row else None)
+
+    @app.post(API + '/import')
+    def manager_desk_import():
+        _owner(username)
+        kind = request.form.get('kind', '')
+        file = request.files.get('file')
+        try:
+            day = _day(request.form.get('day'))
+            if kind not in FIELDS or file is None: raise ValueError('Выберите вид отчёта и файл Excel.')
+            rows = parse_upload(kind, day, file)
+            with closing(crm_store.connect()) as db, db:
+                db.execute('BEGIN IMMEDIATE')
+                for row in rows:
+                    body = row.pop('note', '')
+                    if body:
+                        key = hashlib.sha256(json.dumps([row['target'],body],ensure_ascii=False).encode()).hexdigest()
+                        _note(db,row,kind,day,body,'Из Excel',key)
+                db.execute(
+                    'INSERT INTO manager_desk_snapshot(kind,day,rows_json) VALUES(?,?,?) '
+                    'ON CONFLICT(kind,day) DO UPDATE SET rows_json=excluded.rows_json,saved_at=CURRENT_TIMESTAMP',
+                    (kind,day,json.dumps(rows,ensure_ascii=False,separators=(',',':'))))
+        except (ValueError, BadZipFile, InvalidFileException, DefusedXmlException,
+                KeyError, OSError, TypeError, SyntaxError) as exc:
+            # Do not expose parser errors or archive internals.
+            msg = str(exc) if type(exc) is ValueError and re.search('[А-Яа-я]',str(exc)) else 'Не удалось прочитать файл Excel.'
+            return jsonify(error=msg),400
+        return jsonify(ok=True,count=len(rows),day=day),201
+
+    @app.get(API + '/comments')
+    def manager_desk_list_comments():
+        _owner(username)
+        target = request.args.get('target')
+        mode = request.args.get('mode', 'pending')
+        raw_after = request.args.get('after', '0')
+        if not re.fullmatch(r'[0-9]{1,15}', raw_after) or (target is not None and len(target)>512):
+            return jsonify(error='Некорректный фильтр.'),400
+        with closing(crm_store.connect()) as db:
+            rows = _comments(db, after=int(raw_after), limit=201, target=target, pending=mode=='pending')
+        return jsonify(comments=rows[:200], has_more=len(rows)>200)
+
+    @app.post(API + '/comments')
+    def manager_desk_add_comment():
+        _owner(username)
+        obj = request.get_json(silent=True) or {}
+        if not isinstance(obj, dict): return jsonify(error='Некорректный запрос.'),400
+        kind, day, target, body = (obj.get(k) for k in ('kind','day','target','body'))
+        if (not all(isinstance(s,str) for s in (kind,day,target,body))
+                or kind not in FIELDS or not 1<=len(body.strip())<=4000 or len(target)>512):
+            return jsonify(error='Введите комментарий до 4000 символов.'),400
+        with closing(crm_store.connect()) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            found=db.execute('SELECT rows_json FROM manager_desk_snapshot WHERE kind=? AND day=?',(kind,day)).fetchone()
+            match=next((r for r in json.loads(found[0]) if r['target']==target),None) if found else None
+            if not match: return jsonify(error='Строка не найдена в этом выпуске.'),404
+            note_id=_note(db,match,kind,day,body.strip(),g.user['login'])
+        return jsonify(id=note_id),201
+
+    @app.post(API + '/comments/<int:note_id>/resolve')
+    def manager_desk_resolve(note_id):
+        _owner(username)
+        with closing(crm_store.connect()) as db, db:
+            result = db.execute('UPDATE manager_desk_comment SET resolved_at=COALESCE(resolved_at,CURRENT_TIMESTAMP) '
+                                'WHERE id=? AND id<9007199254740991',(min(note_id,9007199254740991),))
+        return (jsonify(ok=True) if result.rowcount else (jsonify(error='Комментарий не найден.'),404))
+
+    @app.get(SYNC)
+    def manager_desk_sync():
+        # This token grants only read access to outstanding comments, never to the cabinet or mutations.
+        if not sync_authorized(request.headers.get('Authorization','')): abort(401)
+        after = request.args.get('after','0')
+        if not re.fullmatch(r'[0-9]{1,15}',after):return jsonify(error='Invalid cursor'),400
+        with closing(crm_store.connect()) as db:
+            comments=_comments(db,after=int(after),limit=201,pending=True)
+        return jsonify(comments=comments[:200], next_after=comments[199]['id'] if len(comments)>200 else None)

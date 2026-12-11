@@ -6,7 +6,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 # Minimal container images may not include WebP in the system MIME database.
 mimetypes.add_type("image/webp", ".webp")
 import activity_store,site_backup,database_dump,admin_store,admin_routes,section_access,closure_prices,competitor_catalog
-import news_store,news_routes
+import news_store,news_routes,manager_desk
 import crm_store,auth_store,table_export,head_office,workspace_store,bitrix_import,supplier_catalog,contact_enrichment,warehouse_store,warehouse_routes
 ROOT=Path(__file__).resolve().parent
 USERNAME=os.environ.get('APP_USER','osk')
@@ -19,6 +19,7 @@ workspace_store.initialize()
 warehouse_store.init()
 admin_store.init()
 news_store.init()
+manager_desk.init()
 section_access.init()
 activity_store.init()
 app=Flask(__name__,static_folder=None)
@@ -67,7 +68,7 @@ for module in ('transport','suppliers'):
 
 TRAINING_COURSES=('optical-cable','optical-closures','optical-crosses','twisted-pair','suspension-hardware')
 TRAINING_PAGE_PATHS={'/training/'+slug+'/' for slug in TRAINING_COURSES}
-PORTAL_PAGES={'/competitors','/competitors/','/','/index.html','/transport','/transport/','/suppliers','/suppliers/','/companies','/companies/','/requests','/requests/','/warehouse','/warehouse/','/admin','/admin/','/training','/training/','/training/optical-cable/','/references','/references/'} | TRAINING_PAGE_PATHS | {path.rstrip('/') for path in TRAINING_PAGE_PATHS}
+PORTAL_PAGES={'/competitors','/competitors/','/','/index.html','/transport','/transport/','/suppliers','/suppliers/','/companies','/companies/','/requests','/requests/','/warehouse','/warehouse/','/admin','/admin/','/training','/training/','/training/optical-cable/','/references','/references/'} | {manager_desk.PAGE} | TRAINING_PAGE_PATHS | {path.rstrip('/') for path in TRAINING_PAGE_PATHS}
 
 @app.before_request
 def guard():
@@ -75,6 +76,7 @@ def guard():
  if request.method=='GET' and (request.path in PORTAL_PAGES or request.path.endswith(('.html','/')) or request.headers.get('Sec-Fetch-Dest')=='document'):
   request.environ.pop('HTTP_IF_MODIFIED_SINCE',None);request.environ.pop('HTTP_IF_NONE_MATCH',None)
  if request.path in ('/healthz','/login','/login.css','/login.js','/assets/osk-logo.png'):return
+ if request.path==manager_desk.SYNC and request.method in ('GET','HEAD'):return
  g.user=session_user()
  auth=request.authorization
  if not g.user and auth and auth.type.lower()=='basic':g.user,_=account(auth.username or '',auth.password or '')
@@ -114,6 +116,7 @@ def headers(response):
  response.headers['X-Frame-Options']='DENY'
  response.headers['Referrer-Policy']='strict-origin-when-cross-origin'
  response.headers['Cache-Control']='private, no-store' if response.mimetype=='text/html' or request.path.startswith('/warehouse') or request.path=='/admin' or request.path.startswith(('/admin/','/api/admin/','/training/','/companies/training/','/references','/companies/references/','/competitors','/companies/competitors/')) or request.path=='/training' else 'private, max-age=604800' if request.path.startswith('/tiles/') and response.status_code==200 else 'private, no-cache'
+ if request.path==manager_desk.SYNC:response.headers['Cache-Control']='private, no-store'
  return response
 @app.route('/login',methods=['GET','POST'])
 def login_page():
@@ -122,7 +125,7 @@ def login_page():
  next_page=request.values.get('next','/')
  try:
   target=urlsplit(next_page)
-  allowed={'/competitors/','/','/transport/','/suppliers/','/companies/','/requests/','/warehouse/','/admin/','/training/','/training/optical-cable/','/references/'} | TRAINING_PAGE_PATHS
+  allowed={'/competitors/','/','/transport/','/suppliers/','/companies/','/requests/','/warehouse/','/admin/','/training/','/training/optical-cable/','/references/',manager_desk.PAGE} | TRAINING_PAGE_PATHS
   path=target.path
   if path in ('/transport','/suppliers','/companies','/requests','/warehouse','/admin','/training','/references','/competitors') or path in {item.rstrip('/') for item in TRAINING_PAGE_PATHS}:path+='/'
   if target.scheme or target.netloc or path not in allowed or any(char in next_page for char in ('\\','\r','\n')):next_page='/'
@@ -289,7 +292,12 @@ def tile(z,x,y):
  if not dest.exists():abort(502)
  return send_from_directory(dest.parent,dest.name,mimetype='image/png')
 @app.get('/')
-def index():return send_from_directory(ROOT/'app','portal.html')
+def index():
+ if g.user['role']!='admin' or g.user['login']!=USERNAME:
+  return send_from_directory(ROOT/'app','portal.html')
+ html=(ROOT/'app/portal.html').read_text(encoding='utf-8')
+ card='<a class="portal-card" href="'+manager_desk.PAGE+'"><span class="card-label">УПРАВЛЕНИЕ ПРОДАЖАМИ</span><h2>Кабинет руководителя</h2><p>Планы менеджеров, анализ компаний и комментарии.</p><span class="open-section">Открыть кабинет →</span></a>'
+ return Response(html.replace('<div class="portal-cards">','<div class="portal-cards">'+card,1),mimetype='text/html')
 @app.get('/index.html')
 def legacy_index():return redirect('/')
 @app.get('/references')
@@ -363,4 +371,5 @@ warehouse_routes.register(app,USERNAME)
 
 admin_routes.register(app,USERNAME)
 news_routes.register(app)
+manager_desk.register(app,USERNAME)
 activity_store.register(app,ROOT,USERNAME)

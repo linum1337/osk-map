@@ -1,0 +1,85 @@
+"""Owner-only desk: snapshot import, durable feedback, private read feed."""
+import base64
+import io
+import os
+import sys
+import tempfile
+from pathlib import Path
+from openpyxl import Workbook
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+
+def pack(sheet, headers, rows):
+    book=Workbook(); ws=book.active;ws.title=sheet
+    for _ in range(7):ws.append([''])
+    ws.append(headers)
+    for row in rows:ws.append(row)
+    buf=io.BytesIO();book.save(buf);buf.seek(0)
+    return buf
+
+def auth(name):
+    return {'Authorization':'Basic '+base64.b64encode((name+':test-desk-password').encode()).decode(),
+            'X-Requested-With':'OSK-Map'}
+
+with tempfile.TemporaryDirectory() as directory:
+    os.environ.update(DATA_DIR=directory,APP_USER='owner',APP_PASSWORD='test-desk-password')
+    import server,manager_desk
+    c=server.app.test_client(); owner=auth('owner'); manager=auth('Менеджер')
+    PAGE, API, SYNC=manager_desk.PAGE,manager_desk.API,manager_desk.SYNC
+    assert c.get(PAGE).status_code==302
+    assert c.get(API+'/snapshot').status_code==401
+    assert c.get('/login',query_string={'next':PAGE}).get_data(as_text=True).find(PAGE)>=0
+    assert c.post('/api/admin/accounts',headers=owner,json={'login':'Менеджер','role':'manager','password':'test-desk-password'}).status_code==201
+    assert PAGE not in c.get('/',headers=manager).get_data(as_text=True)
+    assert PAGE in c.get('/',headers=owner).get_data(as_text=True)
+    assert c.get(PAGE,headers=owner).status_code==200
+    assert c.get(PAGE,headers=manager).status_code==403
+    assert c.get(API+'/snapshot',headers=manager).status_code==403
+    assert c.get(API+'/comments',headers=manager).status_code==403
+    assert c.post(API+'/comments',headers=manager,json={}).status_code==403
+    assert c.post(API+'/comments/1/resolve',headers=manager,json={}).status_code==403
+    assert c.post(API+'/import',headers=manager,data={}).status_code==403
+    day='2026-12-14'
+    plan=['ID компании в CRM','Компания','Ответственный','№','Блок','Задача на день','Комментарий руководителя']
+    sample=[123,'Тестовая компания','Менеджер','1','Приоритет','Позвонить','Не обещать срок без сверки']
+    def upload(kind='plan',day=day,headers=plan,rows=None,sheet='План',filename=None):
+        data={'kind':kind,'day':day,'file':(pack(sheet,headers,rows if rows is not None else [sample]),
+                                               filename or f'ОСК_{day}.xlsx')}
+        return c.post(API+'/import',headers=owner,data=data)
+    resp=upload(); assert resp.status_code==201,resp.get_data(as_text=True)
+    snap=c.get(API+'/snapshot',headers=owner).json
+    row=snap['rows'][0];target=row['target']
+    assert row['detail']=='Позвонить' and 'note' not in row
+    assert c.get(API+'/snapshot',headers=owner).headers['Cache-Control']=='private, no-store'
+    assert c.get(API+'/comments',headers=owner).json['comments'][0]['body']==sample[-1]
+    add={'target':target,'kind':'plan','day':day,'body':'Проверить поставщика'}
+    assert c.post(API+'/comments',headers={'Authorization':owner['Authorization']},json=add).status_code==403
+    note=c.post(API+'/comments',headers=owner,json=add)
+    assert note.status_code==201,note.get_data(as_text=True)
+    assert upload().status_code==201
+    assert upload(rows=[[123,'Тестовая компания','Менеджер','1','Приоритет','Уточнить количество','']]).status_code==201
+    assert c.get(API+'/snapshot',headers=owner).json['rows'][0]['target']==target
+    notes=c.get(API+'/comments',headers=owner,query_string={'target':target}).json['comments']
+    assert len(notes)==2 and notes[0]['body']=='Проверить поставщика'
+    assert upload(rows=[sample,sample]).status_code==400
+    assert upload(filename='2026-12-15.xlsx').status_code==400
+    assert upload(rows=[sample[:5]+['=1+1','']]).status_code==400
+    assert c.get(API+'/snapshot',headers=owner).json['rows'][0]['detail']=='Уточнить количество'
+    analysis=['ID компании','Компания в CRM','Ответственный в Битрикс24','Приоритет','Следующий шаг']
+    assert upload('analysis',day,analysis,[[123,'Тестовая компания','Менеджер','A','Позвонить']], 'Компании').status_code==201
+    assert len(c.get(API+'/snapshot',headers=owner,query_string={'kind':'analysis'}).json['rows'])==1
+    assert c.get(SYNC,headers=owner).status_code==401
+    token='a'*52;os.environ['OSK_MANAGER_DESK_READ_TOKEN']=token
+    sync={'Authorization':'Bearer '+token}
+    inbox=c.get(SYNC,headers=sync)
+    assert inbox.status_code==200 and len(inbox.json['comments'])==2
+    assert inbox.headers['Cache-Control']=='private, no-store'
+    assert c.get(API+'/snapshot',headers=sync).status_code==401
+    assert c.post(API+'/comments',headers=sync,json=add).status_code==401
+    assert c.post(SYNC,headers=sync,json=add).status_code in (401,405)
+    ident=note.json['id']
+    assert c.post(API+f'/comments/{ident}/resolve',headers=owner,json={}).status_code==200
+    assert c.post(API+f'/comments/{ident}/resolve',headers=owner,json={}).status_code==200
+    assert len(c.get(SYNC,headers=sync).json['comments'])==1
+    assert len(c.get(API+'/comments',headers=owner,query_string={'mode':'all'}).json['comments'])==2
+    print('PASS: owner-only routes and card, XLSX import, notes survive reimport, read-only scope and history')

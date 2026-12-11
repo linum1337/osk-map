@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кабинет руководителя · ОСК</title>
+<style>
+:root{color-scheme:light;--ink:#172a38;--muted:#516475;--blue:#14589d;--line:#cbd8e2;--paper:#fff;--bg:#edf3f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:#123049;color:white;padding:16px max(16px,calc((100vw - 1200px)/2))}header a{color:white;font-weight:650}
+main{max-width:1240px;margin:auto;padding:24px 18px 48px}h1{font-size:clamp(1.7rem,4vw,2.7rem);margin:.1em 0}h2,h3{line-height:1.2}
+.muted{color:var(--muted)}nav,.toolbar,.form-line,.pager{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}
+button,input,select,textarea{font:inherit}button,select,input,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:white;color:var(--ink)}
+button{cursor:pointer;font-weight:650}button[aria-pressed=true],button.primary{background:var(--blue);color:white;border-color:var(--blue)}button:disabled{opacity:.55;cursor:default}
+label{display:grid;gap:4px;font-size:.95rem;font-weight:620}label input[type=search]{min-width:min(290px,78vw)}textarea{width:100%;resize:vertical}
+details.import,.card,.panel{padding:16px 18px;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+summary{cursor:pointer;font-weight:680}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:12px}
+.card h3{margin:5px 0 8px;overflow-wrap:anywhere}.card p,.note p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.meta{color:var(--muted);font-size:.9rem}.note{border-top:1px solid var(--line);padding:10px 0}
+dialog{max-width:min(670px,calc(100% - 24px));width:100%;max-height:90vh;color:var(--ink);background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
+dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;justify-content:space-between;gap:8px}
+[hidden]{display:none!important}.status{min-height:1.5em;margin:8px 0}.error{color:#981a1a}
+</style>
+</head>
+<body>
+<header><a href="/">ОСК · Рабочий портал</a></header>
+<main>
+<h1>Кабинет руководителя</h1>
+<p class="muted">Планы менеджеров, анализ компаний и замечания к следующему плану.</p>
+<nav aria-label="Разделы кабинета">
+<button type="button" data-tab="plan" aria-pressed="true">Планы</button>
+<button type="button" data-tab="analysis" aria-pressed="false">Аналитика</button>
+<button type="button" data-tab="comments" aria-pressed="false">Комментарии</button>
+</nav>
+<details class="import"><summary>Загрузить Excel</summary>
+<form id="upload" class="form-line">
+<label>Вид отчёта<select name="kind"><option value="plan">Планы</option><option value="analysis">Аналитика</option></select></label>
+<label>Дата файла<input type="date" name="day" required></label>
+<label>Файл Excel<input type="file" name="file" accept=".xlsx" required></label>
+<button class="primary">Импортировать</button>
+</form>
+<p class="meta">Дата должна быть указана в названии файла. Повторный импорт обновляет выбранный выпуск и сохраняет комментарии.</p>
+</details>
+<div id="filters" class="toolbar">
+<label>Дата выпуска<select id="day"></select></label>
+<label>Ответственный<select id="manager"></select></label>
+<label>Найти компанию<input type="search" id="search" placeholder="Название или ID компании"></label>
+</div>
+<div id="comment-filters" class="toolbar" hidden>
+<label>Комментарии<select id="comment-mode"><option value="pending">Ожидают учёта</option><option value="all">Все</option></select></label>
+</div>
+<p role="status" id="status" class="status"></p>
+<section class="cards" id="results" aria-label="Результаты"></section>
+<div class="pager" id="pager" hidden>
+<button type="button" id="prev">Назад</button><span id="range"></span><button type="button" id="next">Дальше</button>
+</div>
+</main>
+<dialog id="note-dialog" aria-labelledby="note-title">
+<div class="spread"><h2 id="note-title">Комментарии</h2><button type="button" id="close-note">Закрыть</button></div>
+<p class="muted" id="note-target"></p>
+<div id="note-list"></div>
+<form id="write-note">
+<label>Комментарий для следующего плана<textarea name="body" maxlength="4000" rows="4" required></textarea></label>
+<p role="status" id="note-status" class="status"></p>
+<button class="primary">Сохранить</button>
+</form>
+</dialog>
+<script>
+'use strict';
+const base='/api/admin/manager-desk', $=id=>document.getElementById(id);
+let tab='plan', rows=[], offset=0, after=0, commentNext=null, selectedRow=null, seq=0, noteSeq=0;
+const cursors=[];
+function el(tag, value, cls) { const node=document.createElement(tag); if(value!==undefined) node.textContent=value; if(cls)node.className=cls; return node; }
+function msg(id,text,error=false){const node=$(id);node.textContent=text;node.classList.toggle('error',error);}
+async function api(path, params, method='GET', value){
+  const suffix=params ? '?'+new URLSearchParams(params) : '';
+  const headers={'X-Requested-With':'OSK-Map'};
+  if(value && !(value instanceof FormData)){headers['Content-Type']='application/json';value=JSON.stringify(value);}
+  const res=await fetch(base+path+suffix,{method,headers,body:value,cache:'no-store',credentials:'same-origin'});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok) throw Error(data.error||'Не удалось выполнить действие.');
+  return data;
+}
+function options(node, values, placeholder, selected){
+  node.replaceChildren();
+  if(placeholder)node.add(new Option(placeholder,''));
+  for(const name of values)node.add(new Option(name,name));
+  if(values.includes(selected))node.value=selected;
+}
+function info(node,label,val){if(val)node.append(el('p',label+': '+val));}
+function card(row){
+  const item=el('article',undefined,'card');
+  item.append(el('div',[row.manager,row.priority].filter(Boolean).join(' · '),'meta'),
+              el('h3',row.company),el('p','CRM '+row.crm+(row.region?' · '+row.region:''),'meta'));
+  if(tab==='plan'){
+    info(item,'Задача',row.detail);info(item,'Канал',row.channel);info(item,'Ожидаемый результат',row.expected);
+    info(item,'Статус',row.status);info(item,'Итог',row.result);
+  } else {
+    info(item,'Профиль',row.detail);info(item,'Что предложить',row.offer);info(item,'Последние отчёты',row.latest);
+    info(item,'Основание',row.basis);
+  }
+  info(item,'Следующий шаг',row.next);info(item,'Дата следующего шага',row.next_day);
+  const open=el('button','Комментарии');open.type='button';open.onclick=()=>openNotes(row);item.append(open);
+  return item;
+}
+function noteCard(note, compact=false){
+  const item=el(compact?'div':'article',undefined,compact?'note':'card');
+  if(!compact){
+    item.append(el('h3',note.company),el('p',[note.day,note.manager,'CRM '+note.crm].filter(Boolean).join(' · '),'meta'));
+    info(item,'Задача',note.task);
+  }
+  item.append(el('p',note.body),el('p',note.author+' · '+note.created_at+' UTC','meta'));
+  if(note.resolved_at)item.append(el('p','Учтено: '+note.resolved_at+' UTC','meta'));
+  else {
+    const button=el('button','Отметить учтённым');button.type='button';button.onclick=async()=>{
+      button.disabled=true;
+      try{await api('/comments/'+note.id+'/resolve',null,'POST',{});if(compact)await loadNotes();else await loadComments();}
+      catch(e){msg(compact?'note-status':'status',e.message,true);button.disabled=false;}
+    };item.append(button);
+  }
+  return item;
+}
+function pager(show, canPrev, canNext, text){
+  $('pager').hidden=!show;$('prev').disabled=!canPrev;$('next').disabled=!canNext;$('range').textContent=text;
+}
+function draw(){
+  const m=$('manager').value,q=$('search').value.trim().toLowerCase();
+  const matches=rows.filter(r=>(!m||r.manager===m)&&(!q||(r.company+' '+r.crm).toLowerCase().includes(q)));
+  const start=Math.min(offset,Math.max(0,Math.floor((matches.length-1)/30)*30));
+  $('results').replaceChildren(...matches.slice(start,start+30).map(card));
+  msg('status',matches.length ? 'Записей: '+matches.length : (rows.length?'По фильтру записей нет.':'За эту дату ещё нет данных.'));
+  pager(matches.length>30,start>0,start+30<matches.length,(start+1)+'–'+Math.min(start+30,matches.length)+' из '+matches.length);
+}
+async function loadSnapshot(day=''){
+  const id=++seq, kind=tab;
+  $('results').replaceChildren();$('pager').hidden=true;
+  msg('status','Загрузка…');
+  try{
+    const data=await api('/snapshot',{kind,day});
+    if(id!==seq||kind!==tab)return;
+    rows=data.rows; offset=0;
+    options($('day'),data.days,data.days.length?'':'Нет выпусков',data.day);
+    options($('manager'),[...new Set(rows.map(r=>r.manager).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')),'Все менеджеры',$('manager').value);
+    draw();
+  } catch(e){if(id===seq)msg('status',e.message,true);}
+}
+async function loadComments(){
+  const id=++seq;
+  $('results').replaceChildren();$('pager').hidden=true;
+  msg('status','Загрузка…');
+  try{
+    const data=await api('/comments',{mode:$('comment-mode').value,after});
+    if(id!==seq||tab!=='comments')return;
+    const notes=data.comments;
+    commentNext=data.has_more&&notes.length?notes.at(-1).id:null;
+    $('results').replaceChildren(...notes.map(n=>noteCard(n)));
+    msg('status',notes.length?'Комментариев на странице: '+notes.length:'Комментариев нет.');
+    pager(cursors.length>0||commentNext!==null,cursors.length>0,commentNext!==null,'Страница '+(cursors.length+1));
+  }catch(e){if(id===seq)msg('status',e.message,true);}
+}
+async function openNotes(row){
+  selectedRow={row,kind:tab,day:$('day').value};
+  $('note-target').textContent=row.company+' · CRM '+row.crm;
+  $('write-note').reset();$('note-dialog').showModal();await loadNotes();
+}
+async function loadNotes(){
+  const id=++noteSeq, context=selectedRow;
+  $('note-list').replaceChildren();msg('note-status','Загрузка…');
+  try{
+    const {comments}=await api('/comments',{target:context.row.target});
+    if(id!==noteSeq||!$('note-dialog').open)return;
+    $('note-list').replaceChildren(...comments.map(n=>noteCard(n,true)));
+    msg('note-status','');
+  }catch(e){if(id===noteSeq)msg('note-status',e.message,true);}
+}
+$('close-note').onclick=()=>$('note-dialog').close();
+$('write-note').onsubmit=async ev=>{
+  ev.preventDefault();const button=ev.currentTarget.querySelector('button');const form=ev.currentTarget;
+  const {kind,day,row}=selectedRow;button.disabled=true;
+  try{
+    await api('/comments',null,'POST',{kind,day,target:row.target,body:form.elements.body.value});
+    form.reset();await loadNotes();
+  }catch(e){msg('note-status',e.message,true);}finally{button.disabled=false;}
+};
+function switchTab(kind, day=''){
+  tab=kind;offset=0;after=0;cursors.length=0;commentNext=null;rows=[];
+  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+  $('filters').hidden=kind==='comments';$('comment-filters').hidden=kind!=='comments';
+  if(kind==='comments')return loadComments();
+  $('upload').elements.kind.value=kind;$('search').value='';return loadSnapshot(day);
+}
+for(const button of document.querySelectorAll('[data-tab]'))button.onclick=()=>switchTab(button.dataset.tab);
+$('day').onchange=()=>loadSnapshot($('day').value);
+$('manager').onchange=()=>{offset=0;draw();};$('search').oninput=()=>{offset=0;draw();};
+$('comment-mode').onchange=()=>{after=0;cursors.length=0;loadComments();};
+$('next').onclick=()=>{if(tab==='comments'){if(commentNext!==null){cursors.push(after);after=commentNext;loadComments();}}else{offset+=30;draw();}};
+$('prev').onclick=()=>{if(tab==='comments'){after=cursors.pop()||0;loadComments();}else{offset=Math.max(0,offset-30);draw();}};
+$('upload').elements.file.onchange=ev=>{
+  const match=ev.currentTarget.files[0]?.name.match(/[0-9]{4}-[0-9]{2}-[0-9]{2}/);
+  if(match)$('upload').elements.day.value=match[0];
+};
+$('upload').onsubmit=async ev=>{
+  ev.preventDefault(); const f=ev.currentTarget, b=f.querySelector('button'), data=new FormData(f);
+  b.disabled=true;
+  try{
+    const imported=await api('/import',null,'POST',data);
+    f.elements.file.value=''; await switchTab(data.get('kind'),imported.day);
+    msg('status','Импортировано строк: '+imported.count+'.');
+  }catch(e){msg('status',e.message,true);}finally{b.disabled=false;}
+};
+switchTab('plan');
+</script>
+</body></html>
