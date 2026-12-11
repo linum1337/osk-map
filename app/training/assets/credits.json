@@ -11,5 +11,31 @@
     "https://www.install-ltd.ru/company/instruktsii-po-montazhu/NSO.pdf"
   ],
   "catalogueIllustrations": "Иллюстрации Инкаб в курсе «Оптический кабель» используются из существующей базы справочника ОСК. Подписанный разрез ДПТ-П взят со стр. 1 официальной спецификации Инкаб № 0346-008769 (07.11.2025) без редактирования рисунка и подписей; сохранён только фрагмент страницы с иллюстрацией. Подписанные разрезы ДПОм, ДПО-П, ДПЛ, ДПС, ОБВ и ОМП-2Д также извлечены со стр. 1 соответствующих спецификаций Инкаб, без изменения текста и линий. Ссылки на карточку и PDF указаны у рисунков.",
-  "notes": "Оригинальные учебные рисунки по принципам устройства и данным технической документации. Это не фотографии, точные чертежи конкретной модели или инструкции по монтажу."
+  "notes": "Оригинальные учебные рисунки по принципам устройства и данным технической документации. Это не фотографии, точные чертежи конкретной модели или инструкции по монтажу.",
+  "catalogueDropExamples": [
+    {
+      "model": "Костромакабель КОС-ОКД-2х657-ТП-3кН",
+      "product": "https://shop.nag.kz/product/51306.kos-okd-2h657-tp-3kn",
+      "originalImages": [
+        "https://cdn.nag.shop/product-images/%D0%9A%D0%9E%D0%A1-%D0%9E%D0%9A%D0%94-2%D1%85657-%D0%A2%D0%9F-3%D0%BA%D0%9D/35828/image-thumb__35828__500x500/60e241a7604d.webp",
+        "https://cdn.nag.shop/product-images/%D0%9A%D0%9E%D0%A1-%D0%9E%D0%9A%D0%94-2%D1%85657-%D0%A2%D0%9F-3%D0%BA%D0%9D/35829/image-thumb__35829__500x500/777c86608a24.webp"
+      ]
+    },
+    {
+      "model": "Alpha Mile 604-01-01",
+      "product": "https://shop.nag.ru/product/13286.604-01-01",
+      "originalImages": [
+        "https://cdn.nag.shop/product-images/604-01-01/13923/image-thumb__13923__500x500/028f9b275bb2.webp",
+        "https://cdn.nag.shop/product-images/604-01-01/13924/image-thumb__13924__500x500/b7d05977e09d.webp"
+      ]
+    },
+    {
+      "model": "Alpha Mile 604-03-01",
+      "product": "https://shop.nag.ru/product/13296.604-03-01",
+      "originalImages": [
+        "https://cdn.nag.shop/product-images/604-03-01/6710/image-thumb__6710__500x500/ec5fc7ab800c.webp",
+        "https://cdn.nag.shop/product-images/604-03-01/6711/image-thumb__6711__500x500/98dfa61d14dc.webp"
+      ]
+    }
+  ]
 }

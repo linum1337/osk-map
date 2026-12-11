@@ -667,8 +667,30 @@
     }
     links.append(cableCatalogueLink('Сравнить конструкции в базе ОСК', type.group));
     card.append(links);
+    if (type.dropExamples?.length) appendDropExamples(type.dropExamples, card);
     target.append(card);
     decorateTerms(card);
+  }
+
+  function appendDropExamples(examples, parent) {
+    const group = makeElement('section', undefined, 'training-drop-examples');
+    group.id = 'drop-constructions';
+    group.append(
+      makeElement('h4', 'Три формы абонентского дропа'),
+      makeElement('p', 'Сравни срезы: круглый, плоский и плоский с отдельным несущим элементом. По форме можно различить конструкции, но условия прокладки проверяют по конкретной марке.'),
+    );
+    for (const example of examples) {
+      const row = makeElement('section', undefined, 'training-drop-example');
+      const images = makeElement('div', undefined, 'training-drop-pair');
+      images.append(...example.images.map(makeIllustration));
+      const ask = makeElement('p');
+      ask.append(makeElement('strong', 'Что уточнить: '), example.ask);
+      row.id = 'drop-' + example.id;
+      row.append(makeElement('h5', example.title), makeElement('p', example.model, 'lesson-kicker'),
+        makeElement('p', example.construction), images, ask);
+      group.append(row);
+    }
+    parent.append(group);
   }
 
   function renderCasesPage(target = lessonContent) {
