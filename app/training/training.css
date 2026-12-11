@@ -187,3 +187,16 @@
 .course-path-stage>.lesson-kicker{display:inline-block;padding:4px 10px;margin-bottom:8px;border-radius:5px;color:#11565e;background:#e8f4f3;font-weight:720}
 .course-path-stage>.continuous-course-section{margin-top:24px;padding-top:22px;border-top:1px solid #e1eaf1}
 .course-path-takeaway{margin:30px 0 0;padding:12px 15px;border-left:3px solid #578997;background:#f1f8f8;color:#234758}
+
+/* Product examples sit beneath the existing drop card; cross-sections stay beside overall views where space allows. */
+.training-drop-examples{margin:24px 0 2px;padding-top:12px;border-top:1px solid #cfe0d9}
+.training-drop-examples h4{margin:3px 0 8px;font-size:1.04rem;color:#173b56}
+.training-drop-example{margin:14px 0;padding:14px 16px;border:1px solid #d5e1ed;border-radius:10px;background:#fff;min-width:0}
+.training-drop-example h5{font-size:1rem;margin:0;color:#173b56}
+.training-drop-example .lesson-kicker{margin:4px 0 10px}
+.training-drop-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.training-drop-pair .lesson-photo{margin:0;min-width:0}
+.training-drop-pair .lesson-photo img{width:100%;height:clamp(125px,25vw,225px);object-fit:contain}
+.training-drop-pair .lesson-photo figcaption{padding:9px 10px}
+.training-drop-pair .lesson-photo figcaption p{font-size:.875rem}
+@media(max-width:600px){.training-drop-pair{grid-template-columns:1fr}}

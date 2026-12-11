@@ -2280,7 +2280,84 @@
         "ask": "Уточни трассу до абонента: опоры, фасад или здание. Спроси число волокон, способ крепления и, если нужен подвес, длину пролёта.",
         "trap": "«Дроп на два волокна» не подскажет, можно ли его подвешивать. Сверь назначение полного исполнения и подходящий крепёж.",
         "group": "drop-flat-tube",
-        "sourceUrl": "https://incab.ru/optical-cable/drop/drop-kabel-omp-2d/"
+        "sourceUrl": "https://incab.ru/optical-cable/drop/drop-kabel-omp-2d/",
+        "dropExamples": [
+          {
+            "id": "round",
+            "title": "Круглый дроп",
+            "model": "Костромакабель КОС-ОКД-2х657-ТП-3кН",
+            "construction": "Два волокна в центральной трубке, по бокам два стеклопластиковых прутка. Наружный диаметр 6,3 ± 0,5 мм.",
+            "ask": "Уточни наружный диаметр и способ прокладки. Для подвеса проверь крепления именно под этот круглый кабель.",
+            "images": [
+              {
+                "src": "/training/assets/material-courses/nag-drop-round-view.webp",
+                "alt": "Костромакабель КОС-ОКД-2х657-ТП-3кН: общий вид",
+                "caption": "Общий вид конструкции.",
+                "credit": "Каталог НАГ.",
+                "sourceUrl": "https://shop.nag.kz/product/51306.kos-okd-2h657-tp-3kn",
+                "originalUrl": "https://cdn.nag.shop/product-images/%D0%9A%D0%9E%D0%A1-%D0%9E%D0%9A%D0%94-2%D1%85657-%D0%A2%D0%9F-3%D0%BA%D0%9D/35828/image-thumb__35828__500x500/60e241a7604d.webp"
+              },
+              {
+                "src": "/training/assets/material-courses/nag-drop-round-section.webp",
+                "alt": "Костромакабель КОС-ОКД-2х657-ТП-3кН: поперечный разрез",
+                "caption": "В центре видна трубка с двумя волокнами. Два светлых круга по краям — стеклопластиковые прутки.",
+                "credit": "Каталог НАГ.",
+                "sourceUrl": "https://shop.nag.kz/product/51306.kos-okd-2h657-tp-3kn",
+                "originalUrl": "https://cdn.nag.shop/product-images/%D0%9A%D0%9E%D0%A1-%D0%9E%D0%9A%D0%94-2%D1%85657-%D0%A2%D0%9F-3%D0%BA%D0%9D/35829/image-thumb__35829__500x500/777c86608a24.webp"
+              }
+            ]
+          },
+          {
+            "id": "flat",
+            "title": "Плоская «бабочка»",
+            "model": "Alpha Mile 604-01-01",
+            "construction": "Одно волокно в центре, две стальные проволоки по бокам внутри оболочки. Отдельного несущего элемента снаружи нет. Размер 3 × 2 мм.",
+            "ask": "Две встроенные проволоки не делают эту «бабочку» кабелем с выносным элементом. Сверь способ прокладки и допустимый пролёт по паспорту.",
+            "images": [
+              {
+                "src": "/training/assets/material-courses/nag-drop-flat-view.webp",
+                "alt": "Alpha Mile 604-01-01: общий вид",
+                "caption": "Общий вид конструкции.",
+                "credit": "Каталог НАГ.",
+                "sourceUrl": "https://shop.nag.ru/product/13286.604-01-01",
+                "originalUrl": "https://cdn.nag.shop/product-images/604-01-01/13923/image-thumb__13923__500x500/028f9b275bb2.webp"
+              },
+              {
+                "src": "/training/assets/material-courses/nag-drop-flat-section.webp",
+                "alt": "Alpha Mile 604-01-01: поперечный разрез",
+                "caption": "Два светлых круга по бокам — проволоки внутри оболочки; синяя точка в центре — волокно.",
+                "credit": "Каталог НАГ.",
+                "sourceUrl": "https://shop.nag.ru/product/13286.604-01-01",
+                "originalUrl": "https://cdn.nag.shop/product-images/604-01-01/13924/image-thumb__13924__500x500/b7d05977e09d.webp"
+              }
+            ]
+          },
+          {
+            "id": "messenger",
+            "title": "«Бабочка» с выносным элементом",
+            "model": "Alpha Mile 604-03-01",
+            "construction": "К плоской части с одним волокном и двумя внутренними проволоками добавлена отдельная стальная проволока диаметром 1 мм. Она соединена с оптической частью перемычкой. Общий размер 5,2 × 2 мм.",
+            "ask": "При подвесе уточни, за какую часть по проекту должен держать зажим. Крепление для обычной «бабочки» автоматически не подходит.",
+            "images": [
+              {
+                "src": "/training/assets/material-courses/nag-drop-messenger-view.webp",
+                "alt": "Alpha Mile 604-03-01: общий вид",
+                "caption": "Общий вид конструкции.",
+                "credit": "Каталог НАГ.",
+                "sourceUrl": "https://shop.nag.ru/product/13296.604-03-01",
+                "originalUrl": "https://cdn.nag.shop/product-images/604-03-01/6710/image-thumb__6710__500x500/ec5fc7ab800c.webp"
+              },
+              {
+                "src": "/training/assets/material-courses/nag-drop-messenger-section.webp",
+                "alt": "Alpha Mile 604-03-01: поперечный разрез",
+                "caption": "Крупный светлый круг в отдельной части — выносная проволока. В нижней части — волокно и две встроенные проволоки.",
+                "credit": "Каталог НАГ.",
+                "sourceUrl": "https://shop.nag.ru/product/13296.604-03-01",
+                "originalUrl": "https://cdn.nag.shop/product-images/604-03-01/6711/image-thumb__6711__500x500/98dfa61d14dc.webp"
+              }
+            ]
+          }
+        ]
       }
     ],
     "cutaway": [
