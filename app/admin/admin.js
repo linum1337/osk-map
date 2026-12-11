@@ -18,7 +18,41 @@ function review(data){importReview=data;$('import-title').textContent=data.summa
 document.querySelectorAll('.import-form').forEach(form=>form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('[type=submit]'),error=form.querySelector('.error');if(button.disabled)return;const file=form.querySelector('[name=file]').files[0];if(!file||file.size>10000000){error.textContent='Выберите Excel-файл до 10 МБ';return}button.disabled=true;error.textContent='';try{const body=new FormData(form);body.append('kind',form.dataset.kind);const data=await api('/api/admin/import/preview',body);if(data.alreadyImported)toast(data.message);else review(data)}catch(err){error.textContent=err.message}finally{button.disabled=false}});
 $('cancel-import').onclick=()=>$('import-dialog').close();$('import-dialog').onclose=()=>{importReview=null};$('apply-import').onsubmit=async e=>{e.preventDefault();if(!importReview||!$('confirm-import').checked||$('apply-button').disabled)return;$('apply-button').disabled=true;try{await api('/api/admin/import/apply',{token:importReview.token,confirm:true});await refresh();$('import-dialog').close();toast('Данные обновлены')}catch(err){$('apply-error').textContent=err.message;if(err.status!==409)$('apply-button').disabled=false}};
 $('backup-database').onclick=async()=>{const button=$('backup-database'),full=$('backup-site');if(button.disabled)return;button.disabled=true;full.disabled=true;$('database-backup-status').textContent='Создаём дамп базы…';try{const r=await fetch('/api/admin/backup/database',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'OSK-Map'},body:'{}'});if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.error||'Не удалось создать дамп базы')}const url=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=url;a.download='osk-database-'+new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'})+'.sql.gz';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('database-backup-status').textContent='Дамп создан и передан для скачивания.';await refresh()}catch(e){$('database-backup-status').textContent=e.message}finally{button.disabled=false;full.disabled=false}};
-$('backup-site').onclick=async()=>{const button=$('backup-site');if(button.disabled)return;button.disabled=true;$('backup-database').disabled=true;$('backup-status').textContent='Создаём согласованную копию…';try{const r=await fetch('/api/admin/backup',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'OSK-Map'},body:'{}'});if(!r.ok){const d=await r.json();throw Error(d.error||'Не удалось создать копию')}const url=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=url;a.download='osk-site-backup-'+new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'})+'.tar.gz';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('backup-status').textContent='Копия создана и передана для скачивания.';await refresh()}catch(e){$('backup-status').textContent=e.message}finally{button.disabled=false;$('backup-database').disabled=false}};
+const portalDumpDialog=$('portable-dialog'),portalDumpForm=$('portable-form');
+$('backup-site').onclick=()=>{portalDumpForm.reset();$('portable-error').textContent='';portalDumpDialog.showModal()};
+$('portable-cancel').onclick=()=>portalDumpDialog.close();
+portalDumpDialog.addEventListener('close',()=>portalDumpForm.reset());
+portalDumpForm.onsubmit=async e=>{
+ e.preventDefault();
+ const button=$('backup-site'),submit=$('portable-submit'),status=$('backup-status');
+ if(button.disabled||submit.disabled)return;
+ const passphrase=$('portable-passphrase').value;
+ if(passphrase!==$('portable-repeat').value){$('portable-error').textContent='Пароли не совпадают.';return}
+ $('portable-error').textContent='';submit.disabled=button.disabled=$('backup-database').disabled=true;
+ const now=new Date(),date=now.toISOString().replaceAll(/[-:]/g,'').slice(0,15)+'Z',name='osk-portal-'+date+'.tar.gz.gpg';
+ let writer;
+ try{
+  let handle;
+  if(window.showSaveFilePicker){
+   try{handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Зашифрованный дамп',accept:{'application/octet-stream':['.gpg']}}]});}
+   catch(error){if(error.name==='AbortError')return;if(error.name!=='SecurityError'&&error.name!=='NotSupportedError')throw error;}
+  }
+  portalDumpDialog.close();portalDumpForm.reset();
+  status.textContent='Создаём снимки базы и файлов, затем шифруем. Не закрывайте вкладку…';
+  const response=await fetch('/api/admin/backup/portable',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'OSK-Map'},body:JSON.stringify({passphrase})});
+  if(!response.ok){const data=await response.json().catch(()=>({}));throw Error(data.error||'Не удалось создать полный дамп')}
+  status.textContent='Дамп зашифрован. Сохраняем файл…';
+  if(handle&&response.body){writer=await handle.createWritable();await response.body.pipeTo(writer);writer=null}
+  else{
+   const url=URL.createObjectURL(await response.blob()),a=document.createElement('a');
+   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60_000);
+  }
+  status.textContent=handle?'Зашифрованный архив сохранён. Пароль храните отдельно.':'Зашифрованный архив передан браузеру для скачивания.';
+  toast('Полный дамп создан');
+ }catch(error){if(writer)await writer.abort().catch(()=>{});if(portalDumpDialog.open)$('portable-error').textContent=error.message;else status.textContent=error.message;}
+ finally{submit.disabled=button.disabled=$('backup-database').disabled=false;}
+};
 $('logout').onclick=async()=>{try{await api('/logout',{});location.href='/login'}catch(e){toast(e.message)}};
-api('/api/me').then(user=>{if(!user.permissions?.administration){location.href=user.role==='warehouse'?'/warehouse/':'/';return}$('user-name').textContent=user.login;const start=location.hash.slice(1);section(['overview','users','imports','backups','audit','activity','news'].includes(start)?start:'overview');refresh()}).catch(e=>{$('page-error').textContent=e.message;$('page-error').hidden=false});
+api('/api/me').then(user=>{if(!user.permissions?.administration){location.href=user.role==='warehouse'?'/warehouse/':'/';return}$('user-name').textContent=user.login;$('portable-owner-card').hidden=user.role!=='admin';const start=location.hash.slice(1);section(['overview','users','imports','backups','audit','activity','news'].includes(start)?start:'overview');refresh()}).catch(e=>{$('page-error').textContent=e.message;$('page-error').hidden=false});
 })();

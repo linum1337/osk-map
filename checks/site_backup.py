@@ -7,8 +7,10 @@ with tempfile.TemporaryDirectory() as tmp:
  password='fixture-Secret-$\\\"-пароль-123!'
  os.environ.update(DATA_DIR=str(data),APP_USER='admin',APP_PASSWORD=password)
  import server,crm_store,auth_store,warehouse_store as stock,warehouse_prices
- from verify_restore import verify
- c=server.app.test_client();endpoint='/api/admin/backup'
+ from portable_restore import verify,setup
+ c=server.app.test_client();endpoint='/api/admin/backup/portable'
+ passphrase='archive-fixture-passphrase-42'
+ new_password='restored-fixture-password-42'
  def auth(name,pw):return {'Authorization':'Basic '+base64.b64encode((name+':'+pw).encode()).decode(),'X-Requested-With':'OSK-Map'}
  admin=auth('admin',password)
  assert auth_store.provision({'login':'Тест Новый','password':'fixturepw08'},'admin')[0]==201
@@ -29,10 +31,17 @@ with tempfile.TemporaryDirectory() as tmp:
  for user,pw in [('Тест Новый','fixturepw08'),('Тест Склад','fixturepw09')]:assert c.post(endpoint,headers=auth(user,pw),json={}).status_code==403
  assert c.post(endpoint,headers={'Authorization':admin['Authorization']},json={}).status_code==403
  assert c.post(endpoint,headers=admin|{'Origin':'https://other.invalid'},json={}).status_code==403
- response=c.post(endpoint,headers=admin,json={});assert response.status_code==200
- assert response.mimetype=='application/gzip' and response.headers['Cache-Control']=='private, no-store'
+ assert c.post('/api/admin/backup',headers=admin,json={}).status_code==403
+ assert c.post(endpoint,headers=admin,json={'passphrase':'short'}).status_code==400
+ response=c.post(endpoint,headers=admin,json={'passphrase':passphrase});assert response.status_code==200
+ assert response.mimetype=='application/octet-stream' and response.headers['Cache-Control']=='private, no-store'
  restore=Path(tmp)/'restore';restore.mkdir()
- with tarfile.open(fileobj=io.BytesIO(response.data),mode='r:gz') as archive:
+ keyring=Path(tmp)/'gpg';keyring.mkdir(mode=0o700)
+ encrypted=Path(tmp)/'archive.gpg';encrypted.write_bytes(response.data)
+ command=['gpg','--homedir',str(keyring),'--batch','--no-tty','--pinentry-mode','loopback','--no-symkey-cache','--passphrase-fd','0','--decrypt',str(encrypted)]
+ assert subprocess.run(command,input=b'wrong-passphrase\n',capture_output=True).returncode!=0
+ plain=subprocess.run(command,input=(passphrase+'\n').encode(),capture_output=True,check=True).stdout
+ with tarfile.open(fileobj=io.BytesIO(plain),mode='r:gz') as archive:
   names=archive.getnames();assert len(names)==len(set(names))
   assert 'osk-portal/catalogues/tsap-terminals.json' in names
   assert 'osk-portal/database_dump.py' in names
@@ -41,10 +50,14 @@ with tempfile.TemporaryDirectory() as tmp:
   assert all(m.isfile() for m in archive.getmembers())
   archive.extractall(restore,filter='data')
  root=restore/'osk-portal';result=verify(root)
- assert result['tables']['accounts']==1 and result['tables']['warehouse_accounts']==1 and result['tables']['warehouse_items']==1 and result['tables']['warehouse_history']==2
- settings=json.loads((root/'data/runtime-settings.json').read_text());assert settings['APP_PASSWORD']==password
- assert (root/'.env').read_text()=='DOMAIN=localhost\n'
- assert (root/'data/session.key').read_text()==(data/'session.key').read_text()
+ tables=result['databases']['data/crm.sqlite3']
+ assert tables['accounts']==1 and tables['warehouse_accounts']==1 and tables['warehouse_items']==1 and tables['warehouse_history']==2
+ assert not (root/'data/runtime-settings.json').exists()
+ assert not (root/'data/session.key').exists()
+ assert not (root/'.env').exists()
+ setup(root,'restore.example.net',new_password)
+ settings=json.loads((root/'data/runtime-settings.json').read_text());assert settings['APP_PASSWORD']==new_password
+ assert (root/'.env').read_text()=='DOMAIN=restore.example.net\n'
  assert 'data/' in (root/'.dockerignore').read_text()
  assert './data:/data' in (root/'compose.restore.yaml').read_text()
  target=root/'auth_store.py';original=target.read_bytes();target.write_bytes(original+b'\n# corruption\n')
@@ -78,4 +91,5 @@ print('Restored app verified')
  env=dict(os.environ,DATA_DIR=str(root/'data'));check=subprocess.run([sys.executable,'-c',code],cwd=root,env=env,capture_output=True,text=True)
  assert check.returncode==0,check.stderr
  assert check.stdout.strip()=='Restored app verified'
- print('PASS site backup: consistent full DB, code/assets/module data, admin settings and session key, hashes and counts, no caches/secrets in image, admin-only and CSRF; extracted app starts on new domain with all users, notes, warehouse orders/history and prices preserved')
+ assert (root/'data/session.key').read_bytes()!=(data/'session.key').read_bytes()
+ print('PASS site backup: consistent full DB, code/assets/module data, new admin password and session key, hashes and counts, no caches/secrets in image, admin-only and CSRF; extracted app starts on new domain with all users, notes, warehouse orders/history and prices preserved')

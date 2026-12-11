@@ -1,8 +1,10 @@
 """Administrator dashboard endpoints and protected static assets."""
 from pathlib import Path
-from flask import Blueprint,g,request,jsonify,send_from_directory,redirect
+from flask import Blueprint,g,request,jsonify,send_from_directory,redirect,send_file
 import admin_store,admin_imports,crm_store,warehouse_store,section_access
-import industry_humor
+import industry_humor,portable_backup
+from datetime import datetime,timezone
+import errno,sqlite3
 
 ROOT=Path(__file__).resolve().parent/'app/admin'
 
@@ -36,6 +38,33 @@ def register(app,admin_name):
   except ValueError as error:return jsonify(error=str(error)),400
   admin_store.record(g.user['login'],'module_restore','Карты ТК и поставщиков','Восстановлены отсутствующие файлы карт',result)
   return jsonify(result)
+ @bp.post('/api/admin/backup/portable')
+ def download_portable_backup():
+  if g.user.get('role')!='admin' or g.user.get('login')!=admin_name:
+   return jsonify(error='Полный дамп доступен только владельцу портала'),403
+  request.max_content_length=2048
+  data=request.get_json(silent=True)
+  try:
+   archive=portable_backup.build(crm_store.DB,admin_name,data.get('passphrase') if isinstance(data,dict) else None)
+  except ValueError as exc:return jsonify(error=str(exc)),400
+  except portable_backup.BackupBusy:return jsonify(error='Другая копия уже создаётся. Попробуйте позже.'),409
+  except portable_backup.BackupSpace as exc:return jsonify(error=str(exc)),507
+  except portable_backup.BackupUnavailable as exc:return jsonify(error=str(exc)),503
+  except OSError as exc:
+   if exc.errno==errno.ENOSPC:return jsonify(error='Недостаточно места для дампа'),507
+   return jsonify(error='Не удалось прочитать файлы портала. Повторите попытку.'),503
+  except sqlite3.Error:return jsonify(error='Не удалось создать снимок базы. Повторите попытку.'),503
+  try:
+   admin_store.record(g.user['login'],'backup','Полный дамп портала','Создан зашифрованный архив для переноса')
+   name=datetime.now(timezone.utc).strftime('osk-portal-%Y%m%d-%H%M%SZ.tar.gz.gpg')
+   response=send_file(archive,mimetype='application/octet-stream',as_attachment=True,download_name=name,max_age=0)
+   response.headers['Content-Length']=str(archive.seek(0,2));archive.seek(0)
+   response.headers['Cache-Control']='private, no-store'
+   response.call_on_close(archive.close)
+   return response
+  except BaseException:
+   archive.close()
+   raise
  @bp.get('/api/admin/accounts')
  def users():return jsonify(admin_store.users(admin_name))
  @bp.post('/api/admin/accounts')
