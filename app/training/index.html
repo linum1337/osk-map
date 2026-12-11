@@ -10,7 +10,7 @@
 </style><style>
 .osk-bitrix{margin:0 0 16px;padding:clamp(12px,3vw,20px);border:1px solid #bdd9e7;border-radius:14px;background:#edf7fb;scroll-margin-top:5rem}.osk-bitrix .osk-price-gate{border-left:4px solid #94491f;background:#fff2e7;padding:9px 12px;border-radius:6px;color:#542b18}.osk-bitrix h4{font-size:clamp(1.15rem,2.4vw,1.58rem);line-height:1.2;color:#153a55;margin:.12em 0 .45em}.osk-bitrix>p{margin:.44em 0}.osk-bitrix-places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:.75em 0}.osk-bitrix-places>div{background:white;border:1px solid #cfe2ee;border-radius:9px;padding:9px}.osk-bitrix dt{color:#174c69;font-weight:750}.osk-bitrix dd{margin:.25em 0 0}.osk-bitrix details{border-top:1px solid #c3deec;margin-top:8px;padding-top:6px}.osk-bitrix summary{font-weight:750;color:#164767;cursor:pointer}.osk-bitrix form label{display:block;margin:.6em 0;font-weight:700}.osk-bitrix select{display:block;font:inherit;font-weight:400;border:1px solid #9db9cb;background:white;color:#143047;border-radius:8px;padding:6px;width:min(100%,520px);margin-top:4px}.osk-bitrix button{font:inherit;font-weight:750;color:white;background:#215b84;border:1px solid #215b84;border-radius:8px;padding:7px 12px}.osk-bitrix-checknote{color:#435f73;font-size:.88rem}.osk-bitrix #osk-bitrix-feedback:not(:empty){border-radius:8px;background:#fff;padding:6px 10px;margin-top:7px}.osk-bitrix #osk-bitrix-feedback p{margin:.35em 0}
 @media(max-width:720px){.osk-bitrix-places{grid-template-columns:1fr}}
-</style></head><body class="osk-section osk-training"><main class="training-home beginner-home"><header class="osk-hero"><div class="eyebrow">ОСК · РАЗВИТИЕ ПРОДАЖ</div><h1>Обучение продавца ОСК</h1><p class="lead">Как подбирать и продавать материалы для строительства сетей связи.</p><p id="network-builder-entry" hidden><a class="onboarding-primary" href="/training/network-builder.html">Открыть тренажёр «Собери сеть» →</a></p><p class="access-note">Доступно только администратору. Материалы готовятся к обучению менеджеров.</p></header><section id="network-lab" class="network-lab" aria-labelledby="net-title">
+</style><link rel="stylesheet" href="/training/chat-guide.css"><script defer src="/training/chat-guide.js"></script></head><body class="osk-section osk-training"><main class="training-home beginner-home"><header class="osk-hero"><div class="eyebrow">ОСК · РАЗВИТИЕ ПРОДАЖ</div><h1>Обучение продавца ОСК</h1><p class="lead">Как подбирать и продавать материалы для строительства сетей связи.</p><p id="network-builder-entry" hidden><a class="onboarding-primary" href="/training/network-builder.html">Открыть тренажёр «Собери сеть» →</a></p><p class="access-note">Доступно только администратору. Материалы готовятся к обучению менеджеров.</p></header><section id="network-lab" class="network-lab" aria-labelledby="net-title">
   <header class="net-head">
     <p class="net-kicker">ПРАКТИКУМ ДЛЯ НОВИЧКА · ОСК</p><h2 id="net-title">От узла до абонента</h2>
     <p>Начни с разбора одной заявки, затем попробуй ответить без подсказок. Когда освоишься, переходи к четырём кейсам.</p>
@@ -42,7 +42,56 @@
       <li><b>В чате проекта:</b> пиши только о работе филиала. Например, если изменился день, когда филиал принимает грузы по нескольким заказам. Задержку муфты для одного клиента обсуждай в его задаче и чате компании.</li>
     </ul>
   </details>
-  <details class="osk-bitrix-choice">
+  <section id="bitrix-chat-guide" class="osk-chat-guide" aria-labelledby="osk-chat-guide-title">
+  <p class="net-kicker">ПАМЯТКА С ИНТЕРАКТИВНОЙ СХЕМОЙ</p>
+  <h5 id="osk-chat-guide-title">Как открыть чат компании и пригласить коллегу</h5>
+  <p>Открой <b>CRM → Компании → нужная компания</b>. Это внутренний чат ОСК, например для согласования цены и условий с руководителем. Клиента в него не приглашаем.</p>
+  <p class="osk-chat-guide-caution"><b>Перед приглашением проверь доступ.</b> Коллега, добавленный в связанный чат, становится наблюдателем карточки. Если коллеге больше не нужен доступ, проверь поле «Наблюдатели»: одного удаления из чата недостаточно.</p>
+  <div class="osk-chat-demo" data-osk-chat-demo hidden>
+    <p class="osk-chat-caption">Учебный макет · «Компания Пример» · действия не отправляются в Битрикс24</p>
+    <ol class="osk-chat-steps" aria-label="Шаги макета">
+      <li><button type="button" data-osk-chat-jump="0" aria-current="step">1. Карточка</button></li>
+      <li><button type="button" data-osk-chat-jump="1">2. Участники</button></li>
+      <li><button type="button" data-osk-chat-jump="2">3. Приглашение</button></li>
+    </ol>
+    <div class="osk-chat-mock" data-osk-chat-screen>
+      <div class="osk-chat-bar"><span aria-hidden="true">▦</span> CRM / Компании</div>
+      <h6 tabindex="-1">Компания Пример</h6>
+      <div class="osk-chat-split">
+        <aside aria-label="Поля карточки"><b>Поля карточки</b><span>Ответственный: менеджер</span><span>Наблюдатели: по доступу</span></aside>
+        <div class="osk-chat-focus"><b>Таймлайн · история справа</b><span>Комментарий к карточке не заменяет внутренний чат.</span><button type="button" class="osk-chat-action" data-osk-chat-next="1">Пригласить к обсуждению <span aria-hidden="true">→</span></button></div>
+      </div>
+    </div>
+    <div class="osk-chat-mock" data-osk-chat-screen hidden>
+      <div class="osk-chat-bar"><span aria-hidden="true">▤</span> Мессенджер</div>
+      <h6 tabindex="-1">Обсуждение компании</h6>
+      <div class="osk-chat-focus"><b>Шапка чата</b><button type="button" class="osk-chat-action" data-osk-chat-members-toggle aria-expanded="false" aria-controls="osk-chat-members"><span class="osk-chat-avatars" aria-hidden="true"><i>М</i></span> Открыть список участников</button><div id="osk-chat-members" hidden><p>Участники: ответственный менеджер.</p><button type="button" class="osk-chat-action" data-osk-chat-next="2">＋ Добавить участника</button></div><span>В реальном чате нажми на аватарки в шапке, затем на «Добавить».</span></div>
+    </div>
+    <div class="osk-chat-mock" data-osk-chat-screen hidden>
+      <div class="osk-chat-bar"><span aria-hidden="true">+</span> Добавление участника</div>
+      <h6 tabindex="-1">Найди нужного сотрудника</h6>
+      <form class="osk-chat-focus" data-osk-chat-form>
+        <label><input type="checkbox" required> Руководитель отдела (учебный участник)</label>
+        <label><input type="checkbox"> Показывать историю</label>
+        <span>Если старые сообщения не нужны, оставь историю выключенной. Это не отменяет доступ наблюдателя к карточке.</span>
+        <button type="submit" class="osk-chat-action">Добавить в учебный чат</button>
+      </form>
+      <p data-osk-chat-result role="status"></p>
+    </div>
+  </div>
+  <details class="osk-chat-text">
+    <summary>Все шаги текстом, в том числе для телефона</summary>
+    <ol>
+      <li><b>Открой чат из карточки.</b> В правой части карточки (таймлайне) нажми «Пригласить к обсуждению». Это не «Пригласить в чат» для контакта клиента. Если обсуждение уже создано, открывай его из той же карточки. При создании чата ответственный и наблюдатели добавляются автоматически.</li>
+      <li><b>Открой список участников.</b> В шапке чата нажми на блок с аватарками, затем «Добавить» или значок человека с плюсом.</li>
+      <li><b>Подтверди приглашение.</b> Найди сотрудника по имени, проверь, что у него должен быть доступ к карточке, выбери показ истории только при необходимости и нажми кнопку добавления. Проверь, что коллега появился в списке.</li>
+    </ol>
+    <p><b>На телефоне:</b> в карточке компании открой меню «…» и выбери «Обсудить с коллегами». Если кнопки в твоём интерфейсе нет, проверь роль, права и тариф с администратором ОСК.</p>
+  </details>
+  <p class="osk-chat-sources"><a href="https://helpdesk.bitrix24.ru/open/18366156/" target="_blank" rel="noopener noreferrer">Битрикс24: карточка и наблюдатели</a> · <a href="https://helpdesk.bitrix24.ru/open/17373696" target="_blank" rel="noopener noreferrer">Битрикс24: участники чата</a></p>
+</section>
+
+<details class="osk-bitrix-choice">
     <summary>Самопроверка: комментарий или чат?</summary>
     <form id="osk-bitrix-form" hidden>
       <label>Клиент по телефону изменил требования к вводам муфты.<select aria-label="Клиент изменил требования" required data-correct="comment"><option value="">Выбери место записи</option><option value="comment">Комментарий в карточке компании или сделки</option><option value="company">Чат компании</option><option value="task">Чат задачи</option><option value="project">Чат проекта</option></select></label>
