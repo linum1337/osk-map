@@ -39,8 +39,13 @@
  <rect x="260" y="281" width="37" height="38" rx="5"/><rect x="764" y="281" width="37" height="38" rx="5"/>
  <rect x="310" y="292" width="28" height="18" rx="3"/><rect x="725" y="292" width="28" height="18" rx="3"/>
 </g>
-<path d="M299 302h43m379 0h41" fill="none" stroke="#e0e7e8" stroke-width="2"/>
+<path d="M300 298h24m414 1h24" stroke="#49606d" stroke-width="7" stroke-linecap="round"/>
+<path d="M302 298h20m418 1h20" stroke="#b3c2c8" stroke-width="2"/>
+<path d="M293 285q17-3 32 0m-32 31q17 3 32 0m410-31q17-3 32 0m-32 31q17 3 32 0" fill="none" stroke="#82999b" stroke-width="1.7"/>
 <use href="#screw" x="267" y="287"/><use href="#screw" x="289" y="312"/><use href="#screw" x="771" y="288"/><use href="#screw" x="794" y="311"/><use href="#screw" x="323" y="300"/><use href="#screw" x="738" y="300"/>
+<!-- External fastening bosses hold the shell halves; the continuous green ring seals the seam. -->
+<g fill="url(#sheath)" stroke="#294452" stroke-width="1.6"><path d="M221 248q12-22 35-32l11 12q-23 13-30 32z"/><path d="M792 228l11-12q23 10 35 32l-16 12q-7-19-30-32z"/></g>
+<use href="#screw" x="244" y="236"/><use href="#screw" x="815" y="236"/>
 <!-- Splice tray, guide tabs and splice holder -->
 <rect x="349" y="229" width="365" height="150" rx="38" fill="#314d5a" opacity=".7"/>
 <rect x="344" y="222" width="368" height="149" rx="37" fill="url(#tray)" stroke="#9eadae" stroke-width="3"/>

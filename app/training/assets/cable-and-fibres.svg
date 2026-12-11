@@ -1,28 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690"><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8" fill="none" stroke="#1959a6" stroke-width="1.6"/></marker><linearGradient id="body" x2="0" y2="1"><stop stop-color="#52677c"/><stop offset=".45" stop-color="#20394e"/><stop offset="1" stop-color="#10293f"/></linearGradient></defs><rect width="1200" height="690" rx="22" fill="#f5f8fd"/><g font-family="Arial, sans-serif" fill="#203248">
-<text x="54" y="62" font-size="32" font-weight="700">Кабель и волокно — разные части</text>
-<text x="54" y="99" font-size="21" fill="#58718b">Внутри одного кабеля может находиться несколько волокон</text>
-<path d="M115 258h395v170H115a45 85 0 0 1 0-170" fill="url(#body)"/>
-<ellipse cx="510" cy="343" rx="61" ry="85" fill="#6f8397" stroke="#213b50" stroke-width="7"/>
-<ellipse cx="510" cy="343" rx="43" ry="64" fill="#dce7f1"/>
-<ellipse cx="510" cy="343" rx="25" ry="44" fill="#f6f9fc"/>
-<g fill="none" stroke-width="7" stroke-linecap="round">
-<path d="M510 318C665 318 688 225 950 225" stroke="#2d72c1"/>
-<path d="M510 329C665 329 688 280 950 280" stroke="#d19b30"/>
-<path d="M510 340C665 340 700 335 950 335" stroke="#3d9975"/>
-<path d="M510 351C665 351 700 390 950 390" stroke="#aa68a0"/>
-<path d="M510 362C665 362 688 445 950 445" stroke="#db7256"/>
-</g>
-<text x="81" y="186" font-size="25" font-weight="700">Оболочка кабеля</text>
-<text x="81" y="216" font-size="20" fill="#58718b">наружная защита</text>
-<path d="M300 224v65" stroke="#1959a6" stroke-width="2.5" fill="none"/>
-<circle cx="300" cy="289" r="5" fill="#1959a6"/>
-<text x="710" y="159" font-size="25" font-weight="700">Оптические волокна</text>
-<text x="710" y="189" font-size="20" fill="#58718b">показаны в цветном покрытии</text>
-<path d="M1040 223h-45v223h45" fill="none" stroke="#1959a6" stroke-width="2.5"/>
-<path d="M958 198h64v25" fill="none" stroke="#1959a6" stroke-width="2.5"/>
-<rect x="45" y="515" width="535" height="100" rx="12" fill="white" stroke="#d2e0ef"/>
-<text x="70" y="554" font-size="24" font-weight="700">Кабель</text><text x="70" y="587" font-size="21">Общая конструкция с защитой</text>
-<rect x="605" y="515" width="550" height="100" rx="12" fill="white" stroke="#d2e0ef"/>
-<text x="630" y="554" font-size="24" font-weight="700">Волокно</text><text x="630" y="587" font-size="21">Тонкая стеклянная нить для сигнала</text>
-<text x="54" y="653" font-size="18" fill="#58718b">Учебная схема без масштаба. Состав защитных элементов зависит от конструкции кабеля.</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="550" viewBox="0 0 1120 550" role="img" aria-labelledby="heading detail">
+<title id="heading">Кабель, модуль и отдельное волокно</title><desc id="detail">Слева защитная оболочка оптического кабеля и одна трубка с несколькими волокнами. Справа увеличенный срез отдельного волокна, где различены сердцевина, стеклянная оболочка и цветное защитное покрытие.</desc><defs><linearGradient id="slate" x2="0" y2="1"><stop stop-color="#647883"/><stop offset=".22" stop-color="#435560"/><stop offset=".65" stop-color="#293b45"/><stop offset="1" stop-color="#182831"/></linearGradient><linearGradient id="steel" x2="0" y2="1"><stop stop-color="#edf0ec"/><stop offset=".36" stop-color="#b9c9cc"/><stop offset=".59" stop-color="#8f9fa4"/><stop offset="1" stop-color="#5a737f"/></linearGradient><linearGradient id="white" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c1d2d3"/></linearGradient><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#effaff" stop-opacity=".85"/><stop offset="1" stop-color="#8cb6c7" stop-opacity=".42"/></linearGradient><linearGradient id="surface" x2="0" y2="1"><stop stop-color="#f8fbfc"/><stop offset="1" stop-color="#e7eff3"/></linearGradient><pattern id="metal" width="12" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h12" stroke="#fff" opacity=".19"/></pattern><g id="bolt"><circle r="5" fill="#9eb0b6" stroke="#566e76" stroke-width="1"/><path d="M-2.5 0h5" stroke="#3b535d" stroke-width="1.2"/></g></defs>
+<rect width="1120" height="550" rx="21" fill="url(#surface)"/>
+<g font-family="system-ui,sans-serif" fill="#173347"><text x="36" y="41" font-size="14" font-weight="760" letter-spacing="2" fill="#1b627a">ОПТОВОЛОКНО · УВЕЛИЧЕННЫЙ ФРАГМЕНТ</text><text x="36" y="77" font-size="32" font-weight="760">Кабель, модуль и отдельное волокно</text>
+<ellipse cx="311" cy="324" rx="239" ry="17" fill="#73929b" opacity=".23"/>
+<path d="M75 199h253v114H75q-23-8-23-58 0-48 23-56z" fill="url(#slate)" stroke="#213947" stroke-width="2"/>
+<path d="M77 211h251" stroke="#a3b8c0" opacity=".4" stroke-width="3"/><text x="86" y="263" fill="#c6d6d9" font-size="15" letter-spacing="1">ОПТИЧЕСКИЙ КАБЕЛЬ</text>
+<ellipse cx="328" cy="256" rx="30" ry="57" fill="#263741" stroke="#65828e" stroke-width="2"/>
+<ellipse cx="334" cy="254" rx="20" ry="42" fill="#ad9d70"/><ellipse cx="339" cy="252" rx="15" ry="29" fill="#80bdb2"/>
+<path d="M340 231h176q7 1 7 21t-7 21H340Z" fill="#3a9188" stroke="#226b65" stroke-width="2"/>
+<path d="M344 233h171" stroke="#9cd2c7" stroke-width="2.5"/><ellipse cx="519" cy="252" rx="9" ry="20" fill="#a2cbbf" stroke="#31786c"/>
+<g fill="none" stroke-width="3.6" stroke-linecap="round"><path d="M519 245q60-22 115-28" stroke="#3b7ab1"/><path d="M520 252q58 0 117 2" stroke="#e29839"/><path d="M519 261q57 24 115 30" stroke="#9a547a"/></g>
+<path d="M638 217L748 159m-112 60 112 131" stroke="#7ea5b8" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="850" cy="257" r="115" fill="#eef5fa" stroke="#9fbccc" stroke-width="2"/>
+<circle cx="850" cy="257" r="87" fill="#6ba2c4" stroke="#397599" stroke-width="2"/>
+<circle cx="850" cy="257" r="61" fill="url(#glass)" stroke="#e4f6fb" stroke-width="3"/>
+<circle cx="850" cy="257" r="13" fill="#f3bf5b" stroke="#795b2f" stroke-width="2"/>
+<path d="M802 197q44-34 96 4" fill="none" stroke="#f6fbfc" opacity=".7" stroke-width="2"/>
+<g><path d="M163 157 L163 200" fill="none" stroke="#365c70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="124" r="11" fill="#176682"/><text x="74" y="128" text-anchor="middle" fill="white" font-size="12" font-weight="760">1</text><text x="94" y="131" font-size="18" font-weight="730">Кабель целиком</text><text x="94" y="152" font-size="14" fill="#3c596a">Оболочка и защитные элементы</text></g>
+<g><path d="M403 365 L437 271" fill="none" stroke="#365c70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="281" cy="384" r="11" fill="#176682"/><text x="281" y="388" text-anchor="middle" fill="white" font-size="12" font-weight="760">2</text><text x="301" y="391" font-size="18" font-weight="730">Оптический модуль</text><text x="301" y="412" font-size="14" fill="#3c596a">В трубке несколько волокон</text></g>
+<g><path d="M827 400 L850 271" fill="none" stroke="#365c70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="722" cy="416" r="11" fill="#176682"/><text x="722" y="420" text-anchor="middle" fill="white" font-size="12" font-weight="760">3</text><text x="742" y="423" font-size="18" font-weight="730">Одно волокно в разрезе</text><text x="742" y="444" font-size="14" fill="#3c596a">Свет идёт по стеклянной сердцевине</text></g>
+<path d="M910 222l70-30h88m-150 91 61 19h89" fill="none" stroke="#416777" stroke-width="1.8"/><text x="987" y="183" font-size="14" font-weight="650">Покрытие</text><text x="987" y="324" font-size="14" font-weight="650">Стеклянная</text><text x="987" y="342" font-size="14" font-weight="650">оболочка</text>
+<rect x="36" y="500" width="1048" height="30" rx="7" fill="#dbeaf0"/><text x="48" y="520" font-size="15" font-weight="640">Срез волокна увеличен, чтобы показать его слои. Цвет на волокне — это покрытие, а не цвет сигнала.</text></g></svg>
