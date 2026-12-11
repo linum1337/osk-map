@@ -12,3 +12,43 @@
 
 .training-route{margin:28px 0 10px;padding:20px 24px;border:1px solid #d0dfef;border-radius:10px;background:#eaf1fa}.training-route h2{margin:0 0 10px}.training-route p{color:#53677e}.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:28px 0}.course-grid .course-card{grid-template-columns:90px minmax(0,1fr);gap:20px;margin:0;padding:24px}.course-grid .course-card h2{font-size:26px}.course-grid .course-art{min-height:120px;align-self:start}.course-art svg{width:100%;height:auto}.course-grid .course-meta{display:block}.course-grid .course-meta li{margin-top:5px}.course-grid .course-card:first-child{grid-column:1/-1;grid-template-columns:170px minmax(0,1fr)}.course-grid .course-card:first-child .course-art{min-height:180px}.course-grid .course-card p{overflow-wrap:anywhere}
 @media(max-width:900px){.course-grid{grid-template-columns:1fr}.course-grid .course-card:first-child{grid-column:auto}}@media(max-width:500px){.course-grid .course-card,.course-grid .course-card:first-child{grid-template-columns:1fr;padding:20px}.course-grid .course-art,.course-grid .course-card:first-child .course-art{height:100px;min-height:100px;width:100%}.course-art svg{height:100px;width:100px}.training-route{padding:18px}.eyebrow{font-size:14px}}
+
+/* Newcomer path: make the first action and the result of each step easy to find. */
+.beginner-home .training-onboarding,.training-cheatsheet,.beginner-kit{
+  background:#fff;border:1px solid #ccdae2;border-radius:14px;padding:clamp(16px,3vw,27px);margin:18px 0 25px
+}
+.onboarding-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.onboarding-heading h2,.training-section-head h2,.beginner-kit h3{margin:0 0 5px}
+.onboarding-heading p,.training-section-head p{margin:3px 0;color:#486176}
+.onboarding-heading .eyebrow,.training-section-head .eyebrow,.beginner-click .eyebrow{color:#086a67;font-size:11px;font-weight:750}
+.osk-training .onboarding-primary{display:inline-flex;align-items:center;padding:9px 13px;background:#086a67;color:white;border:1px solid #086a67;border-radius:8px;font-weight:680;line-height:1.35;text-decoration:none}
+.osk-training .onboarding-primary:hover{background:#075653;text-decoration:none}
+.onboarding-steps{counter-reset:work-step;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0;list-style:none;margin:17px 0 0}
+.onboarding-steps li{counter-increment:work-step;background:#f1f8f6;border:1px solid #d5e8e4;border-radius:9px;padding:12px;min-width:0}
+.onboarding-steps li::before{content:counter(work-step,decimal-leading-zero);display:block;font-weight:750;font-size:.75rem;color:#086a67;margin-bottom:4px}
+.onboarding-steps b,.onboarding-steps span{display:block}
+.onboarding-steps span{color:#486176;font-size:.88rem;margin-top:3px;line-height:1.4}
+.training-week{margin:22px 0}
+.training-day,.training-first-case{border:1px solid #cbdce3;border-radius:10px;background:white;margin:8px 0}
+.training-day>summary,.training-first-case>summary{cursor:pointer;padding:12px 15px;font-weight:670;overflow-wrap:anywhere}
+.training-day summary span{color:#075653;margin-right:8px}
+.training-day>div{padding:0 15px 13px}
+.training-day p,.training-first-case p{margin:4px 0}
+.training-day a,.beginner-kit a{color:#075e5a;font-weight:650}
+.training-first-case{padding:0 12px 10px;background:#f6faf9}
+.training-cheatsheet ul,.beginner-kit ul{padding-inline-start:20px}
+.training-cheatsheet li,.beginner-kit li{margin:5px 0}
+.beginner-kit{margin-top:12px}
+.beginner-kit .practice{margin:17px 0 0}
+.beginner-click{background:#e8f4f1;border-left:3px solid #086a67;border-radius:0 8px 8px 0;padding:10px 13px;margin:12px 0 19px}
+.beginner-click p{margin:1px 0}
+.training-home .course-grid{margin-top:14px}
+@media(max-width:900px){.onboarding-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.onboarding-steps{grid-template-columns:1fr}.training-day>summary,.training-day>div{padding-inline:10px}}
+.beginner-priority a{color:#075e5a;font-weight:650}
+.beginner-priority li{margin:6px 0}
+.course-outline>summary{display:none}
+@media(max-width:760px){
+  .course-outline>summary{display:list-item;padding:8px 0;color:#075e5a;cursor:pointer;font-weight:680}
+  .course-outline[open]>summary{margin-bottom:8px}
+}
