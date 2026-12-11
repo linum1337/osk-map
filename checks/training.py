@@ -64,19 +64,25 @@ with tempfile.TemporaryDirectory() as tmp:
   picture=handbook['image']['src']
   assert handbook['image']['alt']
   if slug=='optical-cable':
-   assert picture=='/references/images/incab-dpt.png' and handbook['image']['specification']
+   assert picture=='/training/assets/material-courses/incab-dpt-p-spec-cutaway.png' and handbook['image']['specification']
    database=client.get('/references/cables.json',headers=admin).json
    pictures={im['src']:im for im in database['images'].values()}
    groups={group['id'] for group in database['groups']}
    types=course['cableTypes']
-   assert len(types['items'])==len(types['cutaway'])==7 and len(types['exercise'])==3
+   assert len(types['items'])==7 and len(types['cutaway'])==8 and len(types['exercise'])==3
    assert len({t['id'] for t in types['items']})==7
    for cable in types['items']:
     assert cable['group'] in groups and cable['where'] and cable['look'] and cable['ask'] and cable['trap']
     assert urlsplit(cable['sourceUrl']).hostname=='incab.ru'
     if (image:=cable['image']):
-     reference=pictures[image['src']]
-     assert image['sourceUrl']==reference['sourcePage'] and image['originalUrl']==reference['original']
+     if cable['id']=='self':
+      assert image['src']==picture and image['originalUrl']==picture
+      assert urlsplit(image['specification']).hostname=='incab.ru'
+      assert client.get(picture).status_code==401
+      assert client.get(picture,headers=basic('Training manager','training-fixture-pw')).status_code==403
+     else:
+      reference=pictures[image['src']]
+      assert image['sourceUrl']==reference['sourcePage'] and image['originalUrl']==reference['original']
      assert client.get(image['src'],headers=admin).mimetype=='image/png'
     else:
      assert urlsplit(cable['specification']).hostname=='incab.ru'
