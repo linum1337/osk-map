@@ -1,0 +1,16 @@
+const {sections,sectionKey,allowed}=require('../app/portal-nav.js');
+const assert=require('node:assert/strict');
+const routes=sections.flatMap(([,links])=>links);
+assert.equal(new Set(routes.map(x=>x[0])).size,routes.length);
+assert.equal(sectionKey('/'), 'home');
+assert.equal(sectionKey('/','#industry-news'), 'news');
+assert.equal(sectionKey('/admin/','#news'), 'administration');
+assert.equal(sectionKey('/admin/manager-desk/','#digests'), 'manager-desk');
+assert.equal(sectionKey('/companies/training/optical-cable/'), 'training');
+assert.equal(sectionKey('/warehouse/'), 'warehouse');
+assert.equal(sectionKey('/references/hardware/'), 'references');
+assert.equal(allowed({role:'manager',permissions:{administration:true}},'manager-desk'),false);
+assert.equal(allowed({role:'admin',permissions:{administration:true}},'manager-desk'),true);
+const warehouse={role:'warehouse',permissions:{warehouse:true}};
+assert.deepEqual(routes.filter(([key])=>allowed(warehouse,key)).map(([key])=>key),['warehouse']);
+console.log('PASS: navigation paths, known sections, manager-desk and warehouse scopes');

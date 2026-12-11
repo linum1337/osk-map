@@ -1,12 +1,21 @@
-const user=window.CURRENT_USER;document.getElementById('portal-account').textContent=user.login+' · '+(user.role==='admin'?'Администратор':'Менеджер');document.getElementById('portal-rights').textContent=user.canExport?'Выгрузки доступны':'Выгрузки недоступны';
-const switchUser=document.createElement('a');switchUser.href='/login';switchUser.textContent='Сменить пользователя';switchUser.style.cssText='display:block;margin-top:5px;color:#1959a6;font-size:12px';document.getElementById('portal-account').append(switchUser);
-
-if(user.permissions?.administration){const a=document.createElement('a');a.className='portal-card';a.id='admin-card';a.href='/admin/';a.innerHTML='<span class="card-icon" aria-hidden="true">⚙</span><span class="card-label">УПРАВЛЕНИЕ САЙТОМ</span><h2>Администрирование</h2><p>Пользователи, доступы, загрузка данных, копии сайта и журнал действий.</p><span class="open-section">Открыть управление →</span>';document.querySelector('.portal-cards').append(a)}
-
-if(user.permissions?.training){const a=document.createElement('a');a.className='portal-card';a.id='training-card';a.href='/training/';a.innerHTML='<span class="card-label">РАЗВИТИЕ ПРОДАЖ</span><h2>Обучение</h2><p>Оптический кабель: продукт, подбор, продажи в России и проверка знаний.</p><span class="open-section">Открыть обучение</span>';document.querySelector('.portal-cards').append(a)}
-
-if(user.permissions?.references){const a=document.createElement('a');a.className='portal-card';a.id='references-card';a.href='/references/';a.innerHTML='<span class="card-label">ЗНАНИЕ ПРОДУКТА</span><h2>Справочные материалы</h2><p>Аналоги оптического кабеля России и Беларуси: конструкции, отличия, сравнение и заводские источники.</p><span class="open-section">Открыть справочник</span>';document.querySelector('.portal-cards').append(a)}
-
-for(const a of document.querySelectorAll('.portal-card[href],a[href="/requests/"]')){const key=a.getAttribute("href").split("/")[1];if(key&&key!=="admin"&&!user.permissions?.[key])a.hidden=true}
-
-if(user.permissions?.competitors){const a=document.createElement('a');a.className='portal-card';a.id='competitors-card';a.href='/competitors/';a.innerHTML='<span class="card-label">РЫНОК</span><h2>Продукция и цены конкурентов</h2><p>Товары для сетей связи, характеристики, виды цен и история изменений.</p><span class="open-section">Открыть сравнение</span>';document.querySelector('.portal-cards').append(a)}
+(() => {
+  'use strict';
+  const user = window.CURRENT_USER;
+  if (!user) return;
+  const labels = {admin:'Администратор', manager:'Менеджер', warehouse:'Склад'};
+  const account = document.getElementById('portal-account');
+  if (account) {
+    account.textContent = [user.login, labels[user.role]].filter(Boolean).join(' · ');
+    account.hidden = false;
+  }
+  const exportLabel = document.getElementById('portal-rights');
+  if (exportLabel && user.canExport) {
+    exportLabel.textContent = 'Выгрузки доступны';
+    exportLabel.hidden = false;
+  }
+  for (const section of document.querySelectorAll('.portal-group')) {
+    const cards = [...section.querySelectorAll('.portal-card')];
+    section.hidden = !cards.some(card => !card.hidden && !card.hasAttribute('data-access-denied') &&
+      (!card.dataset.permission || user.permissions?.[card.dataset.permission]));
+  }
+})();

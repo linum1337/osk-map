@@ -1,5 +1,95 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ОСК · Рабочее пространство</title><link rel="stylesheet" href="/portal.css"><link rel="stylesheet" href="/news.css"></head><body><header class="portal-header"><a href="/" aria-label="Главная страница портала"><img src="/assets/osk-logo.png" alt="OSK group" width="145" height="46"></a><div id="portal-account"></div></header><main class="portal-layout"><div class="portal-workspace"><div class="eyebrow">ЕДИНОЕ РАБОЧЕЕ ПРОСТРАНСТВО</div><h1>С чего начнём?</h1><p class="intro">Выберите направление для работы с картами, компаниями и контактами.</p><div class="portal-cards">
-<a class="portal-card" href="/transport/"><span class="card-icon" aria-hidden="true">↗</span><span class="card-label">ЛОГИСТИКА</span><h2>Транспортные компании</h2><p>Терминалы по России, поиск адресов и маршрутов, сравнение стоимости перевозки.</p><span class="open-section">Открыть карту <span aria-hidden="true">→</span></span></a>
-<a class="portal-card" href="/suppliers/"><span class="card-icon" aria-hidden="true">▦</span><span class="card-label">СНАБЖЕНИЕ</span><h2>Поставщики</h2><p>Материалы для сетей связи, офисы и склады, филиальные сети, сайты и контакты.</p><span class="open-section">Найти поставщика <span aria-hidden="true">→</span></span></a>
-<a class="portal-card" href="/companies/"><span class="card-icon" aria-hidden="true">◎</span><span class="card-label">КЛИЕНТСКАЯ БАЗА</span><h2>Компании и таблица</h2><p>Карта компаний связи и строительства сетей, менеджеры, сверка с Битрикс24 и общие заметки.</p><span class="open-section">Перейти к работе <span aria-hidden="true">→</span></span></a>
-<a class="portal-card" href="/warehouse/"><span class="card-icon" aria-hidden="true">▤</span><span class="card-label">СКЛАД</span><h2>Склад Краснодар</h2><p>Свободный кабель, резервы, продажи и история изменений.</p><span class="open-section">Открыть склад →</span></a></div><p><a href="/requests/" style="color:#1959a6">Запрос в головной офис →</a></p><div class="portal-bottom"><span>Общий вход для всех разделов</span><span id="portal-rights">Проверка прав…</span></div></div><aside id="industry-news" class="industry-news" data-permission="news" aria-labelledby="industry-news-title"><div class="news-heading"><h2 id="industry-news-title">Новости отрасли</h2></div><div id="news-list" class="news-grid"></div><p id="news-status" class="news-status" role="status"></p><button id="news-more" class="news-more" hidden>Показать ещё</button></aside></main><footer>OSK group · Внутренний рабочий портал</footer><script src="/access.js"></script><script src="/portal-home.js"></script><script src="/news-view.js"></script><script src="/news-home.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ОСК · Рабочий портал</title>
+  <link rel="stylesheet" href="/portal.css">
+  <link rel="stylesheet" href="/news.css">
+  <link rel="stylesheet" href="/portal-nav.css">
+</head>
+<body class="portal-home">
+<a class="portal-skip" href="#workspace-sections">К рабочим разделам</a>
+<main class="portal-layout">
+  <header class="portal-hero">
+    <div>
+      <p class="portal-kicker"><span aria-hidden="true"></span> ОСК GROUP / ВНУТРЕННИЙ ПОРТАЛ</p>
+      <h1>Рабочее пространство</h1>
+      <p class="portal-lead">Клиенты, склад и справочники команды ОСК.</p>
+    </div>
+    <div id="portal-account" class="portal-identity" hidden></div>
+  </header>
+  <div class="portal-workspace" id="workspace-sections" tabindex="-1">
+    <section class="portal-group" id="portal-sales" aria-labelledby="portal-sales-title">
+      <div class="portal-group-head"><p class="portal-index">01</p><h2 id="portal-sales-title">Продажи</h2></div>
+      <div class="portal-cards">
+        <!-- OWNER_DESK -->
+        <a class="portal-card" href="/companies/" data-permission="companies">
+          <span class="card-label">КЛИЕНТСКАЯ БАЗА</span><h3>Компании и таблица</h3>
+          <p>Карта компаний, ответственные и сверка с Битрикс24.</p><span class="open-section">Открыть <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="portal-card" href="/requests/" data-permission="requests">
+          <span class="card-label">СОГЛАСОВАНИЯ</span><h3>Запрос в головной офис</h3>
+          <p>Создать запрос из карточки клиента и проверить его статус.</p><span class="open-section">Открыть <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="portal-card" id="competitors-card" href="/competitors/" data-permission="competitors">
+          <span class="card-label">РЫНОК</span><h3>Продукция и цены конкурентов</h3>
+          <p>Товары для сетей связи, характеристики и история цен.</p><span class="open-section">Сравнить <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+    <section class="portal-group" aria-labelledby="portal-logistics-title">
+      <div class="portal-group-head"><p class="portal-index">02</p><h2 id="portal-logistics-title">Снабжение и логистика</h2></div>
+      <div class="portal-cards">
+        <a class="portal-card" href="/warehouse/" data-permission="warehouse">
+          <span class="card-label">СКЛАД</span><h3>Склад Краснодар</h3>
+          <p>Свободные остатки кабеля, катушки и резервы.</p><span class="open-section">К остаткам <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="portal-card" href="/suppliers/" data-permission="suppliers">
+          <span class="card-label">СНАБЖЕНИЕ</span><h3>Поставщики</h3>
+          <p>Производители, офисы, склады и контакты поставщиков.</p><span class="open-section">Найти поставщика <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="portal-card" href="/transport/" data-permission="transport">
+          <span class="card-label">ПЕРЕВОЗКИ</span><h3>Транспортные компании</h3>
+          <p>Терминалы, маршруты и сравнение стоимости доставки.</p><span class="open-section">К перевозкам <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+    <section class="portal-group" aria-labelledby="portal-knowledge-title">
+      <div class="portal-group-head"><p class="portal-index">03</p><h2 id="portal-knowledge-title">Знания</h2></div>
+      <div class="portal-cards">
+        <a class="portal-card" id="references-card" href="/references/" data-permission="references">
+          <span class="card-label">КАТАЛОГИ</span><h3>Справочные материалы</h3>
+          <p>Кабель, муфты и арматура: конструкции, характеристики и аналоги.</p><span class="open-section">К справочникам <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="portal-card" id="training-card" href="/training/" data-permission="training">
+          <span class="card-label">ОБУЧЕНИЕ</span><h3>Курсы для команды</h3>
+          <p>Продукты, подбор для клиента и проверка знаний.</p><span class="open-section">К курсам <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+    <section class="portal-group" aria-labelledby="portal-admin-title">
+      <div class="portal-group-head"><p class="portal-index">04</p><h2 id="portal-admin-title">Управление порталом</h2></div>
+      <div class="portal-cards">
+        <a class="portal-card" id="admin-card" href="/admin/" data-permission="administration">
+          <span class="card-label">НАСТРОЙКИ</span><h3>Администрирование</h3>
+          <p>Пользователи, доступы, импорт и резервные копии.</p><span class="open-section">К настройкам <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+  </div>
+  <aside id="industry-news" class="industry-news" data-permission="news" aria-labelledby="industry-news-title">
+    <div class="news-heading">
+      <p class="portal-kicker"><span aria-hidden="true"></span> РЫНОК СВЯЗИ</p>
+      <h2 id="industry-news-title">Новости отрасли</h2>
+    </div>
+    <div id="news-list" class="news-grid"></div>
+    <p id="news-status" class="news-status" role="status"></p>
+    <button id="news-more" class="news-more" hidden>Показать ещё</button>
+  </aside>
+</main>
+<footer class="portal-footer"><span>ОСК Group · Рабочий портал</span><span id="portal-rights" hidden></span></footer>
+<script src="/portal-nav.js" defer></script><script src="/portal-home.js" defer></script>
+<script src="/news-view.js" defer></script><script src="/news-home.js" defer></script>
+</body>
+</html>
