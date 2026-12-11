@@ -126,3 +126,46 @@
 .course-example-source{margin:8px 0 0;color:#425772;font-size:.86rem}
 
 .course-lesson-outline{margin:12px 0;padding:8px 11px;background:#f4f8fc;border:1px solid #d6e5f1;border-radius:8px}.course-lesson-outline>summary{cursor:pointer;color:#174e73;font-weight:690}.course-lesson-outline ol{margin:7px 0;padding-inline-start:24px}.course-lesson-outline li+li{margin-top:4px}.course-lesson-outline button{padding:1px 3px;border:0;text-align:left;background:transparent;text-decoration:underline;text-underline-offset:.2em;color:#174e73;line-height:1.4}.course-lesson-blocks h3{scroll-margin-top:68px}
+
+/* Обучение: отдельный экран на раздел, одна тема на шаг урока. */
+.training-screen{min-width:0}
+.training-screen :is([id],h2,h3,h4,h5,summary){scroll-margin-top:78px}
+.training-panel-heading{margin:0 0 16px}
+.training-panel-heading h2{color:#183e59;margin:4px 0 6px}
+.training-dashboard,.training-screen[data-training-screen="bitrix"]{padding:clamp(16px,2.4vw,27px);border:1px solid #d6e5f1;border-radius:16px;background:#fff}
+.training-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.training-tile{display:grid;grid-template-rows:auto auto 1fr;gap:6px;min-height:145px;padding:15px 16px;border:1px solid #c9dcea;border-radius:12px;background:#f4f9fd;color:#173b56;text-decoration:none}
+.training-tile:hover{border-color:#6b9dbc;background:#edf6fb}
+.training-tile span{font-size:.73rem;letter-spacing:.07em;color:#3e627c;font-weight:750}
+.training-tile strong{font-size:clamp(1rem,1.7vw,1.23rem);line-height:1.3}
+.training-tile small{font-size:.9rem;line-height:1.45;color:#425c70}
+.training-dashboard-links,.training-next{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px}
+.training-dashboard-links a,.training-next a{color:#1b537a;font-weight:690;text-underline-offset:.2em}
+.training-start-background{border:1px solid #d6e5f1;padding:9px 13px;border-radius:10px;background:#fff}
+.training-start-background>summary{cursor:pointer;font-weight:680}
+.training-context-link{margin:12px 0;padding:8px 11px;background:#edf5fb;border-left:3px solid #5b86a9;border-radius:4px;color:#213e56;font-size:.92rem}
+.training-body .net-head a{color:inherit;text-underline-offset:.22em}
+.training-screen[data-training-screen="courses"] .course-card:first-child{grid-column:auto}
+.training-screen[data-training-screen="courses"] .course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.training-screen[data-training-screen="courses"] .course-card{display:flex;flex-direction:column;gap:9px;padding:16px}
+.training-screen[data-training-screen="courses"] .course-card .course-art{height:92px;min-height:92px;width:100%}
+.training-screen[data-training-screen="courses"] .course-card h2{font-size:1.18rem;line-height:1.25}
+.training-screen[data-training-screen="courses"] .course-meta{display:flex;gap:3px 11px;margin:6px 0}
+.lesson-workspace{border:1px solid #d6e5f1;border-radius:12px;background:#f8fbfd;min-width:0;overflow:hidden}
+.lesson-modes{display:flex;flex-wrap:wrap;gap:5px;padding:8px 9px;border-bottom:1px solid #d6e5f1;background:#edf5fb;scroll-margin-top:62px}
+.lesson-modes button,.lesson-topic-pager button{padding:7px 10px;font-weight:660;font-size:.875rem;line-height:1.3;border-radius:7px}
+.lesson-modes button[aria-pressed=true]{color:white;background:#1a577d;border-color:#1a577d}
+.lesson-workspace-panel{padding:clamp(12px,2vw,20px);min-width:0}
+.lesson-topic-picker{display:grid;gap:4px;margin-bottom:12px;max-width:100%;font-size:.9rem}
+.lesson-topic-picker label{color:#405a6e;font-weight:700}
+.lesson-topic-picker select{width:100%;min-width:0;font:inherit;color:#223a52;padding:6px 8px;background:white;border:1px solid #b8c9dc;border-radius:6px}
+.lesson-topic-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #d6e5f1}
+.lesson-topic-count{color:#425772;font-weight:650;font-size:.87rem}
+.lesson-workspace-panel .course-lesson-blocks>section+section{padding-top:0;margin-top:0;border-top:0}
+.lesson-workspace-panel .practice{margin:0}
+@media(max-width:760px){
+  .training-screen :is([id],h2,h3,h4,h5,summary){scroll-margin-top:108px}
+  .training-dashboard-grid,.training-screen[data-training-screen="courses"] .course-grid{grid-template-columns:minmax(0,1fr)}
+  .training-tile{min-height:104px}
+  .lesson-modes button,.lesson-topic-pager button{min-height:40px}
+}

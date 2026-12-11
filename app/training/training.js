@@ -476,7 +476,7 @@
       steps,
       makeElement('p', 'Проверь себя: ' + x.check, 'course-check-question'),
       check,
-      makeLink('#' + data.visualLesson, 'Перейти к уроку с этой схемой', 'course-example-next'),
+      makeLink('#' + data.visualLesson + '/diagram', 'Открыть схему в уроке', 'course-example-next'),
     );
     const refs = Object.keys(course.sources).filter((key) => /^handbook[0-9]+$/.test(key));
     if (refs.length) {
@@ -662,7 +662,7 @@
   }
 
   // Урок: материал, практическое задание, отметка о прохождении и переходы.
-  function renderLessonPage(l) {
+  function renderLessonPage(l, requestedPart = '') {
     const i = course.lessons.indexOf(l);
     lessonContent.append(
       makeElement(
@@ -681,32 +681,106 @@
       );
       lessonContent.append(result);
     }
-    if (l.id === course.handbook?.visualLesson) lessonContent.append(makeIllustration(course.handbook.image));
+    // Один материал за раз: сохраняем адрес урока и состояние, меняем только видимую часть.
+    const desk = makeElement('div', undefined, 'lesson-workspace');
+    const modes = makeElement('div', undefined, 'lesson-modes');
+    modes.setAttribute('role', 'group');
+    modes.setAttribute('aria-label', 'Части урока');
+    const activePanels = [];
+
+    function openPart(key, moveFocus = false) {
+      closeTooltip();
+      for (const [partKey, button, panel] of activePanels) {
+        const active = partKey === key;
+        button.setAttribute('aria-pressed', String(active));
+        panel.hidden = !active;
+        if (active && moveFocus) {
+          panel.tabIndex = -1;
+          panel.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    function addPart(key, caption) {
+      const button = makeElement('button', caption);
+      button.type = 'button';
+      button.setAttribute('aria-controls', 'lesson-part-' + key);
+      const panel = makeElement('section', undefined, 'lesson-workspace-panel');
+      panel.id = 'lesson-part-' + key;
+      panel.setAttribute('aria-label', caption);
+      button.addEventListener('click', () => openPart(key, true));
+      activePanels.push([key, button, panel]);
+      modes.append(button);
+      return panel;
+    }
+
+    const theory = addPart('material', 'Разбор');
     const material = makeElement('div', undefined, 'course-lesson-blocks');
     appendMaterialBlocks(l.blocks, material);
-    if (l.blocks.length > 3) {
-      const outline = makeElement('details', undefined, 'course-lesson-outline');
-      outline.append(makeElement('summary', 'Что в этом уроке'));
-      const items = makeElement('ol');
-      [...material.children].forEach((section, k) => {
-        const item = makeElement('li'),
-          button = makeElement('button', l.blocks[k].title),
-          heading = section.querySelector('h3');
-        button.type = 'button';
-        button.addEventListener('click', () => {
-          heading.tabIndex = -1;
-          heading.focus({ preventScroll: true });
-          heading.scrollIntoView({ block: 'start' });
-        });
-        item.append(button);
-        items.append(item);
-      });
-      outline.append(items);
-      lessonContent.append(outline);
+    const topics = [...material.children];
+    const topicPicker = makeElement('select');
+    topicPicker.id = 'lesson-topic-picker';
+    l.blocks.forEach((block, index) => {
+      const option = makeElement('option', (index + 1) + '. ' + block.title);
+      option.value = String(index);
+      topicPicker.append(option);
+    });
+
+    const topicLabel = makeElement('label', 'Тема в уроке');
+    topicLabel.htmlFor = topicPicker.id;
+    const topicControls = makeElement('div', undefined, 'lesson-topic-picker');
+    topicControls.append(topicLabel, topicPicker);
+    const topicPager = makeElement('div', undefined, 'lesson-topic-pager');
+    const backTopic = makeElement('button', '← Предыдущая тема');
+    const nextTopic = makeElement('button', 'Следующая тема →');
+    backTopic.type = nextTopic.type = 'button';
+    const topicCount = makeElement('span', undefined, 'lesson-topic-count');
+    topicCount.setAttribute('role', 'status');
+    topicPager.append(backTopic, topicCount, nextTopic);
+    let activeTopic = 0;
+    function openTopic(index, focusHeading = false) {
+      if (!Number.isInteger(index) || index < 0 || index >= topics.length) return;
+      closeTooltip();
+      activeTopic = index;
+      topics.forEach((topic, number) => { topic.hidden = number !== index; });
+      topicPicker.value = String(index);
+      topicCount.textContent = 'Тема ' + (index + 1) + ' из ' + topics.length;
+      backTopic.disabled = index === 0;
+      nextTopic.textContent = index === topics.length - 1 ? 'К заданию →' : 'Следующая тема →';
+      if (focusHeading) {
+        const heading = topics[index].querySelector('h3');
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView({ block: 'start' });
+      }
     }
-    lessonContent.append(material);
-    appendPractice(l.practice);
-    if (l.sources.length) appendSources(l.sources);
+    topicPicker.addEventListener('change', () => openTopic(Number(topicPicker.value)));
+    backTopic.addEventListener('click', () => openTopic(activeTopic - 1, true));
+    nextTopic.addEventListener('click', () => {
+      if (activeTopic < topics.length - 1) openTopic(activeTopic + 1, true);
+      else {
+        openPart('practice', true);
+        modes.scrollIntoView({ block: 'start' });
+      }
+    });
+    theory.append(topicControls, material, topicPager);
+    openTopic(0);
+
+    if (l.id === course.handbook?.visualLesson) {
+      const illustration = addPart('diagram', 'Схема');
+      illustration.append(makeIllustration(course.handbook.image));
+    }
+    const exercise = addPart('practice', 'Задание');
+    appendPractice(l.practice, exercise);
+    if (l.sources.length) {
+      const references = addPart('sources', 'Источники');
+      appendSources(l.sources, references);
+    }
+    for (const topic of topics) decorateTerms(topic);
+    decorateTerms(exercise);
+    desk.append(modes, ...activePanels.map((entry) => entry[2]));
+    lessonContent.append(desk);
+    openPart(activePanels.some(([key]) => key === requestedPart) ? requestedPart : 'material');
     const footer = makeElement('footer', undefined, 'lesson-footer'),
       label = makeElement('label', undefined, 'completion'),
       check = makeElement('input');
@@ -838,7 +912,7 @@
 
   // Маршрут курса хранится в якоре URL: ссылка на урок остаётся пригодной для отправки.
   function renderSectionFromUrl(scroll = false) {
-    let id = location.hash.slice(1);
+    let [id, requestedPart] = location.hash.slice(1).split('/');
     const lessonItem = course.lessons.find((l) => l.id === id);
     if (!lessonItem && !['quiz', 'glossary', 'sources', 'cases', 'memos'].includes(id))
       id = beginnerGuide || course.handbook ? 'start' : course.lessons[0].id;
@@ -879,8 +953,8 @@
         ),
       );
       appendSources(Object.keys(course.sources));
-    } else renderLessonPage(course.lessons.find((l) => l.id === id));
-    if (!['quiz', 'glossary', 'sources'].includes(id)) decorateTerms(lessonContent);
+    } else renderLessonPage(course.lessons.find((l) => l.id === id), requestedPart);
+    if (!lessonItem && !['quiz', 'glossary', 'sources'].includes(id)) decorateTerms(lessonContent);
     renderCourseNavigation();
     document.title =
       (course.lessons.find((l) => l.id === id)?.title ||
