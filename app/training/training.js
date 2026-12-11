@@ -345,6 +345,10 @@
     figure.append(img, caption);
     return figure;
   }
+  function makeIllustrations(data) {
+    return data.preceding ? [makeIllustration(data.preceding), makeIllustration(data)] : [makeIllustration(data)];
+  }
+
   function externalLink(url, text, className) {
     const link = makeLink(url, text, className);
     link.target = '_blank';
@@ -476,10 +480,10 @@
     );
     top.append(actions);
     lessonContent.append(top);
-    const picture = makeIllustration(data.image);
-    picture.classList.add('course-handbook-picture');
-    picture.querySelector('img').loading = 'eager';
-    lessonContent.append(picture);
+    const pictures = makeIllustrations(data.image);
+    pictures.forEach((picture) => picture.classList.add('course-handbook-picture'));
+    pictures[0].querySelector('img').loading = 'eager';
+    lessonContent.append(...pictures);
     const checkpoints = makeElement('section', undefined, 'course-checkpoints');
     checkpoints.append(makeElement('h3', 'Чему научишься'));
     const goals = makeElement('ol');
@@ -621,7 +625,7 @@
       makeElement('div', 'ПРИМЕР ' + (currentIndex + 1) + ' ИЗ ' + data.items.length + ' · ИНКАБ', 'lesson-kicker'),
       makeElement('h3', type.title + ' · ' + type.mark),
     );
-    if (type.image) card.append(makeIllustration(type.image));
+    if (type.image) card.append(...makeIllustrations(type.image));
     for (const [label, value] of [
       ['Где применяют', type.where], ['Как устроен', type.look],
       ['Что спросить у клиента', type.ask], ['Типичная ошибка', type.trap],
@@ -890,7 +894,7 @@
 
     if (l.id === course.handbook?.visualLesson) {
       const illustration = addPart('diagram', 'Схема');
-      illustration.append(makeIllustration(course.handbook.image));
+      illustration.append(...makeIllustrations(course.handbook.image));
     }
     const exercise = addPart('practice', 'Задание');
     appendPractice(l.practice, exercise);

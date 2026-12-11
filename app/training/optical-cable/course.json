@@ -2050,7 +2050,15 @@
       "credit": "Инкаб · Спецификация № 0346-008769, стр. 1 от 07.11.2025.",
       "sourceUrl": "https://incab.ru/optical-cable/in-air/dpt/",
       "originalUrl": "/training/assets/material-courses/incab-dpt-p-spec-cutaway.png",
-      "specification": "https://incab.ru/wp-content/uploads/2025/11/0346-008769-speczifikacziya-dpt-p-1.pdf#page=1"
+      "specification": "https://incab.ru/wp-content/uploads/2025/11/0346-008769-speczifikacziya-dpt-p-1.pdf#page=1",
+      "preceding": {
+        "src": "/references/images/incab-dpt.png",
+        "alt": "Заводская иллюстрация ДПТ: кабель с раскрытыми слоями и оптическими модулями.",
+        "caption": "Конструкция самонесущего кабеля ДПТ. Ниже — поперечный разрез конкретного исполнения ДПТ-П.",
+        "credit": "Иллюстрация производителя: ООО «Инкаб».",
+        "sourceUrl": "https://incab.ru/optical-cable/in-air/dpt/",
+        "originalUrl": "https://incab.ru/wp-content/uploads/2018/02/dpt.png"
+      }
     }
   },
   "cableTypes": {
@@ -2066,7 +2074,15 @@
           "credit": "Инкаб · Спецификация № 0346-008769, стр. 1 от 07.11.2025.",
           "sourceUrl": "https://incab.ru/optical-cable/in-air/dpt/",
           "originalUrl": "/training/assets/material-courses/incab-dpt-p-spec-cutaway.png",
-          "specification": "https://incab.ru/wp-content/uploads/2025/11/0346-008769-speczifikacziya-dpt-p-1.pdf#page=1"
+          "specification": "https://incab.ru/wp-content/uploads/2025/11/0346-008769-speczifikacziya-dpt-p-1.pdf#page=1",
+          "preceding": {
+            "src": "/references/images/incab-dpt.png",
+            "alt": "Заводская иллюстрация ДПТ: кабель с раскрытыми слоями и оптическими модулями.",
+            "caption": "Конструкция самонесущего кабеля ДПТ. Ниже — поперечный разрез конкретного исполнения ДПТ-П.",
+            "credit": "Иллюстрация производителя: ООО «Инкаб».",
+            "sourceUrl": "https://incab.ru/optical-cable/in-air/dpt/",
+            "originalUrl": "https://incab.ru/wp-content/uploads/2018/02/dpt.png"
+          }
         },
         "where": "Волоконно-оптическая линия между опорами: например, магистраль от узла связи до нового квартала.",
         "look": "В исполнении ДПТ-П стержень из стеклопластика находится в центре. Вокруг него скручены трубки с волокнами. Сердечник закрыт промежуточной полиэтиленовой оболочкой; над ней слой арамидных нитей, а снаружи ещё одна полиэтиленовая оболочка.",
