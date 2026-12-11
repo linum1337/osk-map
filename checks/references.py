@@ -129,7 +129,7 @@ with tempfile.TemporaryDirectory() as tmp:
  text=client.get('/login?next=/references/').get_data(as_text=True);csrf=re.search('name="csrf" value="([^\"]+)"',text)[1]
  response=client.post('/login',data={'next':'/references/','login':'admin','password':os.environ['APP_PASSWORD'],'csrf':csrf})
  assert response.status_code==303 and response.location=='/references/'
- assert 'references-card' in client.get('/portal-home.js').get_data(as_text=True)
+ assert 'id="references-card" href="/references/"' in client.get('/').get_data(as_text=True)
 print('PASS: admin+manager documents/data/aliases GET+HEAD; no-store; safe login return; RU/BY crosswalk integrity; aliases and construction distinctions')
 
 assert not any(e["id"]=="c1066" for e in data["entries"])

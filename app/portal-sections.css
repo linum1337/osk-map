@@ -1,0 +1,81 @@
+/* Shared visual layer. Module layouts, interaction states and permissions stay local. */
+:root {
+  --osk-ink:#132a3c;
+  --osk-muted:#486176;
+  --osk-canvas:#eef3f6;
+  --osk-paper:#fff;
+  --osk-line:#ccdae2;
+  --osk-navy:#0d2f47;
+  --osk-accent:#086a67;
+  --osk-accent-deep:#075653;
+  --osk-pale:#e2f2ef;
+  --osk-aqua:#81e0d0;
+  --osk-radius:11px;
+  --osk-hero-bg:linear-gradient(112deg,#0d3049 10%,#133d57 64%,#086462 125%);
+}
+body.osk-section{background:var(--osk-canvas);color:var(--osk-ink)}
+.osk-section :where(a,button,input,select,textarea,summary):focus-visible {
+  outline:2px solid var(--osk-accent);outline-offset:3px
+}
+.osk-section :where(a:not([class]),.link,.account a){color:var(--osk-accent-deep)}
+.osk-section :where(.eyebrow,.label,.kicker){color:var(--osk-accent);letter-spacing:.085em}
+.osk-section :is(.osk-hero,.login-card) h1{letter-spacing:-.032em}
+.osk-section .osk-hero{
+  position:relative;isolation:isolate;border-radius:17px;
+  background:var(--osk-hero-bg);color:var(--osk-paper);
+  padding:clamp(16px,2.4vw,27px) clamp(15px,3vw,32px);margin-bottom:18px
+}
+.osk-section .osk-hero::before{
+  content:"";position:absolute;inset:0 0 0 52%;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(133deg,transparent 0 42px,#d2faf321 43px 44px,transparent 45px 60px);
+  mask-image:linear-gradient(90deg,transparent,black)
+}
+.osk-section .osk-hero h1{font-size:clamp(24px,3.8vw,40px);line-height:1.13;margin:0 0 5px}
+.osk-section .osk-hero :is(p,.muted,.lead,.access-note){color:#e0edf3}
+.osk-section .osk-hero .eyebrow{color:var(--osk-aqua);font-size:11px;font-weight:760;margin:0 0 7px}
+.osk-section .osk-hero a{color:#effaf8}
+.osk-section .osk-hero :is(a,button,input):focus-visible{outline-color:var(--osk-aqua)}
+.osk-section :where(.osk-hero button,.osk-hero .secondary):not(.primary){background:white;color:var(--osk-accent-deep);border-color:#b3cbc9}
+.osk-section :is(.filters,.controls,.workspace:not(.osk-map .workspace),.table-wrap,.table-scroll,.course-card,.home-details,.progress-card,.lesson-content,.maker-card,.card,.panel,details.import,.cards article,dialog){
+  border-color:var(--osk-line);border-radius:var(--osk-radius)
+}
+.osk-section :is(.course-card,.maker-card,.card,.cards article,dialog){background-color:var(--osk-paper)}
+.osk-section :is(.course-card,a.card):hover{border-color:#64968f;box-shadow:0 3px 13px #17324714}
+.osk-section :is(.course-card,.maker-card) h2{color:var(--osk-ink)}
+.osk-section :is(.course-card b,.course-card .eyebrow){color:var(--osk-accent-deep)}
+.osk-section :where(input:not([type=checkbox],[type=radio]),select,textarea){accent-color:var(--osk-accent)}
+.osk-section :is(.primary,.tabs .active,.tabs button[aria-selected=true],button[aria-pressed=true]:not([class*=leaflet])):not(#portal-nav *){
+  background:var(--osk-accent);border-color:var(--osk-accent);color:white
+}
+.osk-section :is(.primary,.tabs .active,.tabs button[aria-selected=true]):hover{
+  background:var(--osk-accent-deep);border-color:var(--osk-accent-deep);color:white
+}
+.osk-section :is(.table-wrap,.table-scroll,.scroll,.crm-table) thead th{background-color:#e4edf1;color:var(--osk-ink)}
+.osk-section :is(.account,.meta,.muted):not(.osk-hero *){color:var(--osk-muted)}
+.osk-admin aside nav .active{background:var(--osk-pale);color:var(--osk-accent-deep)}
+.osk-admin >header,.osk-warehouse >header{border-color:var(--osk-line)}
+.osk-admin #refresh,.osk-warehouse #download-stock{align-self:center}
+.osk-manager >header{background:#fff;border-bottom:1px solid var(--osk-line);padding-block:10px}
+.osk-manager >header a{color:var(--osk-accent-deep)}
+.osk-manager #portal-nav{margin:0;flex-wrap:nowrap;align-items:center}
+.osk-manager .osk-hero .muted{margin:5px 0 0}
+.osk-competitors .osk-hero h1{margin-bottom:0}
+.osk-requests .osk-hero{margin:16px 24px}
+.osk-requests .tools{margin-top:12px}
+.osk-references .product-tabs{margin-top:20px}
+.osk-training .osk-hero .access-note{background:#123c54;color:#f2fafb;border-color:#76a9ae}
+.osk-training .course-grid .course-art{background:var(--osk-hero-bg);color:var(--osk-aqua)}
+.osk-map >header{
+  background:linear-gradient(105deg,#fff 60%,#e0f0ef 110%);border-color:var(--osk-line);color:var(--osk-ink)
+}
+.osk-map >header h1{color:var(--osk-ink);letter-spacing:-.025em}
+.osk-map >header :is(p,small,#headline){color:var(--osk-muted)}
+.osk-map >header :is(button,.export,a:not(.portal-logo-link)){border-color:#b2c8ce;color:var(--osk-accent-deep)}
+.osk-map :is(.filters,.controls,.network-panel,.folder-mapbar){background-color:#f6fafb;border-color:var(--osk-line)}
+.osk-map .card:is(:hover,.active){border-color:#74a79f}
+@media(max-width:700px){
+  .osk-section .osk-hero{border-radius:12px}
+  .osk-section .osk-hero>div{min-width:0;overflow-wrap:anywhere}
+  .osk-requests .osk-hero{margin-inline:12px}
+  .osk-requests .scroll{margin-inline:12px}
+}
