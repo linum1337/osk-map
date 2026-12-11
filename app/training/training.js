@@ -16,6 +16,7 @@
 
   // Каркас курса: уведомление и урок остаются в одной колонке, рядом с меню.
   const lessonContent = byId('lesson-content');
+  const continuous = lessonContent.closest('.course-page').dataset.layout === 'continuous';
   const pricePolicy = makeElement('aside', undefined, 'beginner-click');
   pricePolicy.setAttribute('aria-label', 'Правило согласования ОСК');
   pricePolicy.append(
@@ -205,7 +206,6 @@
   const sidebar = document.querySelector('.course-sidebar');
   const coursePage = sidebar.closest('.course-page');
   coursePage.classList.add('training-course-menu');
-  const continuous = coursePage.dataset.layout === 'continuous';
   if (!sidebar.querySelector('h2')) sidebar.prepend(makeElement('h2', 'Содержание курса'));
   const back = coursePage.querySelector('.course-heading a.back');
   if (back) {
@@ -234,9 +234,15 @@
       localStorage.setItem(storageKey, JSON.stringify(progressState));
     } catch {}
   }
-  function makeLink(href, text, cls) {
+  function makeLink(href, text, cls, stayOnPage = false) {
     const el = makeElement('a', text, cls);
     el.href = href;
+    // Cross-references keep the reader's place. The table of contents still scrolls this page.
+    if (continuous && !stayOnPage && (href.startsWith('#') || href === '/training/#bitrix-work')) {
+      el.target = '_blank';
+      el.rel = 'noopener noreferrer';
+      el.title = 'Откроется в новой вкладке';
+    }
     return el;
   }
 
@@ -709,12 +715,12 @@
       return list;
     }
     if (beginnerGuide || course.handbook) {
-      const start = makeLink('#start', 'С чего начать', 'lesson-link');
+      const start = makeLink('#start', 'С чего начать', 'lesson-link', true);
       if (activeSectionId === 'start') start.setAttribute('aria-current', 'page');
       nav.append(start);
     }
     if (course.cableTypes) {
-      const types = makeLink('#cable-types', 'Типы кабелей: подробно', 'lesson-link');
+      const types = makeLink('#cable-types', 'Типы кабелей: подробно', 'lesson-link', true);
       if (activeSectionId === 'cable-types') types.setAttribute('aria-current', 'page');
       nav.append(types);
     }
@@ -732,6 +738,7 @@
         '#' + l.id,
         '',
         'lesson-link' + (progressState.completed.includes(l.id) ? ' completed' : ''),
+        true,
       );
       a.append(
         makeElement('span', String(i + 1).padStart(2, '0'), 'lesson-number'),
@@ -753,7 +760,7 @@
       resources.some(([id]) => id === activeSectionId),
     );
     for (const [id, title] of resources) {
-      const a = makeLink('#' + id, title, 'lesson-link');
+      const a = makeLink('#' + id, title, 'lesson-link', true);
       if (activeSectionId === id) a.setAttribute('aria-current', 'page');
       resourceList.append(a);
     }
@@ -1103,7 +1110,7 @@
       const section = makeElement('section', undefined, 'continuous-course-section');
       section.id = id;
       render(section);
-      section.append(makeLink('#course-contents', '↑ К содержанию', 'course-contents-jump'));
+      section.append(makeLink('#course-contents', '↑ К содержанию', 'course-contents-jump', true));
       lessonContent.append(section);
       return section;
     }
