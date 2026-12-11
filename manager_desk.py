@@ -57,6 +57,14 @@ def init():
             resolved_at TEXT, import_key TEXT UNIQUE
         );
         CREATE INDEX IF NOT EXISTS manager_desk_comment_target ON manager_desk_comment(target, id);
+        CREATE TABLE IF NOT EXISTS manager_desk_digest(
+            id INTEGER PRIMARY KEY,
+            day TEXT NOT NULL, source TEXT NOT NULL, source_key TEXT NOT NULL,
+            body TEXT NOT NULL,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(day, source_key)
+        );
+        CREATE INDEX IF NOT EXISTS manager_desk_digest_day ON manager_desk_digest(day DESC,id DESC);
         """)
 
 
@@ -174,6 +182,49 @@ def register(app, username):
     def manager_desk_page():
         _owner(username)
         return render_template('manager_desk.html')
+
+    @app.get(API + '/digests')
+    def manager_desk_digests():
+        _owner(username)
+        raw_before = request.args.get('before','')
+        if raw_before and not re.fullmatch(r'[1-9][0-9]{0,14}',raw_before):
+            return jsonify(error='Некорректная страница.'),400
+        with closing(crm_store.connect()) as db:
+            db.row_factory = sqlite3.Row
+            fmt = ('SELECT id,day,source,body FROM manager_desk_digest '
+                   'WHERE (?=0 OR id<?) ORDER BY id DESC LIMIT 21')
+            cursor = int(raw_before or 0)
+            rows = [dict(x) for x in db.execute(fmt,(cursor,cursor))]
+        return jsonify(digests=rows[:20], next_before=rows[19]['id'] if len(rows)>20 else None)
+
+    @app.post(API + '/digests')
+    def manager_desk_save_digest():
+        _owner(username)
+        obj = request.get_json(silent=True)
+        if not isinstance(obj,dict): return jsonify(error='Заполните поля сводки.'),400
+        source, body = (obj.get(key) for key in ('source','body'))
+        if not all(isinstance(value,str) for value in (source,body)):
+            return jsonify(error='Заполните поля сводки.'),400
+        source = ' '.join(source.split())
+        body = body.replace('\r\n','\n').replace('\r','\n').strip()
+        try:
+            day = _day(obj.get('day'))
+        except ValueError:
+            return jsonify(error='Укажите дату отчёта.'),400
+        if not 1<=len(source)<=220 or not 1<=len(body)<=8000 or '\x00' in body+source:
+            return jsonify(error='Проверьте название отчёта и текст сводки.'),400
+        # Same dated report can be corrected; resubmitting unchanged text is a no-op.
+        key = source.casefold()
+        with closing(crm_store.connect()) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            db.execute(
+                'INSERT INTO manager_desk_digest (day,source,source_key,body) VALUES(?,?,?,?) '
+                'ON CONFLICT(day,source_key) DO UPDATE SET source=excluded.source,body=excluded.body,'
+                'updated_at=CURRENT_TIMESTAMP WHERE manager_desk_digest.body!=excluded.body '
+                'OR manager_desk_digest.source!=excluded.source',(day,source,key,body))
+            row = db.execute('SELECT id FROM manager_desk_digest WHERE day=? AND source_key=?',
+                             (day,key)).fetchone()
+        return jsonify(id=row[0],day=day),200
 
     @app.get(API + '/snapshot')
     def manager_desk_snapshot():

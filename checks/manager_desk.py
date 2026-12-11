@@ -83,3 +83,28 @@ with tempfile.TemporaryDirectory() as directory:
     assert len(c.get(SYNC,headers=sync).json['comments'])==1
     assert len(c.get(API+'/comments',headers=owner,query_string={'mode':'all'}).json['comments'])==2
     print('PASS: owner-only routes and card, XLSX import, notes survive reimport, read-only scope and history')
+    # Report summaries stay separate from plan snapshots and comments.
+    data={'day':'2026-01-05','source':'Отчёт 01','body':'Тест: сумма и следующий шаг.'}
+    assert c.get(API+'/digests').status_code==401
+    assert c.get(API+'/digests',headers=manager).status_code==403
+    assert c.post(API+'/digests',headers=manager,json=data).status_code==403
+    assert c.get(API+'/digests',headers=sync).status_code==401
+    assert c.post(API+'/digests',headers=sync,json=data).status_code==401
+    assert c.post(API+'/digests',headers={'Authorization':owner['Authorization']},json=data).status_code==403
+    assert c.post(API+'/digests',headers=owner,json={**data,'day':'2026-02-31'}).status_code==400
+    assert c.post(API+'/digests',headers=owner,json={**data,'body':'x'*8001}).status_code==400
+    saved=c.post(API+'/digests',headers=owner,json=data)
+    assert saved.status_code==200
+    updated=c.post(API+'/digests',headers=owner,json={**data,'body':'Уточнённая сводка'})
+    assert updated.json['id']==saved.json['id']
+    assert c.post(API+'/digests',headers=owner,json={**data,'source':'Другой отчёт в тот же день'}).status_code==200
+    for i in range(20):
+        assert c.post(API+'/digests',headers=owner,json={**data,'source':f'Проверка {i}'}).status_code==200
+    first=c.get(API+'/digests',headers=owner)
+    assert first.headers['Cache-Control']=='private, no-store' and len(first.json['digests'])==20
+    second=c.get(API+'/digests',headers=owner,query_string={'before':first.json['next_before']}).json
+    assert len(second['digests'])==2 and second['next_before'] is None
+    assert second['digests'][-1]['body']=='Уточнённая сводка'
+    assert len(c.get(API+'/snapshot',headers=owner).json['rows'])==1
+    assert len(c.get(API+'/comments',headers=owner,query_string={'mode':'all'}).json['comments'])==2
+    print('PASS: owner-only client digests, separate dated reports, idempotent updates and pagination')
