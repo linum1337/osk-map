@@ -3,6 +3,12 @@
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
 let course,starter,state={completed:[]},storageKey='',current='';
 const content=$('lesson-content');
+const pricePolicy=node('aside',undefined,'beginner-click');
+pricePolicy.setAttribute('aria-label','Правило согласования ОСК');
+pricePolicy.append(node('strong','До одобрения руководителя цену клиенту не называем и ценовое КП не отправляем. '),
+  document.createTextNode('Цену и условия поставки согласуй в чате компании Битрикс24. '),
+  link('/training/#bitrix-work','Правило и примеры'));
+content.before(pricePolicy);
 const sidebar=document.querySelector('.course-sidebar');
 const outline=node('details',undefined,'course-outline');
 outline.append(node('summary','Оглавление и прогресс'),...sidebar.childNodes);
