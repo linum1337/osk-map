@@ -3,7 +3,12 @@
   "kind": "Original educational SVG diagrams",
   "references": [
     "https://ocs01.ru/catalog/haract_ov",
-    "https://incab.ru/optical-cable/in-duct/dpl/"
+    "https://incab.ru/optical-cable/in-duct/dpl/",
+    "https://incab.ru/optical-cable/in-air/dpt/",
+    "https://volsip.ru/katalog/mvot-3611-22-32/mvot-3611-22-32-2k-bk",
+    "https://ssd.ru/product/kross-shkos-s-1u-2-24-sc-24-sc-apc-24-sc-apc-/",
+    "https://lanmaster.ru/lan-6eutp-hflt-xx/",
+    "https://www.install-ltd.ru/company/instruktsii-po-montazhu/NSO.pdf"
   ],
-  "notes": "Самостоятельные упрощённые учебные схемы по техническим фактам. Не копия изображения конкретного изготовителя; без привязки к марке и масштабу."
+  "notes": "Оригинальные учебные рисунки по принципам устройства и данным технической документации. Это не фотографии, точные чертежи конкретной модели или инструкции по монтажу."
 }
