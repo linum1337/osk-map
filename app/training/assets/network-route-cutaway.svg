@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="580" viewBox="0 0 1120 580" role="img" aria-labelledby="title desc">
+<title id="title">От узла провайдера до компьютера: трасса в разрезе</title>
+<desc id="desc">Слева шкаф узла связи. Оптический кабель провисает между опорами на зажимах, проходит через муфту на последней опоре, опускается в защитную трубу под дорогой и входит в здание к оптическому терминалу. От терминала до компьютера идёт витая пара.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#dfedf6"/><stop offset="1" stop-color="#f8fbf8"/></linearGradient>
+ <linearGradient id="soil" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#b78963"/><stop offset="1" stop-color="#e0b995"/></linearGradient>
+ <pattern id="grain" width="62" height="44" patternUnits="userSpaceOnUse"><path d="M7 10l5 2m25 14l7-1m11 11l3-1m-47 4l4 2" stroke="#764f36" opacity=".27" stroke-width="2" stroke-linecap="round"/></pattern>
+ <g id="pole">
+  <path d="M-11 0-7-206H4L11 0Z" fill="#75858b"/><path d="M-7-206h5L-3 0h-8Z" fill="#bec8c8"/>
+  <rect x="-19" y="-183" width="38" height="6" rx="2" fill="#46545b"/><path d="M-14-179v9m28-9v9" stroke="#394450" stroke-width="4" stroke-linecap="round"/>
+  <path d="M-10-12h20" stroke="#4b5c60" stroke-width="4"/>
+ </g>
+ <g id="tree"><path d="M0 0v-43" stroke="#79987e" stroke-width="4"/><path d="M0-87q-30 17-28 43Q-31-20 0-28 29-20 29-42 28-68 0-87Z" fill="#bccead"/><path d="M0-76q-19 20-16 35Q-18-29 0-28Z" fill="#a9c2a0"/></g>
+</defs>
+<rect width="1120" height="580" rx="20" fill="#f3f7f8"/>
+<path d="M0 20Q0 0 20 0h1080q20 0 20 20v349H0Z" fill="url(#sky)"/>
+<path d="M0 267q109-65 227-15 93-36 185-8 157-61 259 0 119-44 236-4 134-43 213 1v95H0Z" fill="#d5e4d3"/>
+<g opacity=".8"><use href="#tree" x="195" y="335"/><use href="#tree" x="346" y="326" transform="translate(347 48) scale(.8 1) translate(-347 -48)"/><use href="#tree" x="533" y="340"/><use href="#tree" x="741" y="328"/><use href="#tree" x="1101" y="346"/></g>
+<path d="M0 321h1120v48H0Z" fill="#aec6a3"/><path d="M0 349h1120v20H0Z" fill="#8ea982"/>
+<path d="M0 369h1120v133H0Z" fill="url(#soil)"/><path d="M0 369h1120v133H0Z" fill="url(#grain)"/>
+<path d="M0 391q120-12 222 0t205 3m346 2q191-19 347-3M0 475q112-8 222 0t204 0m350 3q147-14 344 0" fill="none" stroke="#9e684e" stroke-width="2" opacity=".42"/>
+<path d="M583 329h120l69 40H519Z" fill="#68747a"/><path d="M519 369h253v10H519Z" fill="#394951"/><path d="M519 379h253v9H519Z" fill="#b9ac8e"/><path d="M645 331v6m0 7v9m0 9v5" stroke="#fff1cb" stroke-width="4"/>
+<text x="646" y="315" text-anchor="middle" fill="#465c61" font-size="15" font-weight="650" font-family="system-ui,sans-serif">Дорога</text>
+<!-- Provider hut and equipment -->
+<path d="M25 242l37-42h106l28 43Z" fill="#41596b"/><path d="M32 242h153v111H32Z" fill="#e1e9e9" stroke="#728895" stroke-width="3"/><path d="M34 347h150v12H34Z" fill="#8a999b"/>
+<rect x="50" y="253" width="113" height="94" rx="3" fill="#9eaeb1"/><rect x="66" y="260" width="80" height="80" rx="4" fill="#334d5e"/>
+<g fill="#607b8b"><rect x="74" y="269" width="64" height="13" rx="2"/><rect x="74" y="287" width="64" height="13" rx="2"/><rect x="74" y="305" width="64" height="13" rx="2"/></g>
+<g fill="#9be2bc"><circle cx="80" cy="275" r="2"/><circle cx="80" cy="293" r="2"/><circle cx="80" cy="311" r="2"/></g>
+<text x="106" y="332" text-anchor="middle" fill="#e3f0f8" font-size="12" font-weight="650" font-family="system-ui,sans-serif">OLT</text>
+<!-- Cable poles and workshop in cutaway -->
+<use href="#pole" x="241" y="350"/><use href="#pole" x="363" y="350"/><use href="#pole" x="486" y="350"/>
+<path d="M803 350h282v30H803Z" fill="#9eafb5" stroke="#667d86" stroke-width="2"/>
+<path d="M785 218l54-51h197l63 51Z" fill="#486170"/><path d="M818 218l42-38h176l51 38Z" fill="#6b8491"/><path d="M804 217h282v136H804Z" fill="#f7f3e7" stroke="#6b838d" stroke-width="3"/>
+<path d="M807 218h15v135h-15Zm264 0h14v135h-14Z" fill="#b6c1bd"/>
+<path d="M822 336h249v15H822Z" fill="#c6a684"/><rect x="1015" y="228" width="41" height="36" rx="2" fill="#d1e8ed" stroke="#7f9ca5" stroke-width="2"/><path d="M1035 229v35m-19-18h40" stroke="#7f9ca5" stroke-width="2"/>
+<rect x="953" y="303" width="105" height="8" rx="2" fill="#9c714e"/><path d="M962 309v27m87-27v27" stroke="#7c604b" stroke-width="4"/>
+<path d="M998 285v14m-12 1h25" stroke="#364956" stroke-width="4" stroke-linecap="round"/><rect x="975" y="260" width="47" height="29" rx="3" fill="#324856"/><rect x="979" y="264" width="39" height="21" fill="#89b6c3"/>
+<path d="M986 278l7-6 7 3 11-7" fill="none" stroke="#f1faf9" stroke-width="1.5"/>
+<!-- Blue optical route, with the protective pipe below the road -->
+<path d="M490 282v123q0 26 26 26h244q35 0 35-33v-29q0-12 12-12h29" fill="none" stroke="#543e35" stroke-width="20" stroke-linecap="round"/>
+<path d="M490 282v123q0 26 26 26h244q35 0 35-33v-29q0-12 12-12h29" fill="none" stroke="#f8d48e" stroke-width="14" stroke-linecap="round"/>
+<path d="M140 283h39q15 0 19-30l10-53q6-19 33-29 60 30 122 0 62 30 123 0h4v234q0 26 26 26h244q35 0 35-33v-29q0-12 12-12h23v-71h27" fill="none" stroke="#f5fbfb" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M140 283h39q15 0 19-30l10-53q6-19 33-29 60 30 122 0 62 30 123 0h4v234q0 26 26 26h244q35 0 35-33v-29q0-12 12-12h23v-71h27" fill="none" stroke="#0074ad" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#4a5967" stroke="#e9f2f0" stroke-width="1.4"><rect x="232" y="167" width="18" height="7" rx="2"/><rect x="354" y="167" width="18" height="7" rx="2"/><rect x="477" y="167" width="18" height="7" rx="2"/></g>
+<path d="M476 218h27v34h-27Z" fill="#526671"/><rect x="479" y="213" width="23" height="42" rx="10" fill="#203c51" stroke="#c6dbe0" stroke-width="2"/><path d="M481 243h19m-14-21v16m5-16v16m5-16v16" stroke="#6a8796" stroke-width="1.7"/><path d="M486 254v6m9-6v6" stroke="#0074ad" stroke-width="3"/>
+<rect x="852" y="268" width="54" height="27" rx="5" fill="#fff" stroke="#65818e" stroke-width="2"/><circle cx="859" cy="273" r="2" fill="#19834f"/><text x="878" y="287" text-anchor="middle" fill="#2c4858" font-size="12" font-weight="750" font-family="system-ui,sans-serif">ONT</text>
+<path d="M906 283h14v38h57v-33" fill="none" stroke="#b6551a" stroke-width="4.5" stroke-dasharray="7 5" stroke-linejoin="round" stroke-linecap="round"/>
+<!-- Label leaders -->
+<g fill="none" stroke="#486678" stroke-width="1.7"><path d="M105 100v95"/><path d="M273 83v56l-30 23"/><path d="M505 124v56l-13 30"/><path d="M652 456v-20"/><path d="M885 143v100l-6 21"/><path d="M1013 96v61l-30 68v24"/></g>
+<g fill="#486678"><circle cx="105" cy="195" r="3"/><circle cx="243" cy="162" r="3"/><circle cx="492" cy="209" r="3"/><circle cx="652" cy="436" r="3"/><circle cx="879" cy="264" r="3"/><circle cx="983" cy="249" r="3"/></g>
+<g font-family="system-ui,sans-serif" fill="#19384a" font-size="16" font-weight="700">
+ <g transform="translate(20 49)"><rect width="170" height="51" rx="9" fill="#fff" stroke="#b7cfd9"/><circle cx="23" cy="25" r="13" fill="#155d78"/><text x="23" y="30" text-anchor="middle" fill="#fff">1</text><text x="44" y="22">Узел</text><text x="44" y="40">провайдера</text></g>
+ <g transform="translate(201 36)"><rect width="206" height="47" rx="9" fill="#fff" stroke="#b7cfd9"/><circle cx="23" cy="24" r="13" fill="#155d78"/><text x="23" y="29" text-anchor="middle" fill="#fff">2</text><text x="44" y="29">Опоры и зажимы</text></g>
+ <g transform="translate(414 77)"><rect width="186" height="47" rx="9" fill="#fff" stroke="#b7cfd9"/><circle cx="23" cy="24" r="13" fill="#155d78"/><text x="23" y="29" text-anchor="middle" fill="#fff">3</text><text x="44" y="29">Муфта на опоре</text></g>
+ <g transform="translate(529 456)"><rect width="246" height="35" rx="8" fill="#fff7e6" stroke="#a77450"/><circle cx="19" cy="17.5" r="12" fill="#155d78"/><text x="19" y="23" text-anchor="middle" fill="#fff">4</text><text x="39" y="23">Труба под дорогой</text></g>
+ <g transform="translate(774 97)"><rect width="198" height="46" rx="9" fill="#fff" stroke="#b7cfd9"/><circle cx="23" cy="23" r="13" fill="#155d78"/><text x="23" y="28" text-anchor="middle" fill="#fff">5</text><text x="44" y="29">Терминал (ONT)</text></g>
+ <g transform="translate(919 38)"><rect width="181" height="58" rx="9" fill="#fff" stroke="#cfb49c"/><circle cx="23" cy="29" r="13" fill="#9b4515"/><text x="23" y="35" text-anchor="middle" fill="#fff">6</text><text x="44" y="24">Витая пара</text><text x="44" y="44">до компьютера</text></g>
+</g>
+<g font-family="system-ui,sans-serif" font-weight="650" font-size="17" fill="#304d5d">
+ <path d="M37 542h46" stroke="#0074ad" stroke-width="5" stroke-linecap="round"/><text x="96" y="548">Оптический кабель</text>
+ <path d="M322 542h46" stroke="#b6551a" stroke-width="5" stroke-dasharray="7 5" stroke-linecap="round"/><text x="381" y="548">Витая пара</text>
+ <text x="1083" y="548" text-anchor="end">Учебный разрез · не в масштабе</text>
+</g>
+</svg>
