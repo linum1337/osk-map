@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const base = '/api/admin/humor';
+  const base = document.body.dataset.api;
   const managing = document.body.dataset.manage === 'true';
   const items = document.getElementById('humor-items');
   const status = document.getElementById('humor-load-status');
@@ -104,7 +104,7 @@
           const changed = !post.published;
           message.classList.remove('humor-error');
           await load(true);
-          message.textContent = changed ? 'Добавлено в приватную ленту.' : 'Публикация перемещена в черновики.';
+          message.textContent = changed ? 'Добавлено в ленту.' : 'Публикация перемещена в черновики.';
         } catch (error) {
           message.textContent = error.message;
           message.classList.add('humor-error');
@@ -169,7 +169,7 @@
       await request(base, {method:'POST', body:data});
       form.reset();
       await load(true);
-      message.textContent = publish === 'true' ? 'Опубликовано в приватной ленте.' : 'Черновик сохранён.';
+      message.textContent = publish === 'true' ? 'Опубликовано в ленте.' : 'Черновик сохранён.';
     } catch (error) {
       message.textContent = error.message; message.classList.add('humor-error');
     } finally {buttons.forEach(b => b.disabled = false);}
