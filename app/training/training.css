@@ -200,3 +200,20 @@
 .training-drop-pair .lesson-photo figcaption{padding:9px 10px}
 .training-drop-pair .lesson-photo figcaption p{font-size:.875rem}
 @media(max-width:600px){.training-drop-pair{grid-template-columns:1fr}}
+
+/* Четыре шага учебной схемы идут в один ряд или одной колонкой, без разрыва цепочки. */
+.course-page:not([data-layout="continuous"]) .link-diagram:has(> div:nth-child(4):last-child) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.course-page:not([data-layout="continuous"]) .link-diagram:has(> div:nth-child(4):last-child) > div:not(:last-child)::after {
+  width: 3px; height: 16px; top: auto; bottom: -17px; right: 50%;
+}
+@media (min-width: 1000px) {
+  .course-page:not([data-layout="continuous"]) .link-diagram:has(> div:nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .course-page:not([data-layout="continuous"]) .link-diagram:has(> div:nth-child(4):last-child) > div:not(:last-child)::after {
+    width: 16px; height: 3px; top: 50%; bottom: auto; right: -17px;
+  }
+}
