@@ -20,12 +20,12 @@ dialog{max-width:min(670px,calc(100% - 24px));width:100%;max-height:90vh;color:v
 dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;justify-content:space-between;gap:8px}
 #digest-results{grid-template-columns:1fr}#write-digest .wide{width:100%}#digest-form{margin:16px 0}[hidden]{display:none!important}.status{min-height:1.5em;margin:8px 0}.error{color:#981a1a}
 </style>
-<link rel="stylesheet" href="/portal-nav.css"><script src="/portal-nav.js" defer></script></head>
-<body>
+<link rel="stylesheet" href="/portal-nav.css"><script src="/portal-nav.js" defer></script><link rel="stylesheet" href="/portal-sections.css"></head>
+<body class="osk-section osk-manager">
 <header><a href="/">ОСК · Рабочий портал</a></header>
 <main>
-<h1>Кабинет руководителя</h1>
-<p class="muted">Планы менеджеров, анализ компаний, сводки и замечания к следующему плану.</p>
+<div class="osk-hero"><p class="eyebrow">ОСК · УПРАВЛЕНИЕ ПРОДАЖАМИ</p><h1>Кабинет руководителя</h1>
+<p class="muted">Планы менеджеров, анализ компаний, сводки и замечания к следующему плану.</p></div>
 <nav aria-label="Разделы кабинета">
 <button type="button" data-tab="plan" aria-pressed="true">Планы</button>
 <button type="button" data-tab="analysis" aria-pressed="false">Аналитика</button>

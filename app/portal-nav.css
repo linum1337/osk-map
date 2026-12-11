@@ -54,3 +54,19 @@ html[data-section=companies] .crm-panel.crm-panel{top:var(--portal-content-top,1
 }
 @media(max-width:380px){#portal-nav .portal-menu-panel{grid-template-columns:minmax(0,1fr)}}
 .portal-logo-link{display:inline-flex;flex:0 0 auto}
+
+/* The transport map is served from a standalone document and already loads this file. */
+html[data-section=transport] body{color:#132a3c;background:#eef3f6}
+html[data-section=transport] body>header{
+  background:linear-gradient(105deg,#fff 60%,#e0f0ef 110%);border-color:#ccdae2;color:#132a3c
+}
+html[data-section=transport] header h1{color:#132a3c;letter-spacing:-.025em}
+html[data-section=transport] header button{border-color:#b2c8ce;color:#075653}
+html[data-section=transport] :is(.folder-mapbar,.filters){background-color:#f6fafb;border-color:#ccdae2}
+html[data-section=transport] #folder-map-area button[aria-pressed=true]{background:#086a67;border-color:#086a67;color:white}
+html[data-section=transport] :is(header,main) :focus-visible{outline:2px solid #086a67;outline-offset:3px}
+html[data-section=transport] #open-cost{background:#086a67;border-color:#086a67;color:white}
+@media(max-width:520px){
+  html[data-section=transport] #open-cost{max-width:45%;white-space:normal;line-height:1.2}
+  html[data-section=transport] .folder-brand{min-width:0}
+}
