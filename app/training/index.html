@@ -1,4 +1,52 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Обучение · ОСК</title><link rel="stylesheet" href="/training/training.css"><link rel="stylesheet" href="/portal-nav.css"><link rel="stylesheet" href="/portal-sections.css"></head><body class="osk-section osk-training"><main class="training-home beginner-home"><header class="osk-hero"><div class="eyebrow">ОСК · РАЗВИТИЕ ПРОДАЖ</div><h1>Обучение продавца ОСК</h1><p class="lead">Как подбирать и продавать материалы для строительства сетей связи.</p><p class="access-note">Доступно только администратору. Материалы готовятся к обучению менеджеров.</p></header><section id="first-sale" class="training-onboarding" aria-labelledby="first-sale-title">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Обучение · ОСК</title><link rel="stylesheet" href="/training/training.css"><link rel="stylesheet" href="/portal-nav.css"><link rel="stylesheet" href="/portal-sections.css"><style>
+.network-lab{--net-ink:#10263d;--net-blue:#214e77;--net-edge:#d6e5f1;--net-accent:#14644d;--net-pale:#edf5fb;color:var(--net-ink);background:#fff;border:1px solid var(--net-edge);border-radius:22px;overflow:hidden;padding:0;scroll-margin-top:5rem;margin-block:0 24px}
+.network-lab [hidden]{display:none!important}.network-lab button{font:inherit;cursor:pointer}.network-lab button:disabled{opacity:.52;cursor:not-allowed}.network-lab button:focus-visible,.network-lab summary:focus-visible{outline:3px solid #277bc2;outline-offset:3px}.network-lab .net-head{color:white;background:linear-gradient(112deg,#12324e,#205779);padding:clamp(20px,4vw,36px)}.net-head h2{color:inherit;font-size:clamp(1.7rem,4vw,2.7rem);margin:.12em 0 .2em;line-height:1.13}.net-head p{max-width:68ch;margin:.4em 0}.net-kicker{font-size:.77rem;letter-spacing:.075em;font-weight:800}.net-body{padding:clamp(14px,3vw,30px)}.net-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.net-picker button{min-height:60px;text-align:left;border:1px solid var(--net-edge);border-radius:12px;background:#fff;color:var(--net-blue);padding:11px 14px;font-weight:750}.net-picker span{display:block;font-size:.73rem;letter-spacing:.06em;margin-bottom:.3em}.net-picker [aria-pressed=true]{border:2px solid #28638f;background:var(--net-pale);padding:10px 13px}.net-intro{max-width:92ch;margin:16px 0}.net-figure{border:1px solid var(--net-edge);background:#f3f8fc;border-radius:14px;padding:14px;margin:0 0 16px}.net-figure figcaption{font-weight:750}.net-figure figcaption span{display:block;font-size:.78rem;color:#486078;font-weight:400}.net-map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));list-style:none;padding:0;margin:12px 0;gap:6px}.net-map li{position:relative;text-align:center;min-width:0;padding:7px 3px;border:1px solid transparent;border-radius:8px;font-size:.8rem;overflow-wrap:anywhere;line-height:1.25;color:var(--net-blue);font-weight:700}.net-map li:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:24px;color:#377798}.net-map li:last-child{color:#8b4b17}.net-map .net-current{border-color:#5387ab;background:#fff}.net-map svg{display:block;margin:auto auto 5px;width:min(100%,52px);height:44px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.net-legend{font-size:.8rem;display:flex;flex-wrap:wrap;gap:14px;margin:0}.net-legend span:first-child{color:var(--net-blue)}.net-legend span:last-child{color:#8b4b17}.net-meter{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:var(--net-blue);margin-bottom:13px;font-size:.86rem}.net-meter progress{width:min(230px,100%);accent-color:#246586}.net-question{border:1px solid var(--net-edge);border-radius:14px;padding:clamp(13px,3vw,24px)}.net-question h3{margin:.12em 0 .5em;font-size:1.43rem;color:var(--net-ink)}.net-question p{margin-block:.45em .8em}.net-question .net-scene{border-left:3px solid #6fa4c5;padding-left:.8em}.net-question fieldset{margin:0 0 12px;border:0;padding:0;min-width:0}.net-question legend{padding:0;font-weight:750;margin:0 0 8px}.net-options{display:grid;gap:7px}.net-options label{display:flex;gap:.65em;padding:9px 10px;border:1px solid var(--net-edge);border-radius:9px;cursor:pointer;line-height:1.35}.net-options label:has(input:checked){background:var(--net-pale);border-color:#6a9aba}.net-options input{flex:0 0 auto;accent-color:#255f89;align-self:start;margin-top:.24em}.net-controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:12px}.net-question button{border:1px solid #85a8bf;border-radius:9px;color:var(--net-blue);background:white;padding:.55em .9em;font-weight:700}.net-question .net-action{background:#215b84;color:#fff;border-color:#215b84}.net-feedback:not(:empty){border-radius:9px;padding:10px 12px;background:#e8f5ee;color:#164836;margin-top:10px}.net-feedback[data-tone=try]:not(:empty){background:#fff0dd;color:#603612}.net-feedback p:last-child{margin-bottom:0}.net-resources{margin-top:16px}.net-resources summary{font-weight:750;cursor:pointer;color:var(--net-blue)}.net-resources li{margin:.45em 0}.net-resources a{color:#165b8c;text-decoration:underline}
+@media(max-width:640px){.net-map{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:5px}.net-map li:nth-child(3)::after{content:"↙";right:3px;top:auto;bottom:-13px}.net-picker{grid-template-columns:1fr}}
+</style></head><body class="osk-section osk-training"><main class="training-home beginner-home"><header class="osk-hero"><div class="eyebrow">ОСК · РАЗВИТИЕ ПРОДАЖ</div><h1>Обучение продавца ОСК</h1><p class="lead">Как подбирать и продавать материалы для строительства сетей связи.</p><p class="access-note">Доступно только администратору. Материалы готовятся к обучению менеджеров.</p></header><section id="network-lab" class="network-lab" aria-labelledby="net-title">
+  <header class="net-head">
+    <p class="net-kicker">ПРАКТИКУМ ДЛЯ НОВИЧКА · ОСК</p><h2 id="net-title">От узла до абонента</h2>
+    <p>Ты менеджер ОСК. Клиент строит сеть, а тебе нужно собрать предложение, с которым монтажники смогут выйти на объект. Выбери объект и пройди шесть шагов.</p>
+  </header>
+  <div class="net-body">
+    <noscript><p>Для интерактивного практикума включите JavaScript. Предметные курсы доступны ниже.</p></noscript>
+    <div id="net-app" hidden>
+      <div class="net-picker" role="group" aria-label="Учебный объект">
+        <button type="button" class="net-pick" data-case="local" aria-pressed="true"><span>ОБЪЕКТ 01</span>Посёлок · небольшой провайдер</button>
+        <button type="button" class="net-pick" data-case="region" aria-pressed="false"><span>ОБЪЕКТ 02</span>Городской район · крупный оператор</button>
+      </div>
+      <p class="net-intro" id="net-intro"></p>
+      <figure class="net-figure"><figcaption>Схема учебной трассы <span>Не в масштабе</span></figcaption><ol class="net-map" id="net-map"></ol>
+      <p class="net-legend"><span>● Оптика</span> <span>● Витая пара после ONT</span></p></figure>
+      <div class="net-meter"><strong id="net-count"></strong><progress id="net-progress" max="6" value="0" aria-label="Пройдено шагов"></progress></div>
+      <article id="net-question" class="net-question">
+        <p id="net-stage" class="net-kicker"></p><h3 id="net-step" tabindex="-1"></h3>
+        <p id="net-scene" class="net-scene"></p>
+        <fieldset><legend id="net-prompt"></legend><div id="net-options" class="net-options"></div></fieldset>
+        <button class="net-action" id="net-check" type="button">Проверить ответ</button>
+        <div id="net-feedback" class="net-feedback" role="status" aria-live="polite"></div>
+        <div class="net-controls">
+          <button type="button" id="net-back">← Назад</button>
+          <button type="button" class="net-action" id="net-next">Следующий шаг →</button>
+        </div>
+      </article>
+      <article id="net-final" class="net-question" hidden>
+        <p class="net-kicker">ПРАКТИКА · ПЕРЕД ОТПРАВКОЙ КП</p><h3 id="net-final-title" tabindex="-1">Собери комплект для предложения</h3>
+        <p>Отметь каждый блок, когда сверил его с учебной заявкой. Это контроль комплектности, а не утверждённая спецификация.</p>
+        <div id="net-kit" class="net-options"></div>
+        <p id="net-kit-result" class="net-feedback" role="status"></p>
+        <div class="net-controls"><button type="button" id="net-review">← Вернуться к последнему шагу</button><button type="button" id="net-reset">Начать этот кейс заново</button></div>
+      </article>
+    </div>
+    <details class="net-resources"><summary>Реальные проекты и технические источники</summary>
+      <ul>
+        <li><a href="https://ipboom.net/info/news/p-grazhdanskiy-vyselki-podklyuchenie-pon-optika-v-dom-/">«Айпибум Телеком»: посёлок Гражданский</a>. Провайдер описал подключение частных домов по PON и перечислил кабель, крепления, ONU и прокладку по опорам. Хороший пример того, почему заявка шире одного барабана.</li>
+        <li><a href="https://www.company.rt.ru/press/news_fill/d480747/">«Ростелеком»: Воткинск</a>. Оператор сообщил о более чем 80 км новых линий GPON на 160 улицах и описал предыдущий этап. Пример, зачем проверять ведомость и поставки по очередям.</li>
+        <li>Для проверки при подборе: <a href="https://thefoa.org/tech/ref/appln/FTTH-design.html">схема FTTH (FOA)</a>, <a href="https://www.thefoa.org/tech/ref/install/closures.html">муфты (FOA)</a>, <a href="https://incab.ru/useful-information/operation/installation-requirements/">прокладка и подвес (Инкаб)</a>, <a href="https://www.flukenetworks.com/blog/cabling-chronicles/channel-permanent-link-patch-cords-mptl-e2e-oh-my">длины медного канала (Fluke Networks)</a>.</li>
+      </ul><p>Маршруты, длины и диалоги в заданиях вымышлены. Это урок по продажам, не проект и не монтажная инструкция.</p>
+    </details>
+  </div>
+</section>
+<section id="first-sale" class="training-onboarding" aria-labelledby="first-sale-title">
   <div class="onboarding-heading">
     <div><p class="eyebrow">ДЛЯ ТЕХ, КТО НАЧИНАЕТ С НУЛЯ</p><h2 id="first-sale-title">От первой заявки до коммерческого предложения</h2>
     <p>Не нужно знать все марки наизусть. Сначала научись понять задачу, уточнить недостающие данные и проверить, что ОСК может поставить.</p></div>
@@ -22,7 +70,7 @@
   <details class="training-day">
     <summary><span>День 2</span> Отличить кабель, муфту, кросс и арматуру</summary>
     <div><p><strong>Что сделать:</strong> взять пример линии и определить, что идёт по трассе, чем держится на опорах, где соединяются кабели и где подключается оборудование.</p>
-    <p><strong>Результат:</strong> список основных позиций и комплектующих. Витую пару не записывай в оптические позиции: это отдельное направление.</p>
+    <p><strong>Результат:</strong> список основных позиций и комплектующих. Отметь, где оптика заканчивается и где начинается Ethernet по витой паре: это разные позиции одной сети.</p>
     <a href="/training/optical-cable/#accessories">Что может понадобиться вместе с кабелем →</a></div>
   </details>
   <details class="training-day">
@@ -41,7 +89,7 @@
     <summary><span>День 5</span> Довести заявку до следующего шага</summary>
     <div><p><strong>Что сделать:</strong> отработать вопрос про цену, согласовать замену, если она нужна, и записать в Битрикс24, кто что делает и к какой дате.</p>
     <p><strong>Результат:</strong> пройти учебную заявку от сообщения клиента до КП и записи о следующем шаге. Первый реальный расчёт показать наставнику.</p>
-    <a href="/training/optical-cable/#cases">Практикум с разбором →</a></div>
+    <a href="#network-lab">Пройти практикум «От узла до абонента» →</a></div>
   </details>
 </section>
 <section id="sales-cheatsheet" class="training-cheatsheet" aria-labelledby="sales-cheatsheet-title">
@@ -60,4 +108,124 @@
   </details>
 </section>
 <section class="training-section-head" aria-labelledby="product-course-title"><p class="eyebrow">СПРАВОЧНИК ПРОДАВЦА</p><h2 id="product-course-title">Курсы по материалам</h2><p>Открывай по заявке: в каждом курсе есть короткий старт, примеры и подробные уроки.</p></section>
-<section class="course-grid" aria-label="Разделы обучения"><a class="course-card" href="/training/optical-cable/"><div class="course-art" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false"><path d="M30 20v80m20-80v80m20-80v80m20-80v80" stroke="#7acbdf" stroke-width="9"/></svg></div><div><div class="eyebrow">ПРОДУКТ И ПРОДАЖИ</div><h2>Оптический кабель</h2><p>Устройство кабеля и работа линии, подбор под трассу, поиск товара и полная работа с заявкой.</p><ul class="course-meta"><li>18 уроков</li><li>24 вопросов · 4 ситуации</li><li>4–5 часов с практикой</li></ul><b>Начать обучение</b></div></a><a class="course-card" href="/training/optical-closures/"><div class="course-art" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false"><path d="M25 60H5m110 0H95" stroke="#7acbdf" stroke-width="6"/><rect x="25" y="26" width="70" height="68" rx="16" fill="#d4e8fa"/><path d="M40 45h40M40 60h40M40 75h40" stroke="#1959a6" stroke-width="5"/></svg></div><div><div class="eyebrow">ПРОДУКТ И ПРОДАЖИ</div><h2>Оптические муфты</h2><p>Как подобрать муфту под кабели, место установки и схему соединений; проверить комплектность и закрыть заявку.</p><ul class="course-meta"><li>6 уроков</li><li>8 вопросов · 2 ситуации</li><li>1–1,5 часа с практикой</li></ul><b>Начать обучение</b></div></a><a class="course-card" href="/training/optical-crosses/"><div class="course-art" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false"><rect x="12" y="35" width="96" height="50" rx="7" fill="#d4e8fa"/><path d="M27 48v22m16-22v22m16-22v22m16-22v22m16-22v22" stroke="#1959a6" stroke-width="8"/></svg></div><div><div class="eyebrow">ПРОДУКТ И ПРОДАЖИ</div><h2>Оптические кроссы</h2><p>Как подобрать корпус, адаптеры, пигтейлы и шнуры; разобраться с портами, полировками и составом поставки.</p><ul class="course-meta"><li>6 уроков</li><li>8 вопросов · 2 ситуации</li><li>1–1,5 часа с практикой</li></ul><b>Начать обучение</b></div></a><a class="course-card" href="/training/twisted-pair/"><div class="course-art" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false"><path d="M30 20c60 20-20 60 40 80M50 20c60 20-20 60 40 80M25 25c-35 30 45 45 10 75M45 25c-35 30 45 45 10 75" stroke="#7acbdf" stroke-width="6" fill="none"/></svg></div><div><div class="eyebrow">ПРОДУКТ И ПРОДАЖИ</div><h2>Витая пара</h2><p>Категория, медь и CCA, экран, PoE, прокладка и фасовка: как собрать заявку и предложить подходящий комплект.</p><ul class="course-meta"><li>6 уроков</li><li>8 вопросов · 2 ситуации</li><li>1–1,5 часа с практикой</li></ul><b>Начать обучение</b></div></a><a class="course-card" href="/training/suspension-hardware/"><div class="course-art" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false"><path d="M60 15v20m0 50v20M35 35h50v50H35z" stroke="#d4e8fa" stroke-width="7" fill="none"/><path d="M30 60h60" stroke="#7acbdf" stroke-width="9"/></svg></div><div><div class="eyebrow">ПРОДУКТ И ПРОДАЖИ</div><h2>Арматура для подвеса</h2><p>Как различать зажимы, проверять кабель и нагрузки, считать комплекты по узлам и согласовывать замену.</p><ul class="course-meta"><li>6 уроков</li><li>8 вопросов · 2 ситуации</li><li>1–1,5 часа с практикой</li></ul><b>Начать обучение</b></div></a></section><section class="home-details"><h2>Как устроено обучение</h2><p>В каждом разделе — уроки простым языком, задания с разбором, рабочие ситуации, самопроверка и словарь. Памятки помогают собрать заявку, проверить комплектность и сравнить предложения.</p><p>Проверяем наши склады, других поставщиков и производителей, чтобы максимально закрыть потребность клиента. Параметры, ответы источников и согласования сохраняем в карточке клиента или сделки в Битрикс24.</p></section></main><script src="/access.js"></script><script src="/portal-nav.js"></script></body></html>
+<section class="course-grid" aria-label="Разделы обучения"><a class="course-card" href="/training/optical-cable/"><div class="course-art" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false"><path d="M30 20v80m20-80v80m20-80v80m20-80v80" stroke="#7acbdf" stroke-width="9"/></svg></div><div><div class="eyebrow">ПРОДУКТ И ПРОДАЖИ</div><h2>Оптический кабель</h2><p>Устройство кабеля и работа линии, подбор под трассу, поиск товара и полная работа с заявкой.</p><ul class="course-meta"><li>18 уроков</li><li>24 вопросов · 4 ситуации</li><li>4–5 часов с практикой</li></ul><b>Начать обучение</b></div></a><a class="course-card" href="/training/optical-closures/"><div class="course-art" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false"><path d="M25 60H5m110 0H95" stroke="#7acbdf" stroke-width="6"/><rect x="25" y="26" width="70" height="68" rx="16" fill="#d4e8fa"/><path d="M40 45h40M40 60h40M40 75h40" stroke="#1959a6" stroke-width="5"/></svg></div><div><div class="eyebrow">ПРОДУКТ И ПРОДАЖИ</div><h2>Оптические муфты</h2><p>Как подобрать муфту под кабели, место установки и схему соединений; проверить комплектность и закрыть заявку.</p><ul class="course-meta"><li>6 уроков</li><li>8 вопросов · 2 ситуации</li><li>1–1,5 часа с практикой</li></ul><b>Начать обучение</b></div></a><a class="course-card" href="/training/optical-crosses/"><div class="course-art" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false"><rect x="12" y="35" width="96" height="50" rx="7" fill="#d4e8fa"/><path d="M27 48v22m16-22v22m16-22v22m16-22v22m16-22v22" stroke="#1959a6" stroke-width="8"/></svg></div><div><div class="eyebrow">ПРОДУКТ И ПРОДАЖИ</div><h2>Оптические кроссы</h2><p>Как подобрать корпус, адаптеры, пигтейлы и шнуры; разобраться с портами, полировками и составом поставки.</p><ul class="course-meta"><li>6 уроков</li><li>8 вопросов · 2 ситуации</li><li>1–1,5 часа с практикой</li></ul><b>Начать обучение</b></div></a><a class="course-card" href="/training/twisted-pair/"><div class="course-art" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false"><path d="M30 20c60 20-20 60 40 80M50 20c60 20-20 60 40 80M25 25c-35 30 45 45 10 75M45 25c-35 30 45 45 10 75" stroke="#7acbdf" stroke-width="6" fill="none"/></svg></div><div><div class="eyebrow">ПРОДУКТ И ПРОДАЖИ</div><h2>Витая пара</h2><p>Категория, медь и CCA, экран, PoE, прокладка и фасовка: как собрать заявку и предложить подходящий комплект.</p><ul class="course-meta"><li>6 уроков</li><li>8 вопросов · 2 ситуации</li><li>1–1,5 часа с практикой</li></ul><b>Начать обучение</b></div></a><a class="course-card" href="/training/suspension-hardware/"><div class="course-art" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false"><path d="M60 15v20m0 50v20M35 35h50v50H35z" stroke="#d4e8fa" stroke-width="7" fill="none"/><path d="M30 60h60" stroke="#7acbdf" stroke-width="9"/></svg></div><div><div class="eyebrow">ПРОДУКТ И ПРОДАЖИ</div><h2>Арматура для подвеса</h2><p>Как различать зажимы, проверять кабель и нагрузки, считать комплекты по узлам и согласовывать замену.</p><ul class="course-meta"><li>6 уроков</li><li>8 вопросов · 2 ситуации</li><li>1–1,5 часа с практикой</li></ul><b>Начать обучение</b></div></a></section><section class="home-details"><h2>Как устроено обучение</h2><p>В каждом разделе — уроки простым языком, задания с разбором, рабочие ситуации, самопроверка и словарь. Памятки помогают собрать заявку, проверить комплектность и сравнить предложения.</p><p>Проверяем наши склады, других поставщиков и производителей, чтобы максимально закрыть потребность клиента. Параметры, ответы источников и согласования сохраняем в карточке клиента или сделки в Битрикс24.</p></section></main><script src="/access.js"></script><script src="/portal-nav.js"></script><script type="application/json" id="net-data">[{"id":"local","title":"Посёлок · небольшой провайдер","intro":"У местного провайдера уже есть узел связи. Он хочет подключить 24 частных дома и помещение администрации. В учебной схеме 600 м идут по опорам, 120 м — через защитную трубу под дорогой. В здании администрации от оптического терминала до рабочего места — 35 м витой пары. На узле OLT запускает оптическую сеть; пассивный сплиттер делит сигнал, а ONT у клиента переводит его в Ethernet.","nodes":["Узел / OLT","Опоры · 600 м","Муфта / отвод","Труба · 120 м","Дом / ONT","Витая пара · 35 м"],"steps":[["Разобрать заявку","Клиент: «Нужно 600 м, 16 ОВ и пару муфт на следующую неделю». На рисунке 600 м относятся только к опорам. ОВ — число оптических волокон.","Что спросить прежде, чем считать цену?",["Какие участки и способы прокладки в проекте, какие нужны непрерывные длины и где будут муфты?","Какой цвет оболочки предпочитает монтажник?","Можно ли сразу выставить счёт на 720 м одного кабеля?"],0,"Есть минимум два разных участка. Нужны схема трассы, диапазоны диаметров для муфт, сроки и список точек соединения. Цифры на схеме не включают монтажный запас.","Зафиксируй исходные данные и отправь вопросы техспециалисту провайдера."],["Собрать подвес","Бригада посчитала 14 опор, но в ведомости пока нет анкеров и промежуточных креплений. Подвес держится не на муфте: у неё своё крепление.","Что запросить, чтобы подобрать арматуру?",["Одинаковый натяжной зажим на все 14 опор","Марку, форму и диаметр кабеля, пролёты и нагрузки по проекту, ведомость узлов","Только количество опор и число волокон"],1,"Натяжные и поддерживающие узлы выполняют разные задачи. Сверь допустимые рабочие нагрузки, диапазон диаметров и совместимость по паспортам, а количество посчитай по ведомости узлов.","Предложи проверить зажимы, кронштейны, крепёж и держатели запаса комплектом."],["Перейти под дорогу","По проекту предусмотрена защитная труба. «Подземный участок» не означает, что кабель укладывают прямо в грунт.","Как составить список материалов?",["Положить в трубу тот же кабель, потому что он есть на складе","Заменить трубу сигнальной лентой","Сверить исполнение кабеля для трубы и её параметры; уточнить трубу/муфты трубы, заглушки и материалы трассы по проекту"],2,"Труба, вводы и соединители трубы защищают и соединяют канал, а оптическая муфта защищает сварки волокон. Применимость кабеля проверяем по паспорту. Сигнальная лента и маркировка — по проекту.","Уточни, кто поставляет трубу и расходники и где кончается объём ОСК."],["Защитить ответвление","В точке ответвления сходятся магистральный кабель и отвод. По схеме часть волокон проходит транзитом, а часть ветвится. Клиент просит просто «муфту на 48».","Чего недостаточно для подбора?",["Одного числа 48: нужны схема сварок и транзита, вводы, диаметры, кассеты, место и способ крепления","Цвета кассет","Марки ONT абонента вместо схемы соединений"],0,"Число 48 само по себе не подтверждает ёмкость под проект. Кроме сварок проверь вводы и уплотнения, крепление силовых элементов, кассеты, КДЗС — гильзы защиты сварок, — запас кабеля и установку на опоре. Сплиттер нужен только там, где он указан схемой.","Запроси схему ответвления и проверь, что входит в комплект, до расчёта цены."],["Довести связь до рабочего места","В здании оптика приходит в ONT — абонентский оптический терминал. Далее до рабочего места 35 м; клиенту нужен Ethernet.","Что предложить на этот участок?",["Подключить витую пару прямо к оптической муфте","Подобрать витую пару и оконцевание под согласованную категорию, прокладку и условия применения","Заменить весь участок от узла до здания медным кабелем"],1,"В этой схеме переход с оптики на Ethernet происходит в ONT. Витую пару, розетку, патч-корды и требования к оболочке сверяют как один тракт. Питание PoE уточняют отдельно, если его требует устройство.","Согласуй кабель внутри здания и кто поставляет ONT. Не смешивай его с пассивными материалами."],["Собрать предложение","На складе 2 × 300 м; проект требует одну длину 600 м без дополнительного стыка. Клиент хочет отгрузить часть позиций раньше.","Что записать в КП?",["600 м в наличии: две катушки не отличаются от одной","Сразу добавить ещё одну муфту и считать замену согласованной","Разделить подтверждённое и ожидаемое, проверить цельный отрезок у поставщика/завода, согласовать частичную отгрузку"],2,"Добавление стыка меняет проект и требует согласования. В КП раздели позиции по участкам и срокам, укажи непрерывные длины, НДС, доставку и согласования. Следующий контакт и ответственного запиши в Битрикс24.","Итог менеджера: комплект по участкам, открытые вопросы и дата следующего контакта."]]},{"id":"region","title":"Городской район · крупный оператор","intro":"Оператор подключает четыре многоквартирных дома двумя очередями. В учебной схеме 2,4 км магистрали — в существующей канализации, 450 м — прямой грунт по проекту. Для отдельной ветки согласовывается подвес по опорам. В домах оптика доводится до квартир; витая пара нужна только после ONT и для отдельных локальных Ethernet-линий. Подвесная ветка на схеме не показана, пока её не утвердили.","nodes":["Узел / OLT","Канализация · 2,4 км","Грунт · 450 м","Муфта в колодце","Отвод / МКД","ONT → Ethernet"],"steps":[["Читать проект и разбивку на очереди","Закупщик просит «цены на кабель» и прикладывает только титульный лист. Реальные поставки нужны по этапам, а ветка по опорам пока не утверждена.","С чего начать продажу?",["Считать все позиции как утверждённые","Просить актуальную ведомость, схему прокладки, длины по барабанам и даты по очередям","Закладывать 48 волокон на всё без уточнений"],1,"У крупного оператора предлагай комплект по ведомости и этапам. Кто согласует параметры и замену, выясни отдельно от того, кто оформляет заказ.","Отдельным списком запиши утверждённое, уточняемое и исключённое из цены."],["Разделить канализацию, грунт и подвес","Есть три способа прокладки. Для 450 м проект указывает кабель прямой прокладки в грунт. Подвесная ветка подтверждения пока не имеет.","Что должно попасть в расчёт?",["Один кабель по числу волокон для всех способов","Считать подвес вошедшим в заказ без проверки","По каждому участку проверить тип кабеля и спецификацию; запас трубы, грунтовые материалы и подвес показать отдельными строками по проекту"],2,"Для грунта сверяются назначение и защита кабеля, требования к трассе, материалы защиты/обозначения; для канализации — параметры канала, протяжки и уплотнений. Для подвеса нужен утверждённый расчёт и ведомость узлов. Металлическую броню и требования к её заземлению проверяет проектировщик.","Попроси по спорным участкам лист проекта, а не утверждай метод прокладки по телефону."],["Комплектовать подземную муфту","В колодце нужно соединить кабели разных диаметров и отвести часть волокон к домам, не разрезая указанные транзитные волокна.","Что проверяешь вместе с муфтой?",["Совместимость каждого ввода и уплотнения, условия колодца, транзит, кассеты, крепление и запас","Только номинальное число волокон в каталоге","Розетки RJ45 вместо ввода для ответвления"],0,"Проверь допускаемые диаметры, реальное число вводов, доступ повторного вскрытия, герметизацию для условий установки и схему укладки/сплайса. Если проект предусматривает сплиттер, проверь крепление и оптический бюджет у проектировщика.","Уточни у завода состав комплекта: вводы, кассеты, КДЗС и крепёж могут поставляться отдельно."],["Дойти до квартир и Ethernet","В дом вводят оптику и разводят до ONT. Для одной камеры отдельно запрошено 112 м стационарной витой пары и PoE — питание по Ethernet.","Как ответить на запрос по камере?",["Поставить Cat 6 и обещать работу на 112 м","Не обещать обычный медный канал: уточнить трассу, мощность PoE и размещение стоек, согласовать оптику с активным узлом или менять трассу","Исключить витую пару из всех внутридомовых заявок"],1,"Для типового медного структурированного канала Cat 5e/6/6A ориентир 90 м стационарной линии и до 100 м канала вместе со шнурами. 112 м не надо гарантировать. В штатной FTTH-схеме у абонента Ethernet после ONT остаётся уместен.","Уточни потребителя PoE и место питания: оптика сама электричество к камере не подаст."],["Обосновать замену поставщику и проектировщику","Предлагают более дешёвый кабель и муфту. Волокон столько же, но наружный диаметр кабеля и конструкция брони отличаются.","Что делать с альтернативой?",["Заменить сразу, потому что число волокон совпадает","Сравнить только цену и срок","Дать таблицу отличий: назначение, нагрузки и размеры, совместимость вводов/арматуры и сроки; запросить письменное согласование"],2,"Даже хороший аналог может не пройти во ввод муфты, не подойти к зажиму или изменить монтаж. Сверь документы и параметры всей связки, а не только отдельную позицию.","Оставь исходную позицию и аналог отдельными строками, пометь различия."],["Согласовать отгрузки по очередям","Первая очередь требует цельных длин, муфт и комплектующих сразу. Срок части второй очереди завод пока не подтвердил.","Как закончить разговор?",["Обещать срок на весь объём для простоты","Дать комплектность по очередям, обозначить подтверждённые и ожидаемые позиции, согласовать контрольную дату","Отгрузить только кабель без проверки комплектности"],1,"Отгрузка кабеля без согласованных муфт может остановить монтаж. Проверь склад ОСК, поставщиков и завод; запиши длины, сроки, доставку, документы, ответственных и дату возвращения к клиенту.","Результат: проверенная ведомость для КП и следующий шаг в Битрикс24."]]}]</script><script>
+(() => {
+  'use strict';
+  const by = id => document.getElementById('net-' + id);
+  const routes = JSON.parse(by('data').textContent);
+  const key = 'osk-network-lab-v1';
+  const picks = [...by('app').querySelectorAll('[data-case]')];
+  const art = {
+    rack:'<rect x="11" y="5" width="36" height="32" rx="4"/><path d="M17 14h20m-20 8h20m-20 8h20m3-16h2m-2 8h2m-2 8h2"/>',
+    poles:'<path d="M8 36V7m35 29V7M3 11h10m25 0h10M8 10q17 19 35 0m-25 8v6m14-6v6"/><path d="M3 36h45"/>',
+    closure:'<rect x="14" y="6" width="25" height="26" rx="8"/><path d="M14 24h25M19 11h15M21 32v7m10-7v7m9-14 9 10"/>',
+    duct:'<path d="M3 12h48M3 29h32m0-14H3m0 7h32"/><ellipse cx="39" cy="22" rx="10" ry="7"/><path d="M40 22h12M5 35h46"/>',
+    earth:'<path d="M3 9h48m-44 7 3 2m25-3 3 2m-20 15 3 2m19-3 3 2M4 23h41m-41 4h41"/><circle cx="47" cy="25" r="3"/>',
+    house:'<path d="M5 21 24 6l18 15M10 19v17h29V19"/><rect x="17" y="21" width="14" height="9" rx="2"/><path d="M31 25h19"/>',
+    building:'<rect x="10" y="6" width="25" height="32" rx="3"/><path d="M17 13h3m5 0h3m-11 7h3m5 0h3m-11 7h3m5 0h3m7-5h14m-14 9h14"/>',
+    copper:'<path d="M2 14c9-1 16 17 26 17m-26 0c9 0 16-17 26-17"/><rect x="28" y="12" width="19" height="21" rx="3"/><path d="M47 18h6v9h-6m-13-9v9m6-9v9"/>'
+  };
+  const maps = {local:['rack','poles','closure','duct','house','copper'],region:['rack','duct','earth','closure','building','copper']};
+  const highlight = {local:[[0,1,3],[1],[3],[2],[4,5],[]],region:[[0,1,2],[1,2],[3],[4,5],[2,3],[4,5]]};
+  const commonKit = ['Оконцевание и витая пара: категория, длина тракта, оболочка и PoE при необходимости.','Подтверждённые отгрузки, НДС, доставка и следующий шаг в Битрикс24.'];
+  const kits = {
+    local:['Оптические отрезки: 600 м по опорам и 120 м в трубе, без монтажного запаса. Длины и исполнение подтвердить.','Подвесные узлы: натяжные и поддерживающие зажимы, кронштейны, крепёж по ведомости.','Переход дороги: труба и её комплектующие, уплотнение и обозначение по проекту.','Муфта на ответвлении: вводы, транзит, кассеты, КДЗС, крепление и запас.'].concat(commonKit),
+    region:['Оптика по очередям: канализация и отдельный кабель под прямой грунт; цельные длины по барабанам.','Подземные материалы: трубы, соединители, заглушки, защита и маркировка только по проекту.','Муфта колодца: вводы под каждый диаметр, транзит, защита стыков и способ крепления.','Подвесная ветка: оформить как неутверждённую; запросить тип кабеля, расчёт и ведомость узлов.'].concat(commonKit)
+  };
+  const draft = () => ({step:0, solved:[], kit:[], final:false});
+  const data = {current:'local',local:draft(),region:draft()};
+  try {
+    const saved=JSON.parse(localStorage.getItem(key) || '{}');
+    for (const route of routes) {
+      const row=saved[route.id];
+      if (!row || typeof row !== 'object') continue;
+      const clean=list => Array.isArray(list) ? [...new Set(list.filter(n=>Number.isInteger(n)&&n>=0&&n<6))] : [];
+      const solved=clean(row.solved);
+      const gap=route.steps.findIndex((_,i)=>!solved.includes(i));
+      data[route.id]={step:Number.isInteger(row.step)?Math.max(0,Math.min(row.step,gap<0?5:gap)):0,solved,kit:clean(row.kit),final:gap<0&&row.final===true};
+    }
+    if (routes.some(r=>r.id===saved.current)) data.current=saved.current;
+  } catch {}
+  const save = () => { try { localStorage.setItem(key,JSON.stringify(data)); } catch {} };
+  const model = () => routes.find(route=>route.id===data.current);
+  const state = () => data[data.current];
+  function caption(t) { return document.createTextNode(t); }
+  function feedback(tone,title,explanation,action) {
+    const box=by('feedback');
+    box.replaceChildren(); box.dataset.tone=tone;
+    if(!title)return;
+    const strong=document.createElement('strong'); strong.textContent=title; box.append(strong);
+    for(const text of [explanation,action]) if(text){const p=document.createElement('p');p.textContent=text;box.append(p);}
+  }
+  function drawMap(route,index) {
+    by('map').replaceChildren(...route.nodes.map((label,i)=>{
+      const li=document.createElement('li');
+      if(highlight[route.id][index].includes(i))li.className='net-current';
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 54 44');svg.setAttribute('aria-hidden','true');
+      svg.innerHTML=art[maps[route.id][i]];
+      li.append(svg,caption(label));return li;
+    }));
+  }
+  function drawKit(route,row) {
+    by('kit').replaceChildren(...kits[route.id].map((text,i)=>{
+      const label=document.createElement('label'), box=document.createElement('input');
+      box.type='checkbox';box.checked=row.kit.includes(i);
+      box.addEventListener('change',()=>{
+        row.kit=box.checked ? [...new Set([...row.kit,i])] : row.kit.filter(n=>n!==i);
+        save(); kitStatus(row);
+      });
+      label.append(box,caption(text));return label;
+    }));
+    kitStatus(row);
+  }
+  function kitStatus(row) {
+    by('kit-result').textContent=row.kit.length===6 ?
+      'Комплект проверен. Теперь зафиксируй в Битрикс24, кто и к какой дате даёт недостающие данные или согласует КП.' :
+      'Проверено блоков: '+row.kit.length+' из 6.';
+  }
+  function render(focus=false) {
+    const route=model(),row=state(),index=row.step;
+    picks.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.case===route.id)));
+    by('intro').textContent=route.intro; drawMap(route,index);
+    by('count').textContent='Пройдено: '+row.solved.length+' из '+route.steps.length;
+    by('progress').value=row.solved.length;
+    by('question').hidden=row.final; by('final').hidden=!row.final;
+    if(row.final){drawKit(route,row);if(focus)by('final-title').focus();return;}
+    const [title,scene,prompt,choices,correct,explanation,action]=route.steps[index];
+    const solved=row.solved.includes(index);
+    by('stage').textContent='ШАГ '+(index+1)+' ИЗ '+route.steps.length;
+    by('step').textContent=title;by('scene').textContent=scene;by('prompt').textContent=prompt;
+    by('options').replaceChildren(...choices.map((choice,i)=>{
+      const label=document.createElement('label'), radio=document.createElement('input');
+      radio.type='radio';radio.name='osk-net-answer';radio.value=i;radio.checked=solved&&i===correct;radio.disabled=solved;
+      label.append(radio,caption(choice));return label;
+    }));
+    by('back').disabled=index===0;by('next').disabled=!solved;by('check').disabled=solved;
+    by('next').textContent=index===route.steps.length-1 ? 'Собрать комплект →' : 'Следующий шаг →';
+    feedback('ok',solved?'Верно.':'',explanation,action);
+    if(focus)by('step').focus();
+  }
+  picks.forEach(button=>button.addEventListener('click',()=>{data.current=button.dataset.case;save();render(true);}));
+  by('check').addEventListener('click',()=>{
+    const chosen=by('options').querySelector('input:checked');
+    if(!chosen){feedback('try','Выбери один ответ.');return;}
+    const row=state(), [,,, ,correct,explanation,action]=model().steps[row.step];
+    if(Number(chosen.value)!==correct){
+      feedback('try','Пока нет. Попробуй ещё раз.',explanation);
+      return;
+    }
+    if(!row.solved.includes(row.step))row.solved.push(row.step);
+    save();render();by('next').focus({preventScroll:true});
+  });
+  by('next').addEventListener('click',()=>{
+    const row=state();if(!row.solved.includes(row.step))return;
+    if(row.step===model().steps.length-1)row.final=true;else row.step++;
+    save();render(true);
+  });
+  by('back').addEventListener('click',()=>{const row=state();if(row.step>0){row.step--;save();render(true);}});
+  by('review').addEventListener('click',()=>{state().final=false;save();render(true);});
+  by('reset').addEventListener('click',()=>{data[data.current]=draft();save();render(true);});
+  render();by('app').hidden=false;
+})();
+</script></body></html>
