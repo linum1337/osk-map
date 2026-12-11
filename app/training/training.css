@@ -52,3 +52,39 @@
   .course-outline>summary{display:list-item;padding:8px 0;color:#075e5a;cursor:pointer;font-weight:680}
   .course-outline[open]>summary{margin-bottom:8px}
 }
+
+/* Training hub and consistent course menus */
+.training-home.beginner-home{max-width:1440px}
+.training-shell{display:grid;grid-template-columns:224px minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start;margin-top:18px}
+.training-body{min-width:0}
+.training-toc{position:sticky;top:58px;align-self:start;z-index:3;min-width:0;border:1px solid #d6e5f1;border-radius:13px;background:#fff;box-shadow:0 6px 20px #1634480d}
+.training-toc details>summary{cursor:pointer;padding:12px 13px;color:#173b56;font-weight:720}
+.training-toc details>nav{display:grid;gap:3px;padding:0 8px 10px;overflow:auto;max-height:calc(100dvh - 135px)}
+.training-toc-group{margin:8px 5px 2px;color:#46627a;font-size:.73rem;font-weight:750;letter-spacing:.035em;text-transform:uppercase}
+.training-toc nav a{padding:7px 8px;border:1px solid transparent;border-radius:7px;color:#254865;font-size:.875rem;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+.training-toc nav a:hover,.training-toc nav a[aria-current=location]{background:#e8f1fa;border-color:#c5d8ee;color:#164d8c}
+.training-toc nav a[aria-current=location]{font-weight:730}
+.training-body :is(#first-sale,#training-week-title,#network-start,#net-cases,#bitrix-work,#bitrix-chat-guide,#product-course-title,#sales-cheatsheet){scroll-margin-top:76px}
+.training-body>.training-onboarding:first-child{margin-top:0}
+.training-body>.course-grid{grid-template-columns:1fr}
+.training-body>.course-grid .course-card:first-child{grid-column:auto}
+.training-course-menu .course-sidebar{padding:10px 12px;border:1px solid #d6e5f1;border-radius:14px;background:#fff;box-shadow:0 6px 20px #1634480d}
+.training-course-menu .course-sidebar h2{margin:0 0 8px;font-size:1.04rem;color:#173b56}
+.training-course-menu .course-sidebar .course-outline>label{font-size:.875rem;font-weight:650}
+.training-course-menu .cable-nav-group{border:1px solid #d6e5f1;border-radius:9px;min-width:0;background:#f6fafc}
+.training-course-menu .cable-nav-group>summary{cursor:pointer;padding:9px 10px;color:#173b56;font-weight:700;overflow-wrap:anywhere}
+.training-course-menu .cable-nav-group>div{display:grid;gap:3px;padding:0 5px 5px}
+.training-course-menu .lesson-link[aria-current=page]{outline:1px solid #5b86a9;outline-offset:-1px}
+.training-course-menu .cable-nav-group>summary:focus-visible,.training-course-menu .course-outline>summary:focus-visible{outline:2px solid #23628f;outline-offset:-2px;border-radius:6px}
+.training-breadcrumbs{display:flex;flex-wrap:wrap;gap:5px 10px;margin-bottom:12px;font-size:.875rem}
+.training-breadcrumbs a{color:inherit;text-underline-offset:.2em}
+@media(min-width:761px) and (max-width:1080px){.training-shell{grid-template-columns:190px minmax(0,1fr);gap:16px}}
+@media(max-width:760px){
+  .training-shell{grid-template-columns:minmax(0,1fr);gap:14px}
+  .training-toc{top:48px}
+  .training-toc details>nav{max-height:min(56dvh,410px)}
+  .training-body :is(#first-sale,#training-week-title,#network-start,#net-cases,#bitrix-work,#bitrix-chat-guide,#product-course-title,#sales-cheatsheet){scroll-margin-top:110px}
+  .training-course-menu .course-sidebar{padding:6px 10px}
+  .training-course-menu .course-sidebar h2{display:none}
+  .training-course-menu .course-sidebar nav{max-height:min(50dvh,350px)}
+}
