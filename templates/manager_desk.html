@@ -14,24 +14,25 @@ button{cursor:pointer;font-weight:650}button[aria-pressed=true],button.primary{b
 label{display:grid;gap:4px;font-size:.95rem;font-weight:620}label input[type=search]{min-width:min(290px,78vw)}textarea{width:100%;resize:vertical}
 details.import,.card,.panel{padding:16px 18px;background:var(--paper);border:1px solid var(--line);border-radius:14px}
 summary{cursor:pointer;font-weight:680}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:12px}
-.card h3{margin:5px 0 8px;overflow-wrap:anywhere}.card p,.note p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.card h3{margin:5px 0 8px;overflow-wrap:anywhere}.card p,.note p,.digest-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
 .meta{color:var(--muted);font-size:.9rem}.note{border-top:1px solid var(--line);padding:10px 0}
 dialog{max-width:min(670px,calc(100% - 24px));width:100%;max-height:90vh;color:var(--ink);background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
 dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;justify-content:space-between;gap:8px}
-[hidden]{display:none!important}.status{min-height:1.5em;margin:8px 0}.error{color:#981a1a}
+#digest-results{grid-template-columns:1fr}#write-digest .wide{width:100%}#digest-form{margin:16px 0}[hidden]{display:none!important}.status{min-height:1.5em;margin:8px 0}.error{color:#981a1a}
 </style>
 </head>
 <body>
 <header><a href="/">ОСК · Рабочий портал</a></header>
 <main>
 <h1>Кабинет руководителя</h1>
-<p class="muted">Планы менеджеров, анализ компаний и замечания к следующему плану.</p>
+<p class="muted">Планы менеджеров, анализ компаний, сводки и замечания к следующему плану.</p>
 <nav aria-label="Разделы кабинета">
 <button type="button" data-tab="plan" aria-pressed="true">Планы</button>
 <button type="button" data-tab="analysis" aria-pressed="false">Аналитика</button>
+<button type="button" data-tab="digests" aria-pressed="false">Сводки</button>
 <button type="button" data-tab="comments" aria-pressed="false">Комментарии</button>
 </nav>
-<details class="import"><summary>Загрузить Excel</summary>
+<details class="import" id="import-box"><summary>Загрузить Excel</summary>
 <form id="upload" class="form-line">
 <label>Вид отчёта<select name="kind"><option value="plan">Планы</option><option value="analysis">Аналитика</option></select></label>
 <label>Дата файла<input type="date" name="day" required></label>
@@ -48,6 +49,19 @@ dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;jus
 <div id="comment-filters" class="toolbar" hidden>
 <label>Комментарии<select id="comment-mode"><option value="pending">Ожидают учёта</option><option value="all">Все</option></select></label>
 </div>
+<section id="digest-panel" hidden aria-label="Сводки по клиентам">
+<details id="digest-form" class="panel"><summary>Добавить сводку</summary>
+<form id="write-digest" class="form-line">
+<label>Дата отчёта<input type="date" name="day" required></label>
+<label>Источник<input type="text" name="source" maxlength="220" required placeholder="Название отчёта"></label>
+<label class="wide">Текст сводки<textarea name="body" maxlength="8000" rows="9" required></textarea></label>
+<button class="primary">Сохранить сводку</button>
+<p role="status" id="digest-status"></p>
+</form>
+</details>
+<div id="digest-results" class="cards"></div>
+<button type="button" id="digest-more" hidden>Ранние сводки</button>
+</section>
 <p role="status" id="status" class="status"></p>
 <section class="cards" id="results" aria-label="Результаты"></section>
 <div class="pager" id="pager" hidden>
@@ -181,10 +195,42 @@ $('write-note').onsubmit=async ev=>{
     form.reset();await loadNotes();
   }catch(e){msg('note-status',e.message,true);}finally{button.disabled=false;}
 };
+let nextDigest=null;
+async function loadDigests(more=false){
+  const id=++seq, box=$('digest-results');
+  if(!more){box.replaceChildren();nextDigest=null;}
+  $('digest-more').hidden=true;
+  msg('status','Загрузка…');
+  try{
+    const data=await api('/digests',more&&nextDigest?{before:nextDigest}:null);
+    if(id!==seq||tab!=='digests')return;
+    for(const entry of data.digests){
+      const card=el('article',undefined,'card');
+      const d=new Date(entry.day+'T12:00:00Z').toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric',timeZone:'Europe/Moscow'});
+      card.append(el('h3',d),el('p',entry.source,'meta'),el('p',entry.body,'digest-body'));
+      box.append(card);
+    }
+    msg('status',box.children.length?'':'Сводок пока нет.');
+    nextDigest=data.next_before;$('digest-more').hidden=!nextDigest;
+  }catch(e){if(id===seq)msg('status',e.message,true);}
+}
+$('digest-more').onclick=()=>loadDigests(true);
+$('write-digest').onsubmit=async ev=>{
+  ev.preventDefault(); const f=ev.currentTarget, b=f.querySelector('button');
+  b.disabled=true;msg('digest-status','');
+  try{
+    await api('/digests',null,'POST',Object.fromEntries(new FormData(f)));
+    f.reset();
+    await loadDigests();
+    msg('digest-status','Сводка сохранена.');
+  }catch(e){msg('digest-status',e.message,true);}finally{b.disabled=false;}
+};
 function switchTab(kind, day=''){
   tab=kind;offset=0;after=0;cursors.length=0;commentNext=null;rows=[];
   for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
-  $('filters').hidden=kind==='comments';$('comment-filters').hidden=kind!=='comments';
+  $('filters').hidden=kind==='comments'||kind==='digests';$('comment-filters').hidden=kind!=='comments';
+  $('import-box').hidden=kind==='digests';$('digest-panel').hidden=kind!=='digests';
+  if(kind==='digests'){$('results').replaceChildren();$('pager').hidden=true;return loadDigests();}
   if(kind==='comments')return loadComments();
   $('upload').elements.kind.value=kind;$('search').value='';return loadSnapshot(day);
 }
@@ -207,6 +253,10 @@ $('upload').onsubmit=async ev=>{
     msg('status','Импортировано строк: '+imported.count+'.');
   }catch(e){msg('status',e.message,true);}finally{b.disabled=false;}
 };
-switchTab('plan');
+for(const button of document.querySelectorAll('[data-tab]'))button.addEventListener('click',()=>{
+  if(button.dataset.tab==='digests'){history.replaceState(null,'','#digests');}
+  else if(location.hash==='#digests'){history.replaceState(null,'',location.pathname);}
+});
+switchTab(location.hash==='#digests'?'digests':'plan');
 </script>
 </body></html>
