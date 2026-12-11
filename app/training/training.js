@@ -471,21 +471,23 @@
   }
 
   // Начальная страница: вводная часть, разбор заявки и словарь курса.
-  function renderHandbookStart(data, target) {
+  function renderHandbookStart(data, target, guided = false) {
     const top = makeElement('header', undefined, 'course-handbook-intro');
     top.append(
       makeElement('div', 'СТАРТ ДЛЯ НОВИЧКА', 'lesson-kicker'),
       makeElement('h2', 'С чего начать'),
       makeElement('p', data.intro, 'lesson-goal'),
     );
-    const actions = makeElement('nav', undefined, 'course-start-actions');
-    actions.setAttribute('aria-label', 'Быстрые переходы курса');
-    actions.append(
-      makeLink('#' + course.lessons[0].id, 'Начать первый урок', 'primary'),
-      makeLink('#cases', 'Кейсы'),
-      makeLink('#memos', 'Памятки'),
-    );
-    top.append(actions);
+    if (!guided) {
+      const actions = makeElement('nav', undefined, 'course-start-actions');
+      actions.setAttribute('aria-label', 'Быстрые переходы курса');
+      actions.append(
+        makeLink('#' + course.lessons[0].id, 'Начать первый урок', 'primary'),
+        makeLink('#cases', 'Кейсы'),
+        makeLink('#memos', 'Памятки'),
+      );
+      top.append(actions);
+    }
     target.append(top);
     const pictures = makeIllustrations(data.image);
     pictures.forEach((picture) => picture.classList.add('course-handbook-picture'));
@@ -497,7 +499,7 @@
     data.outcomes.forEach((x) => goals.append(makeElement('li', x)));
     checkpoints.append(goals);
     target.append(checkpoints);
-    appendHandbookExample(data, target);
+    if (!guided) appendHandbookExample(data, target);
     appendHandbookTerms(data, target);
   }
 
@@ -1201,24 +1203,17 @@
       });
     }
     outline.id = 'course-contents';
+    // Сохраняем знакомый короткий старт с иллюстрациями, целями и подсказками.
+    // Рабочий пример остаётся в продажах, а не перекидывает новичка туда из вводной.
     const intro = addSection(lessonContent, 'start', (target) => {
-      target.append(
-        makeElement('div', 'СТАРТ ДЛЯ НОВИЧКА', 'lesson-kicker'),
-        makeElement('h2', 'С чего начать'),
-        makeElement('p', course.handbook.intro, 'lesson-goal'),
-        makeElement('p', 'Читай сверху вниз. Сначала разберись, что внутри кабеля, затем посмотри, для каких трасс он нужен, и только потом переходи к работе с клиентом.'),
-      );
-      const list = makeElement('ol', undefined, 'course-path-summary');
-      course.learningPath.forEach((stage) => list.append(makeElement('li', stage.title)));
-      target.append(list);
+      renderHandbookStart(course.handbook, target, true);
     });
     decorateTerms(intro);
-    for (const [index, stage] of course.learningPath.entries()) {
+    for (const stage of course.learningPath) {
       addSection(lessonContent, 'stage-' + stage.id, (target) => {
         target.classList.add('course-path-stage');
         if (stage.intro) {
           target.append(
-            makeElement('div', 'БЛОК ' + (index + 1) + ' ИЗ ' + course.learningPath.length, 'lesson-kicker'),
             makeElement('h2', stage.title),
             makeElement('p', stage.intro, 'lesson-goal'),
           );
@@ -1233,7 +1228,6 @@
       target.append(makeElement('div', 'НЕОБЯЗАТЕЛЬНО ДЛЯ ПЕРВОГО ПРОХОДА', 'lesson-kicker'),
         makeElement('h2', 'Справочные материалы'));
       for (const id of ['memos', 'glossary', 'sources']) renderItem(target, id);
-      appendHandbookTerms(course.handbook, target);
       addContentsLink(target);
     });
   }
