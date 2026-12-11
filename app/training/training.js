@@ -205,6 +205,7 @@
   const sidebar = document.querySelector('.course-sidebar');
   const coursePage = sidebar.closest('.course-page');
   coursePage.classList.add('training-course-menu');
+  const continuous = coursePage.dataset.layout === 'continuous';
   if (!sidebar.querySelector('h2')) sidebar.prepend(makeElement('h2', 'Содержание курса'));
   const back = coursePage.querySelector('.course-heading a.back');
   if (back) {
@@ -464,7 +465,7 @@
   }
 
   // Начальная страница: вводная часть, разбор заявки и словарь курса.
-  function renderHandbookStart(data) {
+  function renderHandbookStart(data, target) {
     const top = makeElement('header', undefined, 'course-handbook-intro');
     top.append(
       makeElement('div', 'СТАРТ ДЛЯ НОВИЧКА', 'lesson-kicker'),
@@ -479,17 +480,17 @@
       makeLink('#memos', 'Памятки'),
     );
     top.append(actions);
-    lessonContent.append(top);
+    target.append(top);
     const pictures = makeIllustrations(data.image);
     pictures.forEach((picture) => picture.classList.add('course-handbook-picture'));
     pictures[0].querySelector('img').loading = 'eager';
-    lessonContent.append(...pictures);
+    target.append(...pictures);
     const checkpoints = makeElement('section', undefined, 'course-checkpoints');
     checkpoints.append(makeElement('h3', 'Чему научишься'));
     const goals = makeElement('ol');
     data.outcomes.forEach((x) => goals.append(makeElement('li', x)));
     checkpoints.append(goals);
-    lessonContent.append(checkpoints);
+    target.append(checkpoints);
     const example = makeElement('section', undefined, 'course-worked-example');
     const x = data.worked;
     example.append(
@@ -518,7 +519,7 @@
       citation.lastElementChild.rel = 'noopener noreferrer';
       example.append(citation);
     }
-    lessonContent.append(example);
+    target.append(example);
     const terms = makeElement('section', undefined, 'course-word-bank');
     terms.append(
       makeElement('h3', 'Как говорят связисты'),
@@ -531,12 +532,12 @@
       tags.append(item);
     });
     terms.append(tags);
-    lessonContent.append(terms);
+    target.append(terms);
   }
-  function renderBeginnerPage() {
-    if (course.handbook) renderHandbookStart(course.handbook);
+  function renderBeginnerPage(target = lessonContent) {
+    if (course.handbook) renderHandbookStart(course.handbook, target);
     if (!course.handbook)
-      lessonContent.append(
+      target.append(
         makeElement('div', 'КОРОТКИЙ СТАРТ', 'lesson-kicker'),
         makeElement('h2', 'Что важно продавцу'),
         makeElement('p', beginnerGuide.purpose, 'lesson-goal'),
@@ -561,14 +562,14 @@
     );
     worked.append(answer);
     kit.append(worked);
-    lessonContent.append(kit, makeElement('h3', 'Первые уроки для работы с заявкой'));
+    target.append(kit, makeElement('h3', 'Первые уроки для работы с заявкой'));
     const steps = makeElement('ol', undefined, 'beginner-priority');
     for (const [id, title] of beginnerGuide.priority) {
       const row = makeElement('li');
       row.append(makeLink('#' + id, title));
       steps.append(row);
     }
-    lessonContent.append(
+    target.append(
       steps,
       makeLink('#cases', 'Открыть практикум', 'onboarding-primary'),
       makeElement(
@@ -584,43 +585,53 @@
         makeElement('p', 'Сравни семь конструкций на примерах Инкаб и найди такие позиции в базе кабеля ОСК.'),
         makeLink('#cable-types', 'Открыть подробный разбор', 'onboarding-primary'),
       );
-      lessonContent.append(more);
+      target.append(more);
     }
   }
-  // A separate reference screen keeps the short introduction and the numbered lessons intact.
+  // Переход в действующий справочник, а не копия складской базы.
   function cableCatalogueLink(label, group) {
     const query = group ? '?' + new URLSearchParams({ group }) : '';
     return externalLink('/references/' + query + '#cable', label);
   }
 
-  function renderCableTypes(requestedType) {
+  function renderCableTypes(target) {
     const data = course.cableTypes;
-    const type = data.items.find((item) => item.id === requestedType) || data.items[0];
-    const currentIndex = data.items.indexOf(type);
-    const tabs = makeElement('nav', undefined, 'course-start-actions cable-type-tabs');
-    tabs.setAttribute('aria-label', 'Типы оптического кабеля по назначению');
-    const pickerLabel = makeElement('label', 'Выбери тип кабеля', 'cable-type-picker');
-    const picker = makeElement('select');
-    pickerLabel.append(picker);
-    picker.addEventListener('change', () => { location.hash = 'cable-types/' + picker.value; });
+    const shortcuts = makeElement('nav', undefined, 'course-start-actions');
+    shortcuts.setAttribute('aria-label', 'Перейти к типу кабеля');
     for (const item of data.items) {
-      const link = makeLink('#cable-types/' + item.id, item.title, item === type ? 'primary' : undefined);
-      if (item === type) link.setAttribute('aria-current', 'page');
-      tabs.append(link);
-      const option = makeElement('option', item.title);
-      option.value = item.id;
-      option.selected = item === type;
-      picker.append(option);
+      shortcuts.append(makeLink('#cable-types/' + item.id, item.title));
     }
-    lessonContent.append(
+    target.append(
       makeElement('div', 'ПОСЛЕ КОРОТКОГО СТАРТА', 'lesson-kicker'),
       makeElement('h2', 'Типы оптического кабеля по назначению'),
       makeElement('p', 'Начинай с трассы: опоры, труба, колодцы, траншея, здание или отвод до абонента. На разных участках одной сети могут понадобиться разные кабели. Марки Инкаб ниже — примеры, а не универсальная расшифровка маркировки.', 'lesson-goal'),
-      tabs,
-      pickerLabel,
+      shortcuts,
     );
 
+    for (const [currentIndex, type] of data.items.entries()) {
+      appendCableType(type, currentIndex, data, target);
+    }
+    const catalogue = makeElement('section', undefined, 'beginner-kit');
+    catalogue.append(
+      makeElement('h3', 'Как работать с базой кабеля ОСК'),
+      makeElement('p', 'Открой конструкцию по ссылке под нужным типом или найди марку в справочнике. Для примеров собственного ассортимента выбери производителя «ОСК». Добавь две позиции в сравнение и сверь прокладку, диаметр, тип и число волокон, нагрузки, оболочку и строительные длины по спецификациям. Для подвеса проверь зажимы, а на соединениях — муфту и диаметры кабелей.'),
+      makeElement('p', 'Справочник помогает найти кандидатов, но не подтверждает наличие или взаимозаменяемость. Цену и условия сначала согласуй с руководителем в чате компании Битрикс24. Без одобрения цену клиенту не называй и КП с ценой не отправляй.'),
+      cableCatalogueLink('Открыть базу оптического кабеля ОСК'),
+    );
+    target.append(catalogue);
+    const practice = makeElement('section', undefined, 'beginner-kit');
+    practice.append(makeElement('h3', 'Проверь себя на трёх заявках'));
+    for (const [question, answer] of data.exercise) {
+      const check = makeElement('details', undefined, 'practice');
+      check.append(makeElement('summary', question), makeElement('p', answer));
+      practice.append(check);
+    }
+    target.append(practice, makeLink('#start', '← К короткому старту'));
+  }
+
+  function appendCableType(type, currentIndex, data, target) {
     const card = makeElement('section', undefined, 'course-worked-example cable-type-panel');
+    card.id = 'cable-types/' + type.id;
     card.append(
       makeElement('div', 'ПРИМЕР ' + (currentIndex + 1) + ' ИЗ ' + data.items.length + ' · ИНКАБ', 'lesson-kicker'),
       makeElement('h3', type.title + ' · ' + type.mark),
@@ -646,32 +657,13 @@
       links.append(externalLink(type.specification, 'Чертёж в спецификации (PDF)'));
     }
     links.append(cableCatalogueLink('Сравнить конструкции в базе ОСК', type.group));
-    if (currentIndex + 1 < data.items.length) {
-      links.append(makeLink('#cable-types/' + data.items[currentIndex + 1].id, 'Следующий тип →'));
-    }
     card.append(links);
-    lessonContent.append(card);
-
-    const catalogue = makeElement('section', undefined, 'beginner-kit');
-    catalogue.append(
-      makeElement('h3', 'Как работать с базой кабеля ОСК'),
-      makeElement('p', 'Открой конструкцию по ссылке выше или найди марку в справочнике. Для примеров собственного ассортимента выбери производителя «ОСК». Добавь две позиции в сравнение и сверь прокладку, диаметр, тип и число волокон, нагрузки, оболочку и строительные длины по спецификациям. Для подвеса проверь зажимы, а на соединениях — муфту и диаметры кабелей.'),
-      makeElement('p', 'Справочник помогает найти кандидатов, но не подтверждает наличие или взаимозаменяемость. Цену и условия сначала согласуй с руководителем в чате компании Битрикс24. Без одобрения цену клиенту не называй и КП с ценой не отправляй.'),
-      cableCatalogueLink('Открыть базу оптического кабеля ОСК'),
-    );
-    lessonContent.append(catalogue);
-    const practice = makeElement('section', undefined, 'beginner-kit');
-    practice.append(makeElement('h3', 'Проверь себя на трёх заявках'));
-    for (const [question, answer] of data.exercise) {
-      const check = makeElement('details', undefined, 'practice');
-      check.append(makeElement('summary', question), makeElement('p', answer));
-      practice.append(check);
-    }
-    lessonContent.append(practice, makeLink('#start', '← К короткому старту'));
+    target.append(card);
+    decorateTerms(card);
   }
 
-  function renderCasesPage() {
-    lessonContent.append(
+  function renderCasesPage(target = lessonContent) {
+    target.append(
       makeElement('div', 'ИТОГОВАЯ ПРАКТИКА', 'lesson-kicker'),
       makeElement('h2', 'Практикум: ' + course.cases.length + ' рабочие ситуации'),
       makeElement(
@@ -681,14 +673,14 @@
       ),
     );
     course.cases.forEach((c) => {
-      appendPractice(c, lessonContent, c.title);
+      appendPractice(c, target, c.title);
       const refs = makeElement('p', undefined, 'case-links');
       refs.append(makeElement('span', 'Повторить: '));
       c.lessons.forEach((id) => {
         const l = course.lessons.find((x) => x.id === id);
         refs.append(makeLink('#' + id, l.title));
       });
-      lessonContent.append(refs);
+      target.append(refs);
     });
   }
 
@@ -721,6 +713,11 @@
       if (activeSectionId === 'start') start.setAttribute('aria-current', 'page');
       nav.append(start);
     }
+    if (course.cableTypes) {
+      const types = makeLink('#cable-types', 'Типы кабелей: подробно', 'lesson-link');
+      if (activeSectionId === 'cable-types') types.setAttribute('aria-current', 'page');
+      nav.append(types);
+    }
     course.lessons.forEach((l, i) => {
       if (query && !JSON.stringify(l).toLocaleLowerCase('ru').includes(query)) return;
       count++;
@@ -743,11 +740,6 @@
       if (activeSectionId === l.id) a.setAttribute('aria-current', 'page');
       parent.append(a);
     });
-    if (course.cableTypes) {
-      const types = makeLink('#cable-types', 'Типы кабелей: подробно', 'lesson-link');
-      if (activeSectionId === 'cable-types') types.setAttribute('aria-current', 'page');
-      nav.append(types);
-    }
     byId('search-empty').hidden = count > 0;
     const resources = [
       ['cases', 'Практикум: ' + course.cases.length + ' ситуации'],
@@ -788,9 +780,9 @@
   }
 
   // Урок: материал, практическое задание, отметка о прохождении и переходы.
-  function renderLessonPage(l, requestedPart = '') {
+  function renderLessonPage(l, requestedPart = '', target = lessonContent) {
     const i = course.lessons.indexOf(l);
-    lessonContent.append(
+    target.append(
       makeElement(
         'div',
         'Урок ' + (i + 1) + ' из ' + course.lessons.length + ' · ' + l.minutes + ' минут',
@@ -805,8 +797,65 @@
         makeElement('p', 'ЧТО СДЕЛАТЬ В ЗАЯВКЕ', 'eyebrow'),
         makeElement('p', beginnerGuide.lessons[l.id]),
       );
-      lessonContent.append(result);
+      target.append(result);
     }
+    if (continuous) appendContinuousLesson(l, target);
+    else appendLessonWorkspace(l, requestedPart, target);
+    const footer = makeElement('footer', undefined, 'lesson-footer'),
+      label = makeElement('label', undefined, 'completion'),
+      check = makeElement('input');
+    check.type = 'checkbox';
+    check.checked = progressState.completed.includes(l.id);
+    check.addEventListener('change', () => {
+      progressState.completed = progressState.completed.filter((x) => x !== l.id);
+      if (check.checked) progressState.completed.push(l.id);
+      saveProgress();
+      renderCourseNavigation();
+    });
+    label.append(check, makeElement('span', 'Я изучил(а) урок и могу применить его в разговоре с клиентом'));
+    footer.append(label);
+    const pager = makeElement('nav', undefined, 'lesson-pager');
+    pager.setAttribute('aria-label', 'Переход между уроками');
+    pager.append(
+      i
+        ? makeLink('#' + course.lessons[i - 1].id, 'Предыдущий урок')
+        : makeLink('/training/', 'Все обучение'),
+      makeLink(
+        '#' + (course.lessons[i + 1]?.id || 'quiz'),
+        i === course.lessons.length - 1 ? 'Проверить знания' : 'Следующий урок',
+      ),
+    );
+    footer.append(pager);
+    target.append(footer);
+  }
+
+  // Оптический кабель: все темы, схема и задание идут подряд и не заменяют друг друга.
+  function appendContinuousLesson(l, target) {
+    const material = makeElement('div', undefined, 'course-lesson-blocks');
+    material.id = l.id + '/material';
+    appendMaterialBlocks(l.blocks, material);
+    for (const topic of material.children) decorateTerms(topic);
+    target.append(material);
+    if (l.id === course.handbook?.visualLesson) {
+      const diagram = makeElement('section', undefined, 'course-inline-diagram');
+      diagram.id = l.id + '/diagram';
+      diagram.append(makeElement('h3', 'Конструкция ДПТ и разрез ДПТ-П'), ...makeIllustrations(course.handbook.image));
+      target.append(diagram);
+    }
+    const practice = makeElement('div', undefined, 'course-inline-practice');
+    practice.id = l.id + '/practice';
+    appendPractice(l.practice, practice);
+    decorateTerms(practice);
+    target.append(practice);
+    if (l.sources.length) {
+      const refs = makeElement('div', undefined, 'course-inline-sources');
+      refs.id = l.id + '/sources';
+      appendSources(l.sources, refs);
+      target.append(refs);
+    }
+  }
+
+  function appendLessonWorkspace(l, requestedPart, target) {
     // Один материал за раз: сохраняем адрес урока и состояние, меняем только видимую часть.
     const desk = makeElement('div', undefined, 'lesson-workspace');
     const modes = makeElement('div', undefined, 'lesson-modes');
@@ -905,39 +954,13 @@
     for (const topic of topics) decorateTerms(topic);
     decorateTerms(exercise);
     desk.append(modes, ...activePanels.map((entry) => entry[2]));
-    lessonContent.append(desk);
+    target.append(desk);
     openPart(activePanels.some(([key]) => key === requestedPart) ? requestedPart : 'material');
-    const footer = makeElement('footer', undefined, 'lesson-footer'),
-      label = makeElement('label', undefined, 'completion'),
-      check = makeElement('input');
-    check.type = 'checkbox';
-    check.checked = progressState.completed.includes(l.id);
-    check.addEventListener('change', () => {
-      progressState.completed = progressState.completed.filter((x) => x !== l.id);
-      if (check.checked) progressState.completed.push(l.id);
-      saveProgress();
-      renderCourseNavigation();
-    });
-    label.append(check, makeElement('span', 'Я изучил(а) урок и могу применить его в разговоре с клиентом'));
-    footer.append(label);
-    const pager = makeElement('nav', undefined, 'lesson-pager');
-    pager.setAttribute('aria-label', 'Переход между уроками');
-    pager.append(
-      i
-        ? makeLink('#' + course.lessons[i - 1].id, 'Предыдущий урок')
-        : makeLink('/training/', 'Все обучение'),
-      makeLink(
-        '#' + (course.lessons[i + 1]?.id || 'quiz'),
-        i === course.lessons.length - 1 ? 'Проверить знания' : 'Следующий урок',
-      ),
-    );
-    footer.append(pager);
-    lessonContent.append(footer);
   }
 
   // Проверка знаний: данные вопроса, варианты и индекс ответа берутся из курса.
-  function renderQuizPage() {
-    lessonContent.append(
+  function renderQuizPage(target = lessonContent) {
+    target.append(
       makeElement('h2', 'Проверка знаний'),
       makeElement(
         'p',
@@ -950,9 +973,9 @@
     result.hidden = true;
     result.tabIndex = -1;
     result.setAttribute('role', 'status');
-    lessonContent.append(result);
+    target.append(result);
     if (progressState.lastScore)
-      lessonContent.append(
+      target.append(
         makeElement(
           'p',
           'Последняя попытка в этом браузере: ' + progressState.lastScore + ' правильных ответов.',
@@ -987,8 +1010,8 @@
     again.type = 'button';
     again.hidden = true;
     again.addEventListener('click', () => {
-      restartQuiz();
-      lessonContent.scrollIntoView({ block: 'start' });
+      restartQuiz(target);
+      target.scrollIntoView({ block: 'start' });
     });
     actions.append(submit, again);
     form.append(actions);
@@ -1029,29 +1052,16 @@
       result.focus();
       result.scrollIntoView({ block: 'start' });
     });
-    lessonContent.append(form);
+    target.append(form);
   }
-  function restartQuiz() {
-    lessonContent.replaceChildren();
-    renderQuizPage();
+  function restartQuiz(target) {
+    target.replaceChildren();
+    renderQuizPage(target);
   }
 
-  // Маршрут курса хранится в якоре URL: ссылка на урок остаётся пригодной для отправки.
-  function renderSectionFromUrl(scroll = false) {
-    let [id, requestedPart] = location.hash.slice(1).split('/');
-    const lessonItem = course.lessons.find((l) => l.id === id);
-    const isCableTypes = id === 'cable-types' && course.cableTypes;
-    if (!lessonItem && !isCableTypes && !['quiz', 'glossary', 'sources', 'cases', 'memos'].includes(id))
-      id = beginnerGuide || course.handbook ? 'start' : course.lessons[0].id;
-    activeSectionId = id;
-    closeTooltip();
-    lessonContent.replaceChildren();
-    if (id === 'start') renderBeginnerPage();
-    else if (isCableTypes) renderCableTypes(requestedPart);
-    else if (id === 'quiz') renderQuizPage();
-    else if (id === 'cases') renderCasesPage();
-    else if (id === 'memos') {
-      lessonContent.append(
+  function renderCourseResource(id, target) {
+    if (id === 'memos') {
+      target.append(
         makeElement('h2', 'Рабочие памятки'),
         makeElement(
           'p',
@@ -1059,14 +1069,14 @@
           'lesson-goal',
         ),
       );
-      appendMaterialBlocks(course.memos);
+      appendMaterialBlocks(course.memos, target);
     } else if (id === 'glossary') {
-      lessonContent.append(makeElement('h2', 'Словарь терминов'));
+      target.append(makeElement('h2', 'Словарь терминов'));
       const dl = makeElement('dl', undefined, 'glossary');
       course.glossary.forEach(([term, text]) => dl.append(makeElement('dt', term), makeElement('dd', text)));
-      lessonContent.append(dl);
+      target.append(dl);
     } else if (id === 'sources') {
-      lessonContent.append(
+      target.append(
         makeElement('h2', 'Источники и применение материалов'),
         makeElement('p', course.sourceNote),
         makeElement(
@@ -1080,8 +1090,84 @@
             '. Наличие и коммерческие цены смотрите в текущем складе и прайсе.',
         ),
       );
-      appendSources(Object.keys(course.sources));
-    } else renderLessonPage(course.lessons.find((l) => l.id === id), requestedPart);
+      appendSources(Object.keys(course.sources), target);
+    }
+  }
+
+  // Одна разметка на весь курс. Якоря перемещают страницу, не сбрасывая ответы или раскрытые примеры.
+  function renderContinuousCourse() {
+    lessonContent.classList.add('course-continuous');
+    lessonContent.setAttribute('aria-live', 'off');
+    lessonContent.replaceChildren();
+    function addSection(id, render) {
+      const section = makeElement('section', undefined, 'continuous-course-section');
+      section.id = id;
+      render(section);
+      section.append(makeLink('#course-contents', '↑ К содержанию', 'course-contents-jump'));
+      lessonContent.append(section);
+      return section;
+    }
+    outline.id = 'course-contents';
+    const intro = addSection('start', renderBeginnerPage);
+    decorateTerms(intro);
+    if (course.cableTypes) addSection('cable-types', renderCableTypes);
+    let moduleName = '';
+    for (const lesson of course.lessons) {
+      const section = addSection(lesson.id, (target) => renderLessonPage(lesson, '', target));
+      if (lesson.module !== moduleName) {
+        moduleName = lesson.module;
+        section.prepend(makeElement('p', moduleName, 'continuous-course-module'));
+      }
+    }
+    const cases = addSection('cases', renderCasesPage);
+    decorateTerms(cases);
+    for (const id of ['memos', 'glossary', 'quiz', 'sources']) {
+      const section = addSection(id, (target) => {
+        if (id === 'quiz') {
+          const quiz = makeElement('div');
+          target.append(quiz);
+          renderQuizPage(quiz);
+        } else renderCourseResource(id, target);
+      });
+      if (id === 'memos') decorateTerms(section);
+    }
+  }
+
+  function navigateContinuousCourse(scroll = false) {
+    const anchor = location.hash.slice(1);
+    const [main] = anchor.split('/');
+    const destination = anchor && (byId(anchor) || byId(main));
+    activeSectionId = destination ? main : 'start';
+    renderCourseNavigation();
+    if (!destination || !scroll) return;
+    if (anchor === 'course-contents') {
+      outline.open = true;
+      outline.querySelector('summary').focus({ preventScroll: true });
+    } else {
+      if (mobileViewport.matches) outline.open = false;
+      const heading = destination.querySelector('h2,h3');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    }
+    destination.scrollIntoView({ block: 'start' });
+  }
+
+  // Маршрут курса хранится в якоре URL: ссылка на урок остаётся пригодной для отправки.
+  function renderSectionFromUrl(scroll = false) {
+    let [id, requestedPart] = location.hash.slice(1).split('/');
+    const lessonItem = course.lessons.find((l) => l.id === id);
+    if (!lessonItem && !['quiz', 'glossary', 'sources', 'cases', 'memos'].includes(id))
+      id = beginnerGuide || course.handbook ? 'start' : course.lessons[0].id;
+    activeSectionId = id;
+    closeTooltip();
+    lessonContent.replaceChildren();
+    if (id === 'start') renderBeginnerPage();
+    else if (id === 'quiz') renderQuizPage();
+    else if (id === 'cases') renderCasesPage();
+    else if (['memos', 'glossary', 'sources'].includes(id)) renderCourseResource(id, lessonContent);
+    else renderLessonPage(course.lessons.find((l) => l.id === id), requestedPart);
     if (!lessonItem && !['quiz', 'glossary', 'sources'].includes(id)) decorateTerms(lessonContent);
     renderCourseNavigation();
     document.title =
@@ -1112,7 +1198,10 @@
     if (!confirm('Сбросить отметки изученных уроков и результат самопроверки в этом браузере?')) return;
     progressState = { completed: [] };
     saveProgress();
-    renderSectionFromUrl();
+    if (continuous) {
+      renderContinuousCourse();
+      navigateContinuousCourse();
+    } else renderSectionFromUrl();
   });
   try {
     // Запуск: шаблон задаёт путь к курсу. Доступ к файлам проверяет сервер, не этот скрипт.
@@ -1144,8 +1233,14 @@
           lastScore: typeof saved.lastScore === 'string' ? saved.lastScore : undefined,
         };
     } catch {}
-    renderSectionFromUrl();
-    window.addEventListener('hashchange', () => renderSectionFromUrl(true));
+    if (continuous) {
+      renderContinuousCourse();
+      navigateContinuousCourse(Boolean(location.hash));
+      window.addEventListener('hashchange', () => navigateContinuousCourse(true));
+    } else {
+      renderSectionFromUrl();
+      window.addEventListener('hashchange', () => renderSectionFromUrl(true));
+    }
   } catch (e) {
     lessonContent.replaceChildren(
       makeElement('h2', 'Материалы недоступны'),
