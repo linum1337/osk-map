@@ -169,3 +169,13 @@
   .training-tile{min-height:104px}
   .lesson-modes button,.lesson-topic-pager button{min-height:40px}
 }
+
+/* The detailed cable screen uses a single compact chooser on narrow displays. */
+.cable-type-picker{display:none}
+.cable-type-panel .lesson-photo{margin:12px 0 16px}
+.cable-type-panel .lesson-photo img{background:#fff}
+@media(max-width:760px){
+  .course-start-actions.cable-type-tabs{display:none}
+  .cable-type-picker{display:grid;gap:6px;margin:12px 0 16px;font-weight:650}
+  .cable-type-picker select{width:100%;min-height:44px;padding:8px 10px;border:1px solid #b9d1e4;border-radius:8px;background:#fff;color:#173b56;font:inherit}
+}
