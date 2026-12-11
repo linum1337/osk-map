@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="550" viewBox="0 0 1120 550" role="img" aria-labelledby="heading detail">
+<title id="heading">Что защищает муфта</title><desc id="detail">Проходная муфта с открытой крышкой. К ней подходят два кабеля; вводы уплотнены, запас волокна и гильза сварки расположены на кассете.</desc>
+<defs><linearGradient id="card" x2="0" y2="1"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#eaf3f8"/></linearGradient><linearGradient id="sheath" x2="0" y2="1"><stop stop-color="#455875"/><stop offset=".46" stop-color="#28384d"/><stop offset="1" stop-color="#142235"/></linearGradient><linearGradient id="steel" x2="0" y2="1"><stop stop-color="#f0f8fc"/><stop offset=".48" stop-color="#c1d3df"/><stop offset="1" stop-color="#869fb3"/></linearGradient><linearGradient id="blue"><stop stop-color="#4184a5"/><stop offset="1" stop-color="#244b70"/></linearGradient><linearGradient id="pole" x2="1" y2="0"><stop stop-color="#687985"/><stop offset=".35" stop-color="#cedae1"/><stop offset="1" stop-color="#8fa3b3"/></linearGradient><filter id="shadow" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#173448" flood-opacity=".14"/></filter></defs>
+<style>text{font-family:system-ui,-apple-system,'DejaVu Sans',sans-serif}.tag{font-weight:790;letter-spacing:1.75px;font-size:13px;fill:#1b6284}.heading{font-weight:780;font-size:34px;fill:#122e47}.label{font-weight:740;font-size:20px;fill:#163653}.small{font-size:16px;fill:#34576f}.foot{font-size:16px;font-weight:650;fill:#174d69}.white{fill:#fff}</style>
+<rect x="1" y="1" width="1118" height="548" rx="26" fill="url(#card)" stroke="#d3e2ec" stroke-width="2"/>
+<text x="43" y="48" class="tag">ОПТИЧЕСКИЕ МУФТЫ · УСТРОЙСТВО</text><text x="43" y="86" class="heading">Что защищает муфта</text>
+<ellipse cx="550" cy="395" rx="381" ry="14" fill="#c6dce7"/>
+<g filter="url(#shadow)">
+<path d="M356 192Q371 135 439 127H704Q767 126 795 182L795 204H356Z" fill="url(#sheath)" stroke="#203b56" stroke-width="2"/>
+<path d="M364 194Q389 160 440 156H704Q762 158 787 194" fill="none" stroke="#546d83" stroke-width="3"/>
+<path d="M351 210H801" stroke="#517b90" stroke-dasharray="6 6" stroke-width="2"/>
+<rect x="285" y="213" width="550" height="162" rx="45" fill="url(#sheath)" stroke="#223b51" stroke-width="3"/>
+<rect x="299" y="226" width="522" height="135" rx="36" fill="#d8e6ee" stroke="#4d9c99" stroke-width="6"/>
+<rect x="380" y="240" width="363" height="107" rx="25" fill="#f4f9fc" stroke="#a8bed0" stroke-width="2"/>
+<rect x="392" y="245" width="339" height="97" rx="23" fill="none" stroke="#c1d4e2" stroke-dasharray="4 5"/>
+<path d="M77 298H324m473 0h248" stroke="#233d5b" stroke-width="24" stroke-linecap="round"/>
+<path d="M77 292H310m502 0h233" stroke="#516c86" stroke-width="3"/>
+<rect x="263" y="280" width="67" height="34" rx="10" fill="url(#steel)" stroke="#426981" stroke-width="2"/><rect x="788" y="280" width="67" height="34" rx="10" fill="url(#steel)" stroke="#426981" stroke-width="2"/>
+<path d="M278 282v30m11-30v30m534-30v30m12-30v30" stroke="#56758b" stroke-width="3"/>
+<path d="M326 296C392 293 401 263 445 257H658C696 257 709 281 688 301S618 328 566 325H473C444 325 433 305 456 294S508 288 545 292H582" fill="none" stroke="#f0a32a" stroke-width="4" stroke-linecap="round"/>
+<path d="M793 296C736 303 709 326 664 328H623C601 327 589 317 582 298" fill="none" stroke="#f0a32a" stroke-width="4" stroke-linecap="round"/>
+<rect x="568" y="285" width="36" height="15" rx="6" transform="rotate(10 585 292)" fill="#b9dbe9" stroke="#3b728e" stroke-width="2"/><path d="M578 290l17 3" stroke="#f19715" stroke-width="2.5"/>
+<path d="M325 306h36m398 0h31" stroke="#607689" stroke-width="5"/><path d="M346 290v18m429-18v18" stroke="#607689" stroke-width="7"/>
+</g>
+<path d="M182 210V253L280 286" fill="none" stroke="#48718a" stroke-width="2.1" stroke-linecap="round"/><circle cx="280" cy="286" r="4" fill="#16658a" stroke="white" stroke-width="2"/><g transform="translate(45 165)"><circle cx="13" cy="-7" r="13" fill="#16658a"/><text x="13" y="-2" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">1</text><text x="34" y="0" class="label">Герметичный ввод</text><text x="34" y="24" class="small">Уплотняет вход кабеля</text></g>
+<path d="M934 215L886 213L767 230" fill="none" stroke="#48718a" stroke-width="2.1" stroke-linecap="round"/><circle cx="767" cy="230" r="4" fill="#16658a" stroke="white" stroke-width="2"/><g transform="translate(826 164)"><circle cx="13" cy="-7" r="13" fill="#16658a"/><text x="13" y="-2" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">2</text><text x="34" y="0" class="label">Уплотнение крышки</text><text x="34" y="24" class="small">Герметизирует стык</text></g>
+<path d="M350 411V395L449 341" fill="none" stroke="#48718a" stroke-width="2.1" stroke-linecap="round"/><circle cx="449" cy="341" r="4" fill="#16658a" stroke="white" stroke-width="2"/><g transform="translate(210 449)"><circle cx="13" cy="-7" r="13" fill="#16658a"/><text x="13" y="-2" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">3</text><text x="34" y="0" class="label">Кассета</text><text x="34" y="24" class="small">Держит запас волокна и гильзы</text></g>
+<path d="M757 412V383L585 292" fill="none" stroke="#48718a" stroke-width="2.1" stroke-linecap="round"/><circle cx="585" cy="292" r="4" fill="#16658a" stroke="white" stroke-width="2"/><g transform="translate(629 449)"><circle cx="13" cy="-7" r="13" fill="#16658a"/><text x="13" y="-2" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">4</text><text x="34" y="0" class="label">Гильза защиты сварки</text><text x="34" y="24" class="small">В ней находится место соединения волокон</text></g>
+<rect x="42" y="494" width="1036" height="36" rx="9" fill="#d9ebf5"/><text x="56" y="518" class="foot">По паспорту проверь диаметры кабелей и состав комплекта.</text>
+</svg>
