@@ -71,6 +71,23 @@ with tempfile.TemporaryDirectory() as tmp:
     for method in ('get','head'):
      assert getattr(client,method)(path,headers=basic('Training '+role,'training-fixture-pw')).status_code==403,(path,role)
    assert 'no-store' in client.get(path,headers=admin).headers['Cache-Control']
+ # The overview and work prompts cover all five courses without changing their order or progress IDs.
+ path='/training/beginner.json'
+ assert client.get(path).status_code==401
+ assert client.get(path,headers=basic('Training manager','training-fixture-pw')).status_code==403
+ starter=client.get(path,headers=admin)
+ assert starter.status_code==200 and 'no-store' in starter.headers['Cache-Control']
+ kits=starter.json
+ assert set(kits)==set(server.TRAINING_COURSES)
+ for slug, kit in kits.items():
+  ids={lesson['id'] for lesson in client.get('/training/'+slug+'/course.json',headers=admin).json['lessons']}
+  assert set(kit['lessons'])==ids and all(kit['lessons'].values())
+  assert len(kit['questions'])>=3 and kit['purpose'] and kit['stop']
+  assert {x[0] for x in kit['priority']}<=ids and all(kit['example'].values())
+ home=client.get('/training/',headers=admin).get_data(as_text=True)
+ assert home.count('class="training-day"')==5 and 'id="sales-cheatsheet"' in home
+ for slug,key in re.findall(r'href="/training/([^/]+)/#([^"]+)"',home):
+  assert key in set(kits[slug]['lessons'])|{'memos','cases','start','quiz'}
  # New course deep links must survive session login, including the selected lesson.
  for slug in server.TRAINING_COURSES:
   login_client=server.app.test_client();target='/training/'+slug+'/#'+('purpose' if slug!='optical-cable' else 'basics')
