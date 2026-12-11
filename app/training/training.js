@@ -8,7 +8,7 @@ pricePolicy.setAttribute('aria-label','Правило согласования �
 pricePolicy.append(node('strong','До одобрения руководителя цену клиенту не называем и ценовое КП не отправляем. '),
   document.createTextNode('Цену и условия поставки согласуй в чате компании Битрикс24. '),
   link('/training/#bitrix-work','Правило и примеры'));
-content.before(pricePolicy);
+content.parentElement.before(pricePolicy);
 const sidebar=document.querySelector('.course-sidebar');
 const coursePage=sidebar.closest('.course-page');
 coursePage.classList.add('training-course-menu');
