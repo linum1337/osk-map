@@ -13,6 +13,9 @@ const sidebar=document.querySelector('.course-sidebar');
 const outline=node('details',undefined,'course-outline');
 outline.append(node('summary','Оглавление и прогресс'),...sidebar.childNodes);
 sidebar.append(outline);
+const groupedNavigation=Boolean(sidebar.closest('.cable-course'));
+if(groupedNavigation)outline.querySelector('summary').textContent='Содержание курса и прогресс';
+const groupPreferences=new Map();
 const narrow=window.matchMedia('(max-width:760px)');
 const updateOutline=()=>{outline.open=!narrow.matches;};
 updateOutline();
@@ -53,16 +56,58 @@ function beginner(){
     node('p','Полная программа и проверка знаний доступны в меню курса.','lesson-kicker'));
 }
 function cases(){content.append(node('div','ИТОГОВАЯ ПРАКТИКА','lesson-kicker'),node('h2','Практикум: '+course.cases.length+' рабочие ситуации'),node('p','Подготовьте ответ до открытия разбора. Для каждой ситуации сформулируйте решение, его обоснование, сообщение клиенту и следующую запись в карточке. Затем сравните ответ с критериями.','lesson-goal'));course.cases.forEach(c=>{practice(c,content,c.title);const refs=node('p',undefined,'case-links');refs.append(node('span','Повторить: '));c.lessons.forEach(id=>{const l=course.lessons.find(x=>x.id===id);refs.append(link('#'+id,l.title))});content.append(refs)})}
-function navigation(){const nav=$('lesson-nav');nav.replaceChildren();const query=PortalSearch.value($('lesson-search')).trim().toLocaleLowerCase('ru');let count=0,lastModule='';
-if(starter){const start=link('#start','Короткий старт','lesson-link');if(current==='start')start.setAttribute('aria-current','page');nav.append(start)}
-course.lessons.forEach((l,i)=>{if(query&&!JSON.stringify(l).toLocaleLowerCase('ru').includes(query))return;count++;if(l.module!==lastModule){nav.append(node('div',l.module,'module-label'));lastModule=l.module}const a=link('#'+l.id,'','lesson-link'+(state.completed.includes(l.id)?' completed':''));a.append(node('span',String(i+1).padStart(2,'0'),'lesson-number'),node('span',l.title));if(current===l.id)a.setAttribute('aria-current','page');nav.append(a)});$('search-empty').hidden=count>0;for(const [id,title] of [['cases','Практикум: '+course.cases.length+' ситуации'],['memos','Рабочие памятки'],['glossary','Словарь терминов'],['quiz','Проверка знаний'],['sources','Источники']]){const a=link('#'+id,title,'lesson-link');if(current===id)a.setAttribute('aria-current','page');nav.append(a)}$('progress-label').textContent=state.completed.length+' из '+course.lessons.length+' уроков';$('course-progress').max=course.lessons.length;$('course-progress').value=state.completed.length}
+function navigation(){
+  const nav=$('lesson-nav');
+  const query=PortalSearch.value($('lesson-search')).trim().toLocaleLowerCase('ru');
+  for(const group of nav.querySelectorAll('details[data-module]')){
+    if(group.dataset.filtered==='no')groupPreferences.set(group.dataset.module,group.open);
+  }
+  nav.replaceChildren();
+  const activeModule=course.lessons.find(l=>l.id===current)?.module;
+  let count=0,lastModule='',parent=nav;
+  function group(label,openByDefault){
+    if(!groupedNavigation){nav.append(node('div',label,'module-label'));return nav}
+    const disclosure=node('details',undefined,'cable-nav-group');
+    disclosure.dataset.module=label;
+    disclosure.dataset.filtered=query?'yes':'no';
+    disclosure.open=Boolean(query)||openByDefault||(groupPreferences.get(label)??false);
+    const list=node('div');
+    disclosure.append(node('summary',label),list);
+    nav.append(disclosure);
+    return list;
+  }
+  if(starter){const start=link('#start','Короткий старт','lesson-link');if(current==='start')start.setAttribute('aria-current','page');nav.append(start)}
+  course.lessons.forEach((l,i)=>{
+    if(query&&!JSON.stringify(l).toLocaleLowerCase('ru').includes(query))return;
+    count++;
+    if(l.module!==lastModule){parent=group(l.module,l.module===activeModule||(!activeModule&&i===0&&current==='start'));lastModule=l.module}
+    const a=link('#'+l.id,'','lesson-link'+(state.completed.includes(l.id)?' completed':''));
+    a.append(node('span',String(i+1).padStart(2,'0'),'lesson-number'),node('span',l.title));
+    if(current===l.id)a.setAttribute('aria-current','page');
+    parent.append(a);
+  });
+  $('search-empty').hidden=count>0;
+  const resources=[['cases','Практикум: '+course.cases.length+' ситуации'],['memos','Рабочие памятки'],['glossary','Словарь терминов'],['quiz','Проверка знаний'],['sources','Источники']];
+  const resourceList=groupedNavigation?group('Практика и справочник',resources.some(([id])=>id===current)):nav;
+  for(const [id,title] of resources){const a=link('#'+id,title,'lesson-link');if(current===id)a.setAttribute('aria-current','page');resourceList.append(a)}
+  $('progress-label').textContent=state.completed.length+' из '+course.lessons.length+' уроков';
+  $('course-progress').max=course.lessons.length;
+  $('course-progress').value=state.completed.length;
+}
 function sources(keys,parent=content){const area=node('section',undefined,'sources');area.append(node('h3','Материалы для углубления'));const list=node('ul');keys.forEach(key=>{const [label,url]=course.sources[key],li=node('li'),a=link(url,label);a.target='_blank';a.rel='noopener noreferrer';li.append(a);list.append(li)});area.append(list);parent.append(area)}
 function lesson(l){const i=course.lessons.indexOf(l);content.append(node('div','Урок '+(i+1)+' из '+course.lessons.length+' · '+l.minutes+' минут','lesson-kicker'),node('h2',l.title),node('p',l.goal,'lesson-goal'));
 if(starter?.lessons?.[l.id]){const result=node('aside',undefined,'beginner-click');result.append(node('p','ЧТО СДЕЛАТЬ В ЗАЯВКЕ','eyebrow'),node('p',starter.lessons[l.id]));content.append(result)}
 blocks(l.blocks);practice(l.practice);if(l.sources.length)sources(l.sources);const footer=node('footer',undefined,'lesson-footer'),label=node('label',undefined,'completion'),check=node('input');check.type='checkbox';check.checked=state.completed.includes(l.id);check.addEventListener('change',()=>{state.completed=state.completed.filter(x=>x!==l.id);if(check.checked)state.completed.push(l.id);save();navigation()});label.append(check,node('span','Я изучил(а) урок и могу применить его в разговоре с клиентом'));footer.append(label);const pager=node('nav',undefined,'lesson-pager');pager.setAttribute('aria-label','Переход между уроками');pager.append(i?link('#'+course.lessons[i-1].id,'Предыдущий урок'):link('/training/','Все обучение'),link('#'+(course.lessons[i+1]?.id||'quiz'),i===course.lessons.length-1?'Проверить знания':'Следующий урок'));footer.append(pager);content.append(footer)}
 function quiz(){content.append(node('h2','Проверка знаний'),node('p',course.quiz.length+' вопросов: технические решения, расчёты и ситуации продажи. Сначала пройдите уроки и практикум. После проверки у каждого ответа будет объяснение и ссылка на нужный урок.','lesson-goal'));const result=node('div',undefined,'quiz-result');result.hidden=true;result.tabIndex=-1;result.setAttribute('role','status');content.append(result);if(state.lastScore)content.append(node('p','Последняя попытка в этом браузере: '+state.lastScore+' правильных ответов.','lesson-kicker'));const form=node('form'),feedback=[];course.quiz.forEach((q,i)=>{const field=node('fieldset',undefined,'quiz-question');field.append(node('legend',(i+1)+'. '+q.question));q.options.forEach((option,j)=>{const label=node('label',undefined,'quiz-option'),input=node('input');input.type='radio';input.name='q'+i;input.value=j;input.required=true;label.append(input,node('span',option));field.append(label)});const f=node('div',undefined,'quiz-feedback');f.hidden=true;feedback.push(f);field.append(f);form.append(field)});const actions=node('div',undefined,'quiz-actions'),submit=node('button','Проверить ответы','primary'),again=node('button','Пройти заново');submit.type='submit';again.type='button';again.hidden=true;again.addEventListener('click',()=>{quizReset();content.scrollIntoView({block:'start'})});actions.append(submit,again);form.append(actions);form.addEventListener('submit',e=>{e.preventDefault();let score=0;const data=new FormData(form);course.quiz.forEach((q,i)=>{const correct=Number(data.get('q'+i))===q.answer;if(correct)score++;const f=feedback[i];f.hidden=false;f.className='quiz-feedback '+(correct?'correct':'wrong');f.textContent=(correct?'Верно. ':'Нужно повторить. Правильный ответ: '+q.options[q.answer]+'. ')+q.explanation;const lesson=course.lessons.find(x=>x.id===q.lesson);f.append(document.createTextNode(' '),link('#'+lesson.id,'Повторить: '+lesson.title))});form.querySelectorAll('input').forEach(x=>x.disabled=true);submit.hidden=true;again.hidden=false;result.hidden=false;result.replaceChildren(node('h3',score+' из '+course.quiz.length+' правильных ответов'),node('p',score===course.quiz.length?'Все ответы верны. Проверьте себя на ситуациях практикума: там нужно самостоятельно составить решение и ответ клиенту.':'Разберите ошибки по ссылкам под вопросами, затем пройдите попытку заново. Результат самопроверки не заменяет разбор реальной заявки.'));state.lastScore=score+' из '+course.quiz.length;save();result.focus();result.scrollIntoView({block:'start'})});content.append(form)}
 function quizReset(){content.replaceChildren();quiz()}
-function render(scroll=false){let id=location.hash.slice(1);const lessonItem=course.lessons.find(l=>l.id===id);if(!lessonItem&&!['quiz','glossary','sources','cases','memos'].includes(id))id=starter?'start':course.lessons[0].id;current=id;content.replaceChildren();if(id==='start')beginner();else if(id==='quiz')quiz();else if(id==='cases')cases();else if(id==='memos'){content.append(node('h2','Рабочие памятки'),node('p','Используйте как основу запроса, сравнения и проверки КП. Неизвестные поля оставляйте для уточнения, не подставляйте примерные данные.','lesson-goal'));blocks(course.memos)}else if(id==='glossary'){content.append(node('h2','Словарь терминов'));const dl=node('dl',undefined,'glossary');course.glossary.forEach(([term,text])=>dl.append(node('dt',term),node('dd',text)));content.append(dl)}else if(id==='sources'){content.append(node('h2','Источники и применение материалов'),node('p',course.sourceNote),node('p','Каталоги и спецификации по ссылкам могут обновляться. Учебные примеры не заменяют документацию отгружаемого товара. Для реальной замены берут документы на обе конкретные позиции.'),node('p','Материалы проверены: '+course.updated+'. Наличие и коммерческие цены смотрите в текущем складе и прайсе.'));sources(Object.keys(course.sources));}else lesson(course.lessons.find(l=>l.id===id));navigation();document.title=(course.lessons.find(l=>l.id===id)?.title||{start:'Короткий старт',quiz:'Проверка знаний',glossary:'Словарь терминов',sources:'Источники',cases:'Практикум',memos:'Рабочие памятки'}[id])+' · Обучение ОСК';if(scroll)content.scrollIntoView({block:'start'})}
+function render(scroll=false){let id=location.hash.slice(1);const lessonItem=course.lessons.find(l=>l.id===id);if(!lessonItem&&!['quiz','glossary','sources','cases','memos'].includes(id))id=starter?'start':course.lessons[0].id;current=id;content.replaceChildren();if(id==='start')beginner();else if(id==='quiz')quiz();else if(id==='cases')cases();else if(id==='memos'){content.append(node('h2','Рабочие памятки'),node('p','Используйте как основу запроса, сравнения и проверки КП. Неизвестные поля оставляйте для уточнения, не подставляйте примерные данные.','lesson-goal'));blocks(course.memos)}else if(id==='glossary'){content.append(node('h2','Словарь терминов'));const dl=node('dl',undefined,'glossary');course.glossary.forEach(([term,text])=>dl.append(node('dt',term),node('dd',text)));content.append(dl)}else if(id==='sources'){content.append(node('h2','Источники и применение материалов'),node('p',course.sourceNote),node('p','Каталоги и спецификации по ссылкам могут обновляться. Учебные примеры не заменяют документацию отгружаемого товара. Для реальной замены берут документы на обе конкретные позиции.'),node('p','Материалы проверены: '+course.updated+'. Наличие и коммерческие цены смотрите в текущем складе и прайсе.'));sources(Object.keys(course.sources));}else lesson(course.lessons.find(l=>l.id===id));navigation();document.title=(course.lessons.find(l=>l.id===id)?.title||{start:'Короткий старт',quiz:'Проверка знаний',glossary:'Словарь терминов',sources:'Источники',cases:'Практикум',memos:'Рабочие памятки'}[id])+' · Обучение ОСК';if(scroll){
+  if(groupedNavigation&&narrow.matches){
+    outline.open=false;
+    const heading=content.querySelector('h2');
+    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+  }
+  content.scrollIntoView({block:'start'});
+}}
 PortalSearch.bind($('lesson-search'),()=>course&&navigation());$('reset-progress').addEventListener('click',()=>{if(!confirm('Сбросить отметки изученных уроков и результат самопроверки в этом браузере?'))return;state={completed:[]};save();render()});
 try{const coursePath=document.querySelector('.course-page').dataset.course||'/training/optical-cable/course.json';
 const beginnerData=fetch('/training/beginner.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
