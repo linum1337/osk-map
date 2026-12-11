@@ -1,4 +1,8 @@
-"""Owner-only portable archive; no source host keys or plaintext live credentials."""
+"""Переносимый дамп ОСК: снимки SQLite → архив с описью → шифрование.
+
+Доступ владельца проверяет маршрут в admin_routes.py. Этот модуль отвечает за
+содержимое и целостность архива, а не за авторизацию или выдачу HTTP-ответа.
+"""
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,8 +23,11 @@ import tempfile
 ROOT=Path(__file__).resolve().parent
 FORMAT='osk-portable-v2'
 APP_DIRS=('app','modules','catalogues','templates')
-APP_FILES=('.dockerignore','Dockerfile','requirements.txt','compose.restore.yaml','Caddyfile',
-           'README.md','competitor_sources.json','competitor_presence.json','competitor_regions.json')
+APP_FILES=(
+    '.dockerignore','Dockerfile','requirements.txt','compose.restore.yaml','Caddyfile',
+    'README.md','MAINTAINING.md','ВОССТАНОВЛЕНИЕ.txt',
+    'competitor_sources.json','competitor_presence.json','competitor_regions.json',
+)
 GIB=1024**3
 MAX_BYTES=4*GIB
 
@@ -39,6 +46,7 @@ def validate_passphrase(value):
 
 
 def snapshot(source,target):
+    """Копирует согласованное состояние SQLite, включая подтверждённые записи WAL."""
     if source.is_symlink() or not source.is_file():
         raise BackupUnavailable('Не найдено хранилище базы портала.')
     with closing(sqlite3.connect(source.absolute().as_uri()+'?mode=ro',uri=True,timeout=10)) as live:
@@ -83,6 +91,7 @@ def _walk(root):
 
 
 class _HashReader:
+    """Считает SHA-256 по мере записи файла, не перечитывая его целиком."""
     def __init__(self,source):
         self.source=source
         self.sha=hashlib.sha256()
@@ -93,6 +102,7 @@ class _HashReader:
 
 
 class _Tar:
+    """Добавляет обычные файлы в архив и собирает опись для проверки на новом сервере."""
     def __init__(self,archive):
         self.archive=archive
         self.entries={}
@@ -132,81 +142,92 @@ class _Tar:
             self.entries[name]={'size':before.st_size,'sha256':body.sha.hexdigest()}
 
 
-INSTRUCTIONS='''ПОРТАЛ ОСК: ПЕРЕНОС НА НОВЫЙ СЕРВЕР
+def _snapshot_databases(db, workspace):
+    """Сначала закрываем снимки баз, потом читаем из них список вложений."""
+    archived_crm = "data/crm.sqlite3"
+    crm_copy = workspace / "crm.sqlite3"
+    counts = {archived_crm: snapshot(db, crm_copy)}
+    copies = [(archived_crm, crm_copy)]
+    attachments = []
 
-Понадобятся GnuPG, Python 3.11+, Docker Engine и Docker Compose v2.
-Архив содержит рабочие данные. Не раскладывайте его в общедоступном каталоге.
+    feed_dir = db.parent / "private-industry-humor"
+    if not feed_dir.exists():
+        return counts, copies, attachments
+    if feed_dir.is_symlink():
+        raise BackupUnavailable("Недопустимый каталог ленты.")
+    source = feed_dir / "feed.sqlite3"
+    upload_dir = feed_dir / "uploads"
+    if not source.exists() and not upload_dir.exists():
+        return counts, copies, attachments
 
-1. В отдельном пустом каталоге: umask 077
-   gpg --output osk-transfer.tar.gz --decrypt osk-portal-<дата>.tar.gz.gpg
-   Укажите введённый в админке пароль архива. Проверьте успешный код выхода GPG.
-   Только после этого: tar -xzf osk-transfer.tar.gz && cd osk-portal
-2. python3 portable_restore.py verify
-3. Направьте DNS нового домена на новый сервер. В этом каталоге выполните:
-   python3 portable_restore.py setup
-   Укажите новый домен и задайте НОВЫЙ пароль владельца (не пароль архива).
-   Пароли других учётных записей сохраняются в виде хешей, сессии создаются заново.
-4. docker compose -f compose.restore.yaml up -d --build
-   docker compose -f compose.restore.yaml ps
-   Откройте https://<новый-домен>/login. Проверьте компании, склад, новости,
-   кабинет, карты, вложения и настройки доступа до переключения пользователей.
-   Не накладывайте каталог data на уже работающий портал.
-
-Архив содержит код, локальные ресурсы, базы, права и файлы модулей, а также
-медиа ленты. Он не включает кэши, старые резервные копии, ключи SSH/TLS,
-действующий пароль владельца, ключ сессии или секреты интеграций.
-Новые TLS-сертификаты оформляет Caddy. Интеграции и CI/CD подключаются отдельно.
-Автообновления прайсов на новом экземпляре по умолчанию выключены.
-До завершения проверки не выключайте исходный портал. Храните зашифрованный
-архив и его пароль раздельно; разархивированные рабочие данные не отправляйте в чаты.
-'''
+    archived_feed = "data/private-industry-humor/feed.sqlite3"
+    feed_copy = workspace / "feed.sqlite3"
+    counts[archived_feed] = snapshot(source, feed_copy)
+    copies.append((archived_feed, feed_copy))
+    with closing(sqlite3.connect(feed_copy)) as db_copy:
+        for name, size in db_copy.execute(
+            "SELECT media,bytes FROM industry_humor WHERE media IS NOT NULL"
+        ):
+            if (
+                not isinstance(name, str)
+                or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", name)
+                or ".." in name
+                or not isinstance(size, int)
+                or size < 1
+            ):
+                raise BackupUnavailable("Некорректная запись о вложении ленты.")
+            if upload_dir.is_symlink():
+                raise BackupUnavailable("Недопустимый каталог вложений.")
+            archive_name = f"data/private-industry-humor/uploads/{name}"
+            attachments.append((archive_name, upload_dir / name, size))
+    return counts, copies, attachments
 
 
-def _write_bundle(target,tmp,root,db,admin):
-    dbs={}
-    snapshot_path=tmp/'crm.sqlite3'
-    dbs['data/crm.sqlite3']=snapshot(db,snapshot_path)
-    stores=[('data/crm.sqlite3',snapshot_path)]
-    humor=db.parent/'private-industry-humor'
-    media=[]
-    if humor.exists():
-        if humor.is_symlink():raise BackupUnavailable('Недопустимый каталог ленты.')
-        source=humor/'feed.sqlite3'
-        if source.exists() or (humor/'uploads').exists():
-            path=tmp/'feed.sqlite3'
-            dbs['data/private-industry-humor/feed.sqlite3']=snapshot(source,path)
-            stores.append(('data/private-industry-humor/feed.sqlite3',path))
-            with closing(sqlite3.connect(path)) as copy:
-                for name,size in copy.execute('SELECT media,bytes FROM industry_humor WHERE media IS NOT NULL'):
-                    if (not isinstance(name,str) or not re.fullmatch(r'[A-Za-z0-9._-]{1,128}',name)
-                            or '..' in name or not isinstance(size,int) or size<1):
-                        raise BackupUnavailable('Некорректная запись о вложении ленты.')
-                    folder=humor/'uploads'
-                    if folder.is_symlink():raise BackupUnavailable('Недопустимый каталог вложений.')
-                    media.append((f'data/private-industry-humor/uploads/{name}',folder/name,size))
-    with tarfile.open(target,'w:gz',compresslevel=3,format=tarfile.PAX_FORMAT) as tar:
-        pack=_Tar(tar)
-        for path in sorted(root.glob('*.py')):pack.file(path.name,path)
-        for name in APP_FILES:pack.file(name,root/name)
+def _module_files(root, data_dir):
+    """Рабочие файлы модулей имеют приоритет над исходными файлами."""
+    selected = {}
+    for folder in (root / "module-data", data_dir / "modules"):
+        if folder.exists():
+            for path in _walk(folder):
+                selected[path.relative_to(folder).as_posix()] = path
+    return sorted(selected.items())
+
+
+def _write_bundle(target, workspace, root, db, admin):
+    """Собирает только разрешённые файлы и добавляет опись последней."""
+    database_counts, copies, attachments = _snapshot_databases(db, workspace)
+
+    with tarfile.open(target, "w:gz", compresslevel=3, format=tarfile.PAX_FORMAT) as tar:
+        pack = _Tar(tar)
+        for path in sorted(root.glob("*.py")):
+            pack.file(path.name, path)
+        for name in APP_FILES:
+            pack.file(name, root / name)
         for folder in APP_DIRS:
-            for path in _walk(root/folder):pack.file(path.relative_to(root).as_posix(),path)
-        # Production persists module files in the volume. Defer to shipped defaults only for missing files.
-        module_paths={}
-        for base in (root/'module-data',db.parent/'modules'):
-            if not base.exists():continue
-            for path in _walk(base):
-                name=path.relative_to(base).as_posix()
-                module_paths[name]=path
-        for name,path in sorted(module_paths.items()):pack.file('data/modules/'+name,path)
-        for name,path in stores:pack.file(name,path)
-        for name,path,size in media:pack.file(name,path,size)
-        pack.bytes('ВОССТАНОВЛЕНИЕ.txt',INSTRUCTIONS.encode())
-        manifest={'format':FORMAT,'createdAt':datetime.now(timezone.utc).isoformat(),
-                  'adminLogin':admin,'files':pack.entries,'databases':dbs,'mediaCount':len(media)}
-        pack.bytes('BACKUP-MANIFEST.json',json.dumps(manifest,ensure_ascii=False,indent=2).encode(),record=False)
+            for path in _walk(root / folder):
+                pack.file(path.relative_to(root).as_posix(), path)
+        for name, path in _module_files(root, db.parent):
+            pack.file("data/modules/" + name, path)
+        for name, path in copies:
+            pack.file(name, path)
+        for name, path, size in attachments:
+            pack.file(name, path, expected_size=size)
+
+        # Опись сама себя не хеширует. Инструкции входят в опись наравне с кодом.
+        manifest = {
+            "format": FORMAT,
+            "createdAt": datetime.now(timezone.utc).isoformat(),
+            "adminLogin": admin,
+            "files": pack.entries,
+            "databases": database_counts,
+            "mediaCount": len(attachments),
+        }
+        manifest_bytes = json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8")
+        pack.bytes("BACKUP-MANIFEST.json", manifest_bytes, record=False)
 
 
 def build(db,admin,passphrase,root=ROOT):
+    """Возвращает только зашифрованный поток, готовый для отправки владельцу."""
     secret=validate_passphrase(passphrase)
     db=Path(db).absolute()
     root=Path(root).absolute()
@@ -223,6 +244,7 @@ def build(db,admin,passphrase,root=ROOT):
             _write_bundle(source,tmp,root,db,admin)
             if shutil.disk_usage(tmp).free<source.stat().st_size+64*1024**2:
                 raise BackupSpace('Недостаточно места для шифрования дампа.')
+            # Пароль передаётся по stdin: его нет в файле, описи и аргументах процесса.
             cmd=['gpg','--homedir',str(home),'--no-options','--batch','--no-tty','--pinentry-mode','loopback',
                  '--no-symkey-cache','--passphrase-fd','0','--symmetric','--cipher-algo','AES256',
                  '--s2k-mode','3','--s2k-digest-algo','SHA512','--s2k-count','65011712',

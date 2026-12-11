@@ -19,6 +19,22 @@ document.querySelectorAll('.import-form').forEach(form=>form.onsubmit=async e=>{
 $('cancel-import').onclick=()=>$('import-dialog').close();$('import-dialog').onclose=()=>{importReview=null};$('apply-import').onsubmit=async e=>{e.preventDefault();if(!importReview||!$('confirm-import').checked||$('apply-button').disabled)return;$('apply-button').disabled=true;try{await api('/api/admin/import/apply',{token:importReview.token,confirm:true});await refresh();$('import-dialog').close();toast('Данные обновлены')}catch(err){$('apply-error').textContent=err.message;if(err.status!==409)$('apply-button').disabled=false}};
 $('backup-database').onclick=async()=>{const button=$('backup-database'),full=$('backup-site');if(button.disabled)return;button.disabled=true;full.disabled=true;$('database-backup-status').textContent='Создаём дамп базы…';try{const r=await fetch('/api/admin/backup/database',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'OSK-Map'},body:'{}'});if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.error||'Не удалось создать дамп базы')}const url=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=url;a.download='osk-database-'+new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'})+'.sql.gz';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('database-backup-status').textContent='Дамп создан и передан для скачивания.';await refresh()}catch(e){$('database-backup-status').textContent=e.message}finally{button.disabled=false;full.disabled=false}};
 const portalDumpDialog=$('portable-dialog'),portalDumpForm=$('portable-form');
+
+// Системный диалог сохранения должен открываться по нажатию, до долгого запроса.
+// В некоторых встроенных браузерах API есть, но открыть диалог нельзя. Тогда
+// используем обычное скачивание, не меняя проверку прав на стороне сервера.
+async function choosePortalDumpFile(name){
+ if(typeof window.showSaveFilePicker!=='function')return null;
+ try{
+  return await window.showSaveFilePicker({
+   suggestedName:name,
+   types:[{description:'Зашифрованный дамп',accept:{'application/octet-stream':['.gpg']}}]
+  });
+ }catch(error){
+  if(['SecurityError','NotSupportedError','NotAllowedError'].includes(error.name))return null;
+  throw error;
+ }
+}
 $('backup-site').onclick=()=>{portalDumpForm.reset();$('portable-error').textContent='';portalDumpDialog.showModal()};
 $('portable-cancel').onclick=()=>portalDumpDialog.close();
 portalDumpDialog.addEventListener('close',()=>portalDumpForm.reset());
@@ -33,10 +49,8 @@ portalDumpForm.onsubmit=async e=>{
  let writer;
  try{
   let handle;
-  if(window.showSaveFilePicker){
-   try{handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Зашифрованный дамп',accept:{'application/octet-stream':['.gpg']}}]});}
-   catch(error){if(error.name==='AbortError')return;if(error.name!=='SecurityError'&&error.name!=='NotSupportedError')throw error;}
-  }
+  try{handle=await choosePortalDumpFile(name)}
+  catch(error){if(error.name==='AbortError')return;throw error}
   portalDumpDialog.close();portalDumpForm.reset();
   status.textContent='Создаём снимки базы и файлов, затем шифруем. Не закрывайте вкладку…';
   const response=await fetch('/api/admin/backup/portable',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'OSK-Map'},body:JSON.stringify({passphrase})});

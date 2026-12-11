@@ -45,11 +45,19 @@ with tempfile.TemporaryDirectory() as tmp:
   names=archive.getnames();assert len(names)==len(set(names))
   assert 'osk-portal/catalogues/tsap-terminals.json' in names
   assert 'osk-portal/database_dump.py' in names
+  # Проверяем не только наличие, но и точное содержимое инструкций в архиве.
+  source_root=Path(__file__).resolve().parents[1]
+  for guide in ('ВОССТАНОВЛЕНИЕ.txt','MAINTAINING.md'):
+   with archive.extractfile('osk-portal/'+guide) as included:
+    assert included.read()==(source_root/guide).read_bytes()
+  guide_text=(source_root/'ВОССТАНОВЛЕНИЕ.txt').read_text(encoding='utf-8')
+  assert all(step in guide_text for step in ('portable_restore.py verify','portable_restore.py setup','compose.restore.yaml up -d --build'))
   assert all(n.startswith('osk-portal/') and '..' not in Path(n).parts for n in names)
   assert not any('/.git/' in n or '/data/tiles/' in n or '/data/backups/' in n for n in names)
   assert all(m.isfile() for m in archive.getmembers())
   archive.extractall(restore,filter='data')
  root=restore/'osk-portal';result=verify(root)
+ assert {'ВОССТАНОВЛЕНИЕ.txt','MAINTAINING.md'}<=set(result['files'])
  tables=result['databases']['data/crm.sqlite3']
  assert tables['accounts']==1 and tables['warehouse_accounts']==1 and tables['warehouse_items']==1 and tables['warehouse_history']==2
  assert not (root/'data/runtime-settings.json').exists()

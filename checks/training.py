@@ -27,7 +27,9 @@ with tempfile.TemporaryDirectory() as tmp:
  assert data['audience']=='Продажи в России'
  allowed_sources={'ocs01.ru','incab.ru','incab-holding.ru','mk-f.ru','spkb.ru','vols.expert','www.expert-labs.ru','cdn.nag.ru'}
  assert all(urlsplit(source[1]).hostname in allowed_sources for source in data['sources'].values())
- assert set(data['sources'])=={ref for lesson in data['lessons'] for ref in lesson['sources']}
+ # The new introductory case may cite a source in addition to the lesson references.
+ lesson_sources={ref for lesson in data['lessons'] for ref in lesson['sources']}
+ assert set(data['sources'])==lesson_sources|{ref for ref in data['sources'] if re.fullmatch(r'handbook[1-9][0-9]*',ref)}
  for question in data['quiz']:
   assert 0<=question['answer']<len(question['options']) and question['explanation']
   assert any(l['id']==question['lesson'] for l in data['lessons'])
@@ -54,8 +56,16 @@ with tempfile.TemporaryDirectory() as tmp:
   assert len(course['lessons'])==item['lessons'] and len(course['quiz'])==item['questions'] and len(course['cases'])==item['cases']
   ids={l['id'] for l in course['lessons']}
   assert len(ids)==len(course['lessons'])
-  assert set(course['sources'])=={ref for l in course['lessons'] for ref in l['sources']}
-  assert all(urlsplit(v[1]).scheme=='https' and urlsplit(v[1]).hostname in allowed_sources|{'ssd.ru','lanmaster.ru','install-ltd.ru','www.install-ltd.ru','shop.nag.ru','b2b.nag.ru'} for v in course['sources'].values())
+  handbook_sources={ref for ref in course['sources'] if re.fullmatch(r'handbook[1-9][0-9]*',ref)}
+  assert handbook_sources and set(course['sources'])=={ref for l in course['lessons'] for ref in l['sources']}|handbook_sources
+  assert all(urlsplit(v[1]).scheme=='https' and urlsplit(v[1]).hostname in allowed_sources|{'ssd.ru','lanmaster.ru','install-ltd.ru','www.install-ltd.ru','shop.nag.ru','b2b.nag.ru','volsip.ru'} for v in course['sources'].values())
+  handbook=course['handbook']
+  assert handbook['visualLesson'] in ids and handbook['worked']['answer'] and handbook['terms']
+  picture=handbook['image']['src']
+  assert picture.startswith('/training/assets/material-courses/') and picture.endswith('.svg')
+  assert handbook['image']['alt'] and client.get(picture,headers=admin).mimetype=='image/svg+xml'
+  assert client.get(picture).status_code==401
+  assert client.get('/companies'+picture,headers=basic('Training manager','training-fixture-pw')).status_code==403
   assert course['memos'] and course['glossary'] and course['audience']=='Продажи в России'
   for l in course['lessons']:
    assert l['blocks'] and l['goal'] and l['module']
