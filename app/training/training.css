@@ -170,12 +170,13 @@
   .lesson-modes button,.lesson-topic-pager button{min-height:40px}
 }
 
-/* The detailed cable screen uses a single compact chooser on narrow displays. */
-.cable-type-picker{display:none}
+/* Optical cable only: continuous reading with navigable section anchors. */
 .cable-type-panel .lesson-photo{margin:12px 0 16px}
 .cable-type-panel .lesson-photo img{background:#fff}
-@media(max-width:760px){
-  .course-start-actions.cable-type-tabs{display:none}
-  .cable-type-picker{display:grid;gap:6px;margin:12px 0 16px;font-weight:650}
-  .cable-type-picker select{width:100%;min-height:44px;padding:8px 10px;border:1px solid #b9d1e4;border-radius:8px;background:#fff;color:#173b56;font:inherit}
-}
+.course-continuous :is([id],h2,h3),.cable-course #course-contents{scroll-margin-top:78px}
+.continuous-course-section + .continuous-course-section{border-top:1px solid #d6e5f1;margin-top:clamp(28px,5vw,62px);padding-top:clamp(22px,4vw,48px)}
+.continuous-course-section > h2{color:#173b56;margin:.35em 0 .55em;font-size:clamp(1.42rem,2.4vw,1.9rem)}
+.continuous-course-module{color:#135c67;background:#e8f4f3;padding:6px 12px;border-radius:6px;font-size:.86rem;font-weight:740;margin:0 0 12px}
+.course-contents-jump{display:inline-block;margin-top:20px;font-size:.875rem;font-weight:680}
+.course-inline-diagram{margin-top:24px}
+@media(min-width:761px){.course-contents-jump{display:none}}
