@@ -1,11 +1,118 @@
-(()=>{function mount(){
-const permissions=window.CURRENT_USER?.permissions||{},can=key=>!!permissions[key];const section=location.pathname.split('/')[1]||'home';document.documentElement.dataset.section=section;
-if(document.getElementById('portal-nav'))return;
-const nav=document.createElement('nav');nav.id='portal-nav';nav.setAttribute('aria-label','Разделы рабочего пространства');
-const brand=document.createElement('a');brand.href='/';brand.className='portal-brand';brand.setAttribute('aria-label','ОСК — главная страница');const logo=document.createElement('img');logo.src='/assets/osk-logo.png';logo.alt='OSK group';logo.width=92;logo.height=29;brand.append(logo);nav.append(brand);
-for(const [href,label,key] of [['/','Главная','home'],['/#industry-news','Новости отрасли','news'],['/transport/','Транспортные компании','transport'],['/suppliers/','Поставщики','suppliers'],['/companies/','Компании и таблица','companies'],['/requests/','Запрос в головной офис','requests'],['/warehouse/','Склад Краснодар','warehouse'],['/competitors/','Конкуренты','competitors']]){if(key!=='home'&&!can(key))continue;const a=document.createElement('a');a.href=href;a.textContent=label;if(section===key)a.setAttribute('aria-current','page');nav.append(a)}
-const user=window.CURRENT_USER;if(user){if(can('references')){const reference=document.createElement('a');reference.href='/references/';reference.textContent='Справочные материалы';if(section==='references')reference.setAttribute('aria-current','page');nav.append(reference)}if(can('training')){const training=document.createElement('a');training.href='/training/';training.textContent='Обучение';if(section==='training')training.setAttribute('aria-current','page');nav.append(training)}if(can('administration')){const a=document.createElement('a');a.href='/admin/';a.textContent='Администрирование';nav.append(a)}const name=document.createElement('span');name.className='portal-user';name.textContent=user.login+' · '+(user.role==='admin'?'Администратор':'Менеджер');nav.append(name)}const change=document.createElement('a');change.href='/login';change.textContent='Сменить пользователя';nav.append(change);document.body.prepend(nav);
-document.querySelectorAll('img[src*="osk-logo.png"]').forEach(img=>{if(img.closest('a'))return;const link=document.createElement('a');link.href='/';link.className='portal-logo-link';link.setAttribute('aria-label','Главная страница портала');img.replaceWith(link);link.append(img)});
-const header=document.querySelector('header');if(header){const fit=()=>document.documentElement.style.setProperty('--portal-content-top',Math.ceil(header.getBoundingClientRect().bottom)+'px');fit();new ResizeObserver(fit).observe(header);window.addEventListener('resize',fit)}
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();})();
+(() => {
+  'use strict';
+  const sections = [
+    ['Продажи', [
+      ['manager-desk','/admin/manager-desk/','Кабинет руководителя'],
+      ['companies','/companies/','Компании и таблица'],
+      ['requests','/requests/','Запрос в головной офис'],
+      ['competitors','/competitors/','Продукция и цены конкурентов']
+    ]],
+    ['Снабжение и логистика', [
+      ['warehouse','/warehouse/','Склад Краснодар'],
+      ['suppliers','/suppliers/','Поставщики'],
+      ['transport','/transport/','Транспортные компании']
+    ]],
+    ['Знания и рынок', [
+      ['references','/references/','Справочные материалы'],
+      ['training','/training/','Обучение'],
+      ['news','/#industry-news','Новости отрасли']
+    ]],
+    ['Управление', [
+      ['administration','/admin/','Администрирование']
+    ]]
+  ];
+  const entries = sections.flatMap(([,items]) => items);
+  const known = new Set(entries.map(([key]) => key));
+  function sectionKey(path, hash='') {
+    const parts = path.split('/').filter(Boolean);
+    let [first, second] = parts;
+    if (first === 'companies' && ['admin','training','references','warehouse','suppliers','transport','requests','competitors'].includes(second)) {
+      [,first,second] = parts;
+    }
+    if (first === 'admin') return second === 'manager-desk' ? 'manager-desk' : 'administration';
+    if (!first && hash === '#industry-news') return 'news';
+    return known.has(first) ? first : 'home';
+  }
+  function allowed(user,key) {
+    if (key === 'home') return true;
+    if (key === 'manager-desk') return user?.role === 'admin' && !!user?.permissions?.administration;
+    return !!user?.permissions?.[key];
+  }
+  if (typeof module === 'object' && module.exports) {
+    module.exports = {sections,sectionKey,allowed};
+    return;
+  }
+  function mount() {
+    const user = window.CURRENT_USER;
+    if (!user || document.getElementById('portal-nav')) return;
+    const nav = document.createElement('nav');
+    nav.id='portal-nav'; nav.setAttribute('aria-label','Разделы рабочего портала');
+    const brand=document.createElement('a');
+    brand.href='/'; brand.className='portal-brand'; brand.setAttribute('aria-label','ОСК — главная страница');
+    const logo=document.createElement('img'); logo.src='/assets/osk-logo.png'; logo.alt='OSK group'; logo.width=92; logo.height=29;
+    brand.append(logo); nav.append(brand);
+    const menu=document.createElement('details'); menu.className='portal-menu';
+    const toggle=document.createElement('summary'); toggle.textContent='Разделы';
+    const panel=document.createElement('div'); panel.className='portal-menu-panel';
+    const makeLink=([key,href,label],cls='')=>{
+      const a=document.createElement('a');a.href=href;a.textContent=label;a.dataset.navKey=key;
+      if(cls)a.className=cls;
+      return a;
+    };
+    panel.append(makeLink(['home','/','Главная'],'portal-menu-home'));
+    for(const [label,links] of sections){
+      const visible=links.filter(([key])=>allowed(user,key));
+      if(!visible.length)continue;
+      const group=document.createElement('div');group.className='portal-nav-group';
+      const title=document.createElement('p');title.textContent=label;group.append(title);
+      for(const entry of visible)group.append(makeLink(entry));
+      panel.append(group);
+    }
+    const mobileAccount=document.createElement('div');mobileAccount.className='portal-menu-account';
+    const who=document.createElement('span');who.textContent=user.login;
+    const change=document.createElement('a');change.href='/login';change.textContent='Сменить пользователя';
+    mobileAccount.append(who,change);panel.append(mobileAccount);
+    menu.append(toggle,panel);nav.append(menu);
+    for(const [key, label] of [['companies','Компании'],['warehouse','Склад'],['references','Справочники']]){
+      if(allowed(user,key)){
+        const entry=entries.find(item=>item[0]===key);
+        nav.append(makeLink([key,entry[1],label],'portal-nav-quick'));
+      }
+    }
+    const context=document.createElement('span');context.className='portal-page-indicator';
+    nav.append(context);
+    const account=document.createElement('span');account.className='portal-user';account.textContent=user.login;nav.append(account);
+    const skip = document.querySelector(".portal-skip");
+    if (skip) skip.after(nav); else document.body.prepend(nav);
+    const paint=()=>{
+      const key=sectionKey(location.pathname,location.hash);
+      const topLevel=key==='administration'||key==='manager-desk'?'admin':key==='news'?'home':key;
+      document.documentElement.dataset.section=topLevel;
+      const current=entries.find(([k])=>k===key);
+      context.textContent=current?.[2]||'Главная';
+      for(const a of nav.querySelectorAll('[data-nav-key]')){
+        if(a.dataset.navKey===key)a.setAttribute('aria-current','page');
+        else a.removeAttribute('aria-current');
+      }
+    };
+    paint();window.addEventListener('hashchange',paint);
+    document.addEventListener('click',ev=>{
+      if(!menu.open)return;
+      if(!menu.contains(ev.target)||ev.target.closest('a'))menu.open=false;
+    });
+    nav.addEventListener('keydown',ev=>{
+      if(ev.key==='Escape'&&menu.open){ev.preventDefault();menu.open=false;toggle.focus();}
+    });
+    document.querySelectorAll('img[src*="osk-logo.png"]').forEach(img=>{
+      if(img.closest('a'))return;
+      const link=document.createElement('a');link.href='/';link.className='portal-logo-link';
+      link.setAttribute('aria-label','Главная страница портала');img.replaceWith(link);link.append(img);
+    });
+    const header=document.querySelector('header');
+    if(header){
+      const fit=()=>document.documentElement.style.setProperty('--portal-content-top',Math.ceil(header.getBoundingClientRect().bottom)+'px');
+      fit();if(typeof ResizeObserver==='function')new ResizeObserver(fit).observe(header);window.addEventListener('resize',fit);
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();

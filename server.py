@@ -296,8 +296,8 @@ def index():
  if g.user['role']!='admin' or g.user['login']!=USERNAME:
   return send_from_directory(ROOT/'app','portal.html')
  html=(ROOT/'app/portal.html').read_text(encoding='utf-8')
- card='<a class="portal-card" href="'+manager_desk.PAGE+'"><span class="card-label">УПРАВЛЕНИЕ ПРОДАЖАМИ</span><h2>Кабинет руководителя</h2><p>Планы менеджеров, анализ компаний и комментарии.</p><span class="open-section">Открыть кабинет →</span></a>'
- return Response(html.replace('<div class="portal-cards">','<div class="portal-cards">'+card,1),mimetype='text/html')
+ card='<a class="portal-card portal-card--owner" href="'+manager_desk.PAGE+'"><span class="card-label">ТОЛЬКО РУКОВОДИТЕЛЮ</span><h3>Кабинет руководителя</h3><p>Планы, аналитика, сводки и комментарии.</p><span class="open-section">Открыть кабинет <span aria-hidden="true">→</span></span></a>'
+ return Response(html.replace('<!-- OWNER_DESK -->',card,1),mimetype='text/html')
 @app.get('/index.html')
 def legacy_index():return redirect('/')
 @app.get('/references')

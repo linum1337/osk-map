@@ -1,11 +1,56 @@
-
 html:not(.is-admin) [download],html:not(.is-admin) .export,html:not(.is-admin) #crm-export,html:not(.is-admin) #crm-excel{display:none!important}
-body{padding-top:44px!important}#portal-nav{position:fixed;inset:0 0 auto;z-index:20000;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 16px;background:#07366e;color:white;font:13px/1.2 system-ui,sans-serif;overflow:auto;white-space:nowrap;box-shadow:0 1px 4px #0002}#portal-nav a{display:inline-flex;align-items:center;color:#dce9f9;text-decoration:none;border-radius:5px;padding:7px 10px}#portal-nav a:hover,#portal-nav a[aria-current=page]{background:#ffffff21;color:white}#portal-nav a:focus-visible{outline:2px solid white;outline-offset:-2px}#portal-nav .portal-user{margin-left:auto;padding:0 5px;color:#c9d9ef;font-size:12px}
+body{padding-top:44px!important}
+#portal-nav{
+  position:fixed;inset:0 0 auto;z-index:20000;height:44px;box-sizing:border-box;
+  display:flex;align-items:center;gap:7px;padding:0 clamp(8px,2vw,24px);
+  background:#0d2f47;color:#f0f7fa;font:13px/1.2 system-ui,sans-serif;box-shadow:0 1px 5px #08283b42
+}
+#portal-nav *,#portal-nav *::before,#portal-nav *::after{box-sizing:border-box}
+#portal-nav a,#portal-nav summary{border-radius:6px;color:inherit;text-decoration:none}
+#portal-nav a:focus-visible,#portal-nav summary:focus-visible{outline:2px solid #67ccbc;outline-offset:2px}
+#portal-nav .portal-brand{flex:0 0 auto;display:inline-flex;align-items:center;background:white;padding:2px 6px}
+#portal-nav .portal-brand img{display:block;object-fit:contain;width:86px;height:26px;max-width:none}
+#portal-nav .portal-menu{position:relative;flex:0 0 auto;margin:0;padding:0}
+#portal-nav .portal-menu summary{
+  display:flex;align-items:center;gap:8px;list-style:none;padding:8px 10px;cursor:pointer;background:#ffffff16;
+  font-weight:710;white-space:nowrap;user-select:none
+}
+#portal-nav .portal-menu summary::-webkit-details-marker{display:none}
+#portal-nav .portal-menu summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;rotate:45deg;translate:0 -1px}
+#portal-nav .portal-menu[open] summary::after{rotate:225deg;translate:0 2px}
+#portal-nav .portal-menu-panel{
+  position:absolute;z-index:1;top:calc(100% + 7px);left:0;width:min(560px,calc(100vw - 130px));
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;
+  max-height:calc(100dvh - 60px);overflow:auto;padding:10px;
+  border:1px solid #ccdde4;border-radius:11px;background:white;color:#163448;box-shadow:0 12px 30px #102e4752
+}
+#portal-nav .portal-menu:not([open]) .portal-menu-panel{display:none}
+#portal-nav .portal-nav-group{padding:7px 6px;border-top:1px solid #dfe9eb;min-width:0}
+#portal-nav .portal-nav-group p{margin:0 0 6px;padding:0 5px;font-weight:750;color:#075e5a}
+#portal-nav .portal-menu-panel a{display:block;padding:7px 6px;line-height:1.3;overflow-wrap:anywhere}
+#portal-nav .portal-menu-panel a:hover,#portal-nav .portal-menu-panel a[aria-current=page]{background:#e2f2ef;color:#064e4b}
+#portal-nav .portal-menu-home,#portal-nav .portal-menu-account{grid-column:1/-1}
+#portal-nav .portal-menu-home{font-weight:730}
+#portal-nav .portal-menu-account{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid #dce8ed;padding:6px 5px 0}
+#portal-nav .portal-menu-account a{color:#075e5a;font-weight:650}
+#portal-nav .portal-menu-account span{color:#516c7d;overflow-wrap:anywhere}
+#portal-nav .portal-nav-quick{padding:8px 8px;white-space:nowrap}
+#portal-nav .portal-nav-quick:hover,#portal-nav .portal-nav-quick[aria-current=page]{background:#ffffff1a}
+#portal-nav .portal-page-indicator{
+  min-width:0;max-width:38ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border-left:1px solid #ffffff37;margin-left:4px;padding-left:9px;color:#c0e0e6
+}
+#portal-nav .portal-user{margin-left:auto;max-width:28ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c1d9e3}
 html[data-section=companies] .crm-panel.crm-panel{top:var(--portal-content-top,148px)}
-@media(min-width:801px){html[data-section=companies] main,html[data-section=suppliers] .workspace{height:calc(100dvh - var(--portal-content-top,148px))}html[data-section=transport] #map{height:calc(100dvh - var(--portal-content-top,144px));top:44px}html[data-section=transport] main{min-height:calc(100dvh - var(--portal-content-top,144px))}}
-@media(max-width:700px){#portal-nav{padding:0 6px;font-size:12px;gap:1px}#portal-nav a{padding:8px}#portal-nav .portal-user{display:none}}
-
-/* Original OSK logo remains legible on the blue navigation bar. */
-#portal-nav .portal-brand{flex:0 0 auto;background:#fff;padding:3px 8px;margin-right:5px;border-radius:5px;height:35px}#portal-nav .portal-brand:hover{background:#edf3fa}#portal-nav .portal-brand img{display:block;object-fit:contain;width:92px;height:29px;max-width:none}
-
+@media(min-width:801px){
+  html[data-section=companies] main,html[data-section=suppliers] .workspace{height:calc(100dvh - var(--portal-content-top,148px))}
+  html[data-section=transport] #map{height:calc(100dvh - var(--portal-content-top,144px));top:44px}
+  html[data-section=transport] main{min-height:calc(100dvh - var(--portal-content-top,144px))}
+}
+@media(max-width:750px){
+  #portal-nav .portal-nav-quick,#portal-nav .portal-user{display:none}
+  #portal-nav .portal-page-indicator{max-width:none}
+  #portal-nav .portal-menu-panel{position:fixed;left:8px;top:48px;width:min(560px,calc(100vw - 16px))}
+}
+@media(max-width:380px){#portal-nav .portal-menu-panel{grid-template-columns:minmax(0,1fr)}}
 .portal-logo-link{display:inline-flex;flex:0 0 auto}
