@@ -15,3 +15,5 @@ access-users*.json
 # Persistent restore data and private portable archives never enter the image.
 data/
 *.tar.gz
+
+*.gpg
