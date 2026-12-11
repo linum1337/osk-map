@@ -159,6 +159,8 @@
       'пролёт': ['пролёты', 'пролётов', 'пролёта'],
       'ведомость узлов': ['ведомости узлов'],
       'восьмёрка': ['восьмёрку', 'восьмёрки'],
+      'броня': ['брони', 'бронёй', 'броне'],
+      'райзер': ['райзера', 'райзером'],
     };
     const canonicalTermByForm = new Map([...termDefinitions.keys()].map((key) => [key, key]));
     for (const [key, variants] of Object.entries(forms))
@@ -296,6 +298,13 @@
       ),
       img = makeElement('img'),
       caption = makeElement('figcaption');
+    if (data.originalUrl) {
+      // The portal already has a catalogue copy; the original is opened only on request.
+      img.addEventListener('error', () => {
+        img.hidden = true;
+        caption.prepend(makeElement('p', 'Изображение не загрузилось. Открой оригинал по ссылке.'));
+      });
+    }
     img.src = data.src;
     img.alt = data.alt;
     img.loading = 'lazy';
@@ -309,7 +318,16 @@
       caption.append(larger);
     }
     const credit = makeElement('p', undefined, 'photo-credit');
-    if (data.credit) credit.textContent = data.credit;
+    if (data.credit) {
+      credit.textContent = data.credit;
+      for (const [url, label] of [
+        [data.sourceUrl, 'Карточка производителя'],
+        [data.originalUrl, 'Открыть рисунок крупнее'],
+        [data.specification, 'Спецификация ДПТ-П (PDF)'],
+      ]) {
+        if (url) credit.append(' · ', externalLink(url, label));
+      }
+    }
     else {
       credit.append(
         document.createTextNode('Фото: ' + data.author + ' · '),
@@ -327,6 +345,13 @@
     figure.append(img, caption);
     return figure;
   }
+  function externalLink(url, text, className) {
+    const link = makeLink(url, text, className);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
+
   function makeBuiltInDiagram(kind) {
     const figure = makeElement('figure', undefined, 'course-diagram');
     if (kind === 'link') {
@@ -548,7 +573,99 @@
         'lesson-kicker',
       ),
     );
+    if (course.cableTypes) {
+      const more = makeElement('section', undefined, 'beginner-kit');
+      more.append(
+        makeElement('h3', 'После короткого старта: подробнее о кабеле'),
+        makeElement('p', 'Сравни семь конструкций на примерах Инкаб и найди такие позиции в базе кабеля ОСК.'),
+        makeLink('#cable-types', 'Открыть подробный разбор', 'onboarding-primary'),
+      );
+      lessonContent.append(more);
+    }
   }
+  // A separate reference screen keeps the short introduction and the numbered lessons intact.
+  function cableCatalogueLink(label, group) {
+    const query = group ? '?' + new URLSearchParams({ group }) : '';
+    return externalLink('/references/' + query + '#cable', label);
+  }
+
+  function renderCableTypes(requestedType) {
+    const data = course.cableTypes;
+    const type = data.items.find((item) => item.id === requestedType) || data.items[0];
+    const currentIndex = data.items.indexOf(type);
+    const tabs = makeElement('nav', undefined, 'course-start-actions cable-type-tabs');
+    tabs.setAttribute('aria-label', 'Типы оптического кабеля по назначению');
+    const pickerLabel = makeElement('label', 'Выбери тип кабеля', 'cable-type-picker');
+    const picker = makeElement('select');
+    pickerLabel.append(picker);
+    picker.addEventListener('change', () => { location.hash = 'cable-types/' + picker.value; });
+    for (const item of data.items) {
+      const link = makeLink('#cable-types/' + item.id, item.title, item === type ? 'primary' : undefined);
+      if (item === type) link.setAttribute('aria-current', 'page');
+      tabs.append(link);
+      const option = makeElement('option', item.title);
+      option.value = item.id;
+      option.selected = item === type;
+      picker.append(option);
+    }
+    lessonContent.append(
+      makeElement('div', 'ПОСЛЕ КОРОТКОГО СТАРТА', 'lesson-kicker'),
+      makeElement('h2', 'Типы оптического кабеля по назначению'),
+      makeElement('p', 'Начинай с трассы: опоры, труба, колодцы, траншея, здание или отвод до абонента. На разных участках одной сети могут понадобиться разные кабели. Марки Инкаб ниже — примеры, а не универсальная расшифровка маркировки.', 'lesson-goal'),
+      tabs,
+      pickerLabel,
+    );
+
+    const card = makeElement('section', undefined, 'course-worked-example cable-type-panel');
+    card.append(
+      makeElement('div', 'ПРИМЕР ' + (currentIndex + 1) + ' ИЗ ' + data.items.length + ' · ИНКАБ', 'lesson-kicker'),
+      makeElement('h3', type.title + ' · ' + type.mark),
+    );
+    if (type.image) card.append(makeIllustration(type.image));
+    for (const [label, value] of [
+      ['Где применяют', type.where], ['Как устроен', type.look],
+      ['Что спросить у клиента', type.ask], ['Типичная ошибка', type.trap],
+    ]) {
+      const line = makeElement('p');
+      line.append(makeElement('strong', label + ': '), value);
+      card.append(line);
+    }
+    if (type.id === 'self') {
+      const list = makeElement('ol');
+      data.cutaway.forEach((value) => list.append(makeElement('li', value)));
+      card.append(makeElement('h4', 'Что обозначают цифры на рисунке'), list);
+    }
+    const links = makeElement('nav', undefined, 'course-start-actions');
+    links.setAttribute('aria-label', 'Документы и позиции по этому типу');
+    if (!type.image) links.append(externalLink(type.sourceUrl, 'Карточка Инкаб'));
+    if (type.specification && type.id !== 'self') {
+      links.append(externalLink(type.specification, 'Чертёж в спецификации (PDF)'));
+    }
+    links.append(cableCatalogueLink('Сравнить конструкции в базе ОСК', type.group));
+    if (currentIndex + 1 < data.items.length) {
+      links.append(makeLink('#cable-types/' + data.items[currentIndex + 1].id, 'Следующий тип →'));
+    }
+    card.append(links);
+    lessonContent.append(card);
+
+    const catalogue = makeElement('section', undefined, 'beginner-kit');
+    catalogue.append(
+      makeElement('h3', 'Как работать с базой кабеля ОСК'),
+      makeElement('p', 'Открой конструкцию по ссылке выше или найди марку в справочнике. Для примеров собственного ассортимента выбери производителя «ОСК». Добавь две позиции в сравнение и сверь прокладку, диаметр, тип и число волокон, нагрузки, оболочку и строительные длины по спецификациям. Для подвеса проверь зажимы, а на соединениях — муфту и диаметры кабелей.'),
+      makeElement('p', 'Справочник помогает найти кандидатов, но не подтверждает наличие или взаимозаменяемость. Цену и условия сначала согласуй с руководителем в чате компании Битрикс24. Без одобрения цену клиенту не называй и КП с ценой не отправляй.'),
+      cableCatalogueLink('Открыть базу оптического кабеля ОСК'),
+    );
+    lessonContent.append(catalogue);
+    const practice = makeElement('section', undefined, 'beginner-kit');
+    practice.append(makeElement('h3', 'Проверь себя на трёх заявках'));
+    for (const [question, answer] of data.exercise) {
+      const check = makeElement('details', undefined, 'practice');
+      check.append(makeElement('summary', question), makeElement('p', answer));
+      practice.append(check);
+    }
+    lessonContent.append(practice, makeLink('#start', '← К короткому старту'));
+  }
+
   function renderCasesPage() {
     lessonContent.append(
       makeElement('div', 'ИТОГОВАЯ ПРАКТИКА', 'lesson-kicker'),
@@ -622,6 +739,11 @@
       if (activeSectionId === l.id) a.setAttribute('aria-current', 'page');
       parent.append(a);
     });
+    if (course.cableTypes) {
+      const types = makeLink('#cable-types', 'Типы кабелей: подробно', 'lesson-link');
+      if (activeSectionId === 'cable-types') types.setAttribute('aria-current', 'page');
+      nav.append(types);
+    }
     byId('search-empty').hidden = count > 0;
     const resources = [
       ['cases', 'Практикум: ' + course.cases.length + ' ситуации'],
@@ -914,12 +1036,14 @@
   function renderSectionFromUrl(scroll = false) {
     let [id, requestedPart] = location.hash.slice(1).split('/');
     const lessonItem = course.lessons.find((l) => l.id === id);
-    if (!lessonItem && !['quiz', 'glossary', 'sources', 'cases', 'memos'].includes(id))
+    const isCableTypes = id === 'cable-types' && course.cableTypes;
+    if (!lessonItem && !isCableTypes && !['quiz', 'glossary', 'sources', 'cases', 'memos'].includes(id))
       id = beginnerGuide || course.handbook ? 'start' : course.lessons[0].id;
     activeSectionId = id;
     closeTooltip();
     lessonContent.replaceChildren();
     if (id === 'start') renderBeginnerPage();
+    else if (isCableTypes) renderCableTypes(requestedPart);
     else if (id === 'quiz') renderQuizPage();
     else if (id === 'cases') renderCasesPage();
     else if (id === 'memos') {
@@ -960,6 +1084,7 @@
       (course.lessons.find((l) => l.id === id)?.title ||
         {
           start: 'Короткий старт',
+          'cable-types': 'Типы оптического кабеля',
           quiz: 'Проверка знаний',
           glossary: 'Словарь терминов',
           sources: 'Источники',

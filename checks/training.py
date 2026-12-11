@@ -62,10 +62,29 @@ with tempfile.TemporaryDirectory() as tmp:
   handbook=course['handbook']
   assert handbook['visualLesson'] in ids and handbook['worked']['answer'] and handbook['terms']
   picture=handbook['image']['src']
-  assert picture.startswith('/training/assets/material-courses/') and picture.endswith('.svg')
-  assert handbook['image']['alt'] and client.get(picture,headers=admin).mimetype=='image/svg+xml'
-  assert client.get(picture).status_code==401
-  assert client.get('/companies'+picture,headers=basic('Training manager','training-fixture-pw')).status_code==403
+  assert handbook['image']['alt']
+  if slug=='optical-cable':
+   assert picture=='/references/images/incab-dpt.png' and handbook['image']['specification']
+   database=client.get('/references/cables.json',headers=admin).json
+   pictures={im['src']:im for im in database['images'].values()}
+   groups={group['id'] for group in database['groups']}
+   types=course['cableTypes']
+   assert len(types['items'])==len(types['cutaway'])==7 and len(types['exercise'])==3
+   assert len({t['id'] for t in types['items']})==7
+   for cable in types['items']:
+    assert cable['group'] in groups and cable['where'] and cable['look'] and cable['ask'] and cable['trap']
+    assert urlsplit(cable['sourceUrl']).hostname=='incab.ru'
+    if (image:=cable['image']):
+     reference=pictures[image['src']]
+     assert image['sourceUrl']==reference['sourcePage'] and image['originalUrl']==reference['original']
+     assert client.get(image['src'],headers=admin).mimetype=='image/png'
+    else:
+     assert urlsplit(cable['specification']).hostname=='incab.ru'
+  else:
+   assert picture.startswith('/training/assets/material-courses/') and picture.endswith('.svg')
+   assert client.get(picture,headers=admin).mimetype=='image/svg+xml'
+   assert client.get(picture).status_code==401
+   assert client.get('/companies'+picture,headers=basic('Training manager','training-fixture-pw')).status_code==403
   assert course['memos'] and course['glossary'] and course['audience']=='Продажи в России'
   for l in course['lessons']:
    assert l['blocks'] and l['goal'] and l['module']
