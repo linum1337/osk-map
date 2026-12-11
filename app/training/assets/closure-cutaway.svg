@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="510" viewBox="0 0 1060 510" role="img" aria-labelledby="title desc">
+<title id="title">Что внутри проходной оптической муфты</title>
+<desc id="desc">Открытая проходная муфта: два кабеля входят через уплотнения с разных сторон. Кабели удерживаются креплениями. В центре кассета: на ней уложены волокна и закреплены гильзы, защищающие сварные соединения.</desc>
+<defs>
+ <linearGradient id="back" x2="0" y2="1"><stop stop-color="#f6fafb"/><stop offset="1" stop-color="#e7f0f3"/></linearGradient>
+ <linearGradient id="lid" x2="0" y2="1"><stop stop-color="#697f8d"/><stop offset=".48" stop-color="#334c5c"/><stop offset="1" stop-color="#233746"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#758a92"/><stop offset="1" stop-color="#415b65"/></linearGradient>
+ <linearGradient id="tray" x2="0" y2="1"><stop stop-color="#f5f6ef"/><stop offset="1" stop-color="#d8e2de"/></linearGradient>
+ <linearGradient id="sheath" x2="0" y2="1"><stop stop-color="#536975"/><stop offset=".46" stop-color="#293b48"/><stop offset="1" stop-color="#172a36"/></linearGradient>
+ <linearGradient id="sleeve" x2="0" y2="1"><stop stop-color="#faeac9"/><stop offset=".45" stop-color="#e3b46b"/><stop offset="1" stop-color="#b6813c"/></linearGradient>
+ <g id="screw"><circle r="3.5" fill="#c1ced2" stroke="#52646f"/><path d="M-1.6 0h3.2" stroke="#52646f"/></g>
+</defs>
+<rect width="1060" height="510" rx="20" fill="url(#back)"/>
+<ellipse cx="530" cy="413" rx="432" ry="25" fill="#8ca4b0" opacity=".19"/>
+<!-- Detached top shell -->
+<path d="M265 151q-4-4-4-27v-8q0-30 51-42 182-28 451 0 43 7 47 35v25q0 17-28 29-112 25-491 4Z" fill="#243b4b"/>
+<path d="M268 122q0-31 45-42 156-25 446-2 42 5 44 31v21q-6 10-28 15-210 27-479 1-24-5-28-24Z" fill="url(#lid)" stroke="#223b4b" stroke-width="2"/>
+<path d="M302 103q179-29 457-9m-458 21q174-26 464-8m-458 20q190-20 447-9" fill="none" stroke="#91a2a9" stroke-width="3" opacity=".7"/>
+<path d="M301 152q200 25 465-1" fill="none" stroke="#172c3a" stroke-width="4" stroke-linecap="round"/>
+<path d="M309 170v17m452-17v17" fill="none" stroke="#899da6" stroke-dasharray="3 4" stroke-width="1.5"/>
+<!-- Cable jackets beneath the inlet assemblies -->
+<path d="M19 300h204m610 0h208" stroke="#233d4d" stroke-width="29" stroke-linecap="round"/>
+<path d="M19 295h204m610 0h208" stroke="#7793a2" stroke-width="4" stroke-linecap="round" opacity=".46"/>
+<!-- Bottom shell, sealing ring and latches -->
+<path d="M202 277q10-70 65-77h525q64 5 70 77v67q-5 61-61 72H269q-66-7-67-58Z" fill="#253b4c" stroke="#223848" stroke-width="3"/>
+<path d="M204 272q8-56 67-70h521q63 8 68 70v68q-7 58-67 63H269q-57-10-65-63Z" fill="#879ca5" stroke="#2d4858" stroke-width="4"/>
+<path d="M219 274q7-48 54-58h516q55 5 57 57v63q-4 50-54 53H273q-49-7-54-54Z" fill="url(#floor)" stroke="#223947" stroke-width="8"/>
+<path d="M219 275q7-47 54-57h516q52 4 57 55v64q-4 44-50 52H274q-49-6-55-53Z" fill="none" stroke="#7ab5a8" stroke-width="3"/>
+<path d="M275 401h38v14h-38Zm473 0h38v14h-38Z" fill="#526f7f" stroke="#203c51" stroke-width="2"/>
+<use href="#screw" x="262" y="235"/><use href="#screw" x="796" y="235"/><use href="#screw" x="267" y="371"/><use href="#screw" x="792" y="371"/>
+<!-- Glands and internal strain-relief clamps -->
+<g fill="url(#sheath)" stroke="#1b3444" stroke-width="2">
+ <path d="M178 283l13-10h41l13 11v31l-13 12h-41l-13-10Z"/><path d="M821 284l13-11h41l13 11v31l-13 12h-41l-13-11Z"/>
+</g>
+<path d="M192 275v50m10-51v52m22-52v52m10-50v48m600-49v50m9-51v52m20-52v52m12-51v50" stroke="#7a939e" stroke-width="3" opacity=".75"/>
+<path d="M246 290h58v20h-58m454-20h120v20H700" fill="#314b59"/>
+<path d="M278 298h72m360 3h83" stroke="#b5c5ca" stroke-width="4" stroke-linecap="round"/>
+<g fill="#a2afb1" stroke="#435967" stroke-width="2">
+ <rect x="260" y="281" width="37" height="38" rx="5"/><rect x="764" y="281" width="37" height="38" rx="5"/>
+ <rect x="310" y="292" width="28" height="18" rx="3"/><rect x="725" y="292" width="28" height="18" rx="3"/>
+</g>
+<path d="M299 302h43m379 0h41" fill="none" stroke="#e0e7e8" stroke-width="2"/>
+<use href="#screw" x="267" y="287"/><use href="#screw" x="289" y="312"/><use href="#screw" x="771" y="288"/><use href="#screw" x="794" y="311"/><use href="#screw" x="323" y="300"/><use href="#screw" x="738" y="300"/>
+<!-- Splice tray, guide tabs and splice holder -->
+<rect x="349" y="229" width="365" height="150" rx="38" fill="#314d5a" opacity=".7"/>
+<rect x="344" y="222" width="368" height="149" rx="37" fill="url(#tray)" stroke="#9eadae" stroke-width="3"/>
+<rect x="354" y="231" width="348" height="130" rx="35" fill="none" stroke="#a9b8b8" stroke-width="1.7"/>
+<path d="M375 251h35v9h-35m271-9h35v9h-35m-254 82h35v9h-35m220-9h35v9h-35" fill="#9baead" stroke="#768b8b"/>
+<rect x="458" y="278" width="145" height="49" rx="8" fill="#a8b8b8" stroke="#657f86" stroke-width="2"/>
+<g stroke="#728a90" stroke-width="2"><path d="M464 288h132m-132 9h132m-132 9h132m-132 9h132"/></g>
+<!-- Four optical fibers enter in loose guides and meet in protected splices -->
+<g fill="none" stroke-linecap="round" stroke-width="2.9">
+ <path d="M296 298h30q22 0 31-20 12-29 43-29h44q44 0 44 37h88q0-37 43-37h45q30 0 42 29 10 20 32 20h28" stroke="#137da3"/>
+ <path d="M296 301h31q24 0 29-20 12-27 44-26h42q39 0 39 40h103q0-40 38-40h41q29 0 41 25 9 21 34 21h28" stroke="#d58c40"/>
+ <path d="M296 305h30q23 0 33 20 11 22 42 22h45q41 0 41-42h89q0 42 43 42h44q30 0 42-22 10-20 32-20h29" stroke="#4d8264"/>
+ <path d="M296 308h29q21 0 32 19 14 27 44 27h47q48 0 48-40h73q0 40 48 40h47q32 0 46-26 9-20 30-20h25" stroke="#a65977"/>
+</g>
+<g fill="url(#sleeve)" stroke="#9a6d38" stroke-width=".8"><rect x="490" y="282" width="83" height="8" rx="3"/><rect x="490" y="291" width="83" height="8" rx="3"/><rect x="490" y="301" width="83" height="8" rx="3"/><rect x="490" y="310" width="83" height="8" rx="3"/></g>
+<path d="M498 285h67m-67 9h67m-67 10h67m-67 9h67" stroke="#fff4dd" stroke-width="1" opacity=".9"/>
+<!-- Numbered annotations -->
+<g fill="none" stroke="#436172" stroke-width="1.55">
+ <path d="M282 59v22l33 12"/><path d="M754 60v47l38 54v55"/><path d="M124 230v31l76 15"/><path d="M295 443v-56l-16-65"/><path d="M568 425v-25l-35-27v-54"/><path d="M824 442v-52l-129-22-21-26"/>
+</g>
+<g fill="#436172"><circle cx="315" cy="93" r="3"/><circle cx="792" cy="216" r="3"/><circle cx="200" cy="276" r="3"/><circle cx="279" cy="322" r="3"/><circle cx="533" cy="319" r="3"/><circle cx="674" cy="342" r="3"/></g>
+<g font-family="system-ui,sans-serif" fill="#173648" font-size="16" font-weight="680">
+ <g transform="translate(152 19)"><rect width="221" height="41" rx="8" fill="#fff" stroke="#b6cbd3"/><circle cx="21" cy="20.5" r="12" fill="#155d78"/><text x="21" y="26" text-anchor="middle" fill="#fff">1</text><text x="41" y="26">Корпус и крышка</text></g>
+ <g transform="translate(693 19)"><rect width="213" height="41" rx="8" fill="#fff" stroke="#b6cbd3"/><circle cx="21" cy="20.5" r="12" fill="#155d78"/><text x="21" y="26" text-anchor="middle" fill="#fff">2</text><text x="41" y="26">Уплотнение стыка</text></g>
+ <g transform="translate(15 188)"><rect width="211" height="42" rx="8" fill="#fff" stroke="#b6cbd3"/><circle cx="21" cy="21" r="12" fill="#155d78"/><text x="21" y="26" text-anchor="middle" fill="#fff">3</text><text x="41" y="26">Вводы кабелей</text></g>
+ <g transform="translate(173 443)"><rect width="249" height="42" rx="8" fill="#fff" stroke="#b6cbd3"/><circle cx="21" cy="21" r="12" fill="#155d78"/><text x="21" y="26" text-anchor="middle" fill="#fff">4</text><text x="41" y="26">Крепление кабелей</text></g>
+ <g transform="translate(454 424)"><rect width="242" height="42" rx="8" fill="#fff4e3" stroke="#c89d6f"/><circle cx="21" cy="21" r="12" fill="#925019"/><text x="21" y="26" text-anchor="middle" fill="#fff">6</text><text x="41" y="26">Гильзы на сварках</text></g>
+ <g transform="translate(721 443)"><rect width="272" height="42" rx="8" fill="#fff" stroke="#b6cbd3"/><circle cx="21" cy="21" r="12" fill="#155d78"/><text x="21" y="26" text-anchor="middle" fill="#fff">5</text><text x="41" y="26">Кассета с запасом волокон</text></g>
+</g>
+</svg>
