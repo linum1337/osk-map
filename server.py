@@ -125,7 +125,7 @@ def login_page():
  next_page=request.values.get('next','/')
  try:
   target=urlsplit(next_page)
-  allowed={'/baking/setup/','/competitors/','/','/transport/','/suppliers/','/companies/','/requests/','/warehouse/','/admin/','/training/','/training/optical-cable/','/references/',manager_desk.PAGE} | TRAINING_PAGE_PATHS
+  allowed={'/baking/','/baking/setup/','/competitors/','/','/transport/','/suppliers/','/companies/','/requests/','/warehouse/','/admin/','/training/','/training/optical-cable/','/references/',manager_desk.PAGE} | TRAINING_PAGE_PATHS
   path=target.path
   if path in ('/transport','/suppliers','/companies','/requests','/warehouse','/admin','/training','/references','/competitors') or path in {item.rstrip('/') for item in TRAINING_PAGE_PATHS}:path+='/'
   if target.scheme or target.netloc or path not in allowed or any(char in next_page for char in ('\\','\r','\n')):next_page='/'
@@ -297,8 +297,7 @@ def index():
   return send_from_directory(ROOT/'app','portal.html')
  html=(ROOT/'app/portal.html').read_text(encoding='utf-8')
  card='<a class="portal-card portal-card--owner" href="'+manager_desk.PAGE+'"><span class="card-label">ТОЛЬКО РУКОВОДИТЕЛЮ</span><h3>Кабинет руководителя</h3><p>Планы, аналитика, сводки и комментарии.</p><span class="open-section">Открыть кабинет <span aria-hidden="true">→</span></span></a>'
- bakery_card='<a class="portal-card portal-card--owner" href="/baking/"><span class="card-label">ЛИЧНЫЙ РАЗДЕЛ</span><h3>Мука и магия</h3><p>Кондитерская тетрадь: рецепты, приёмы и дневник.</p><span class="open-section">Открыть раздел</span></a>'
- return Response(html.replace('<!-- OWNER_DESK -->',card+bakery_card,1),mimetype='text/html')
+ return Response(html.replace('<!-- OWNER_DESK -->',card,1),mimetype='text/html')
 @app.get('/index.html')
 def legacy_index():return redirect('/')
 @app.get('/references')

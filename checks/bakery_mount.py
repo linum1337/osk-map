@@ -19,7 +19,7 @@ class BakeryMountTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def call(self, path, *, method="GET", body="", mime="", actor="anonymous", cookie=None, origin=True):
+    def call(self, path, *, method="GET", body="", mime="", actor="owner", cookie=None, origin=True):
         env = {
             "PATH_INFO": path, "REQUEST_METHOD": method, "HTTP_HOST": "portal.example.test",
             "HTTP_ORIGIN": self.origin if origin else "https://elsewhere.test", "CONTENT_TYPE": mime,
@@ -37,12 +37,15 @@ class BakeryMountTests(unittest.TestCase):
         self.assertEqual(self.call("/")[1]["Location"], "/baking/login")
         self.assertEqual(self.call("/admin/")[0], 303)
         self.assertEqual(self.call("/login")[0], 200)
-        self.assertEqual(self.call("/setup/")[1]["Location"], "/login?next=/baking/setup/")
-        self.assertEqual(self.call("/setup/", actor="staff")[0], 403)
+        self.assertEqual(self.call("/", actor="anonymous")[1]["Location"], "/login?next=/baking/")
+        for path in ("/", "/login", "/setup/", "/admin/", "/api/catalog", "/style.css", "/healthz"):
+            self.assertEqual(self.call(path, actor="staff")[0], 404)
+            if path != "/":
+                self.assertEqual(self.call(path, actor="anonymous")[0], 404)
         pwd = "fake-cinnamon-test-passphrase"
         form = urlencode(dict(password=pwd, confirm=pwd))
         mime = "application/x-www-form-urlencoded"
-        self.assertEqual(self.call("/setup/", method="POST", body=form, mime=mime, actor="staff")[0], 403)
+        self.assertEqual(self.call("/setup/", method="POST", body=form, mime=mime, actor="staff")[0], 404)
         self.assertEqual(self.call("/setup/", method="POST", body=form, mime=mime, actor="owner", origin=False)[0], 403)
         code, headers, _ = self.call("/setup/", method="POST", body=form, mime=mime, actor="owner")
         self.assertEqual(code, 303)
@@ -57,6 +60,7 @@ class BakeryMountTests(unittest.TestCase):
         import json
         self.assertEqual(len(json.loads(self.call("/api/catalog")[2])["items"]), 15)
         self.assertEqual(self.call("/api/admin/items", cookie="")[0], 401)
+        self.assertEqual(self.call("/api/admin/items", actor="staff")[0], 404)
         payload = dict(kind="tip", title="Тест", body="Выпечка", status="draft")
         def save(obj, **others):
             return self.call("/api/admin/items", method="POST", body=json.dumps(obj), mime="application/json", **others)
