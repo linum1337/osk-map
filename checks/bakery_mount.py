@@ -34,6 +34,13 @@ class BakeryMountTests(unittest.TestCase):
         self.assertNotIn(b'href="/baking/admin/"', self.call("/")[2])
         for path in ("/app.js", "/style.css", "/tart.svg", "/icon.svg", "/api/catalog"):
             self.assertEqual(self.call(path)[0], 200, path)
+        self.assertEqual(self.call("/editorial.css")[0], 200)
+        for name in ("hero","cookies","brownie","muffins","vanilla-cupcakes","apple-crumble","cocoa-sponge","shortbread","meringue","cinnamon-rolls"):
+            code, headers, photo = self.call(f"/photos/v1/{name}.webp")
+            self.assertEqual((code, headers["Content-Type"]), (200, "image/webp"))
+            self.assertTrue(photo.startswith(b"RIFF") and b"WEBP" in photo[:16])
+        self.assertEqual(self.call("/photos/v1/missing.webp")[0], 404)
+        self.assertEqual(self.call("/photos/v1/credentials.json")[0], 404)
         self.assertEqual(self.call("/admin/")[1]["Location"], "/login?next=/baking/admin/")
         for path in ("/admin.js", "/admin/backup.sqlite3", "/api/admin/items"):
             self.assertEqual(self.call(path)[0], 401, path)

@@ -1,11 +1,51 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Кондитерская тетрадь: рецепты, приёмы и заметки о выпечке."><title>Мука и магия • Кондитерская тетрадь</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
-<body><a class="skip" href="#main">К содержанию</a><header><nav class="wrap" aria-label="Основное меню"><a class="brand" href="./"><img src="icon.svg" alt="" width="34" height="34"> Мука и магия</a><div class="navlinks"><a href="#recipes">Рецепты</a><a href="#school">Приёмы</a><a href="#diary">Дневник</a></div></nav></header>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Мука и магия. Кондитерская тетрадь с домашними рецептами, приёмами и дневником выпечки.">
+<meta name="theme-color" content="#f8f2e7"><title>Мука и магия · Кондитерская тетрадь</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/editorial.css">
+<script src="/app.js" defer></script></head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="masthead">
+  <nav class="wrap top" aria-label="Основное меню">
+    <a class="brand" href="./" aria-label="Мука и магия, главная"><span class="brand-mark" aria-hidden="true">М</span><span>Мука и магия</span></a>
+    <div class="navlinks"><a href="#recipes">Рецепты</a><a href="#school">Приёмы</a><a href="#diary">Дневник</a></div>
+  </nav>
+</header>
 <main id="main">
-<section class="hero wrap"><div><p class="eyebrow">Кондитерская тетрадь</p><h1>Мука<br><em>и магия</em></h1><p class="intro">От первого печенья до своего фирменного десерта. Здесь можно пробовать рецепты, разбираться в выпечке и записывать, что получилось.</p><a class="cta" href="#recipes">Выбрать рецепт</a></div><img class="heroart" src="tart.svg" width="620" height="560" alt="Рисунок: ягодный тарт со взбитым кремом, малиной и черникой"></section>
-<section class="wrap block" id="recipes"><p class="eyebrow">Начнём с духовки</p><h2>Рецепты</h2><p class="lede">Выбери рецепт, измени число порций и отмечай ингредиенты, которые уже отмерила.</p><div id="filters" class="filters" aria-label="Виды выпечки"></div><p id="catalog-status" role="status"></p><div id="cards" class="cards"></div><noscript>Включи JavaScript, чтобы открыть рецепты и пользоваться дневником.</noscript></section>
-<section class="tech block" id="school"><div class="wrap"><p class="eyebrow">На заметку</p><h2>Приёмы, которые выручают</h2><div class="tips" id="tips"></div></div></section>
-<section class="wrap block diary" id="diary"><div><p class="eyebrow">В следующий раз</p><h2>Дневник выпечки</h2><p class="lede">Запиши, что пекла, что получилось и что попробуешь изменить. Заметки остаются только в этом браузере и не переносятся между устройствами.</p></div><form id="notes"><label for="note">Мои заметки</label><textarea id="note" rows="5" maxlength="16000" placeholder="Например: печенье получилось мягким. В следующий раз добавлю щепотку крупной соли перед выпечкой."></textarea><div class="save"><button class="cta" type="submit">Сохранить заметки</button><span id="feedback" role="status"></span></div></form></section>
-</main><footer><div class="wrap"><span>Мука и магия</span><span>Семейная кондитерская тетрадь</span></div></footer>
-<dialog id="recipe" aria-labelledby="modal-title"><div class="modal-head"><form method="dialog"><button class="close" aria-label="Закрыть рецепт">×</button></form><p id="modal-cat" class="eyebrow"></p><h2 id="modal-title"></h2><p id="modal-time"></p></div><div class="modal-body"><div class="portions"><label for="qty">Сколько приготовить</label><select id="qty"></select></div><p class="hint">Если получилось нецелое число яиц, взбей яйцо и возьми нужную долю по весу.</p><div class="reccols"><div><h3>Ингредиенты</h3><ul id="ingredients"></ul></div><div><h3>Как приготовить</h3><ol id="steps"></ol></div></div><p id="recipe-tip" class="tip"></p></div></dialog>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span aria-hidden="true"></span> Кондитерская тетрадь</p>
+      <h1 id="hero-title">Печь<br><em>для своих</em></h1>
+      <p class="intro">Шоколадные крошки на столе, запах корицы из духовки и первый кусочек ещё тёплого брауни. Здесь всё начинается с простого рецепта.</p>
+      <div class="hero-actions"><a class="cta" href="#recipes">Выбрать рецепт</a><button type="button" class="text-btn" id="featured" hidden>Рецепт брауни</button></div>
+    </div>
+    <figure class="cover">
+      <img src="/photos/v1/hero.webp" alt="Шоколадные брауни с тонкой корочкой на пергаменте" width="1440" height="960" fetchpriority="high">
+      <figcaption><span>На обложке</span> Шоколадный брауни</figcaption>
+    </figure>
+  </section>
+  <section class="wrap recipes" id="recipes" aria-labelledby="recipes-title">
+    <div class="section-top"><div><p class="eyebrow">Из духовки</p><h2 id="recipes-title">Рецепты</h2></div><p class="lede">От печенья к чаю до первого бисквита. В каждом рецепте можно пересчитать порции и отметить отмеренные ингредиенты.</p></div>
+    <div class="filter-row"><div id="filters" class="filters" aria-label="Виды выпечки"></div><p id="catalog-status" role="status"></p></div>
+    <div id="cards" class="cards"></div>
+    <noscript><p>Включи JavaScript для каталога и дневника.</p></noscript>
+  </section>
+  <section class="tech" id="school" aria-labelledby="school-title">
+    <div class="wrap tech-grid">
+      <div><p class="eyebrow">Техника выпечки</p><h2 id="school-title">Что меняет<br><em>результат</em></h2><p class="lede">Когда остановиться с лопаткой, как проверить готовность и почему глазурь стекает с тёплого кекса.</p></div>
+      <div class="tips" id="tips"></div>
+    </div>
+  </section>
+  <section class="wrap diary" id="diary" aria-labelledby="diary-title">
+    <div><p class="eyebrow">Личные записи</p><h2 id="diary-title">Дневник<br><em>выпечки</em></h2><p class="lede">Запиши удачную температуру, время в своей духовке или то, что хочется попробовать в следующий раз.</p><p class="privacy">Записи остаются только в этом браузере.</p></div>
+    <form id="notes"><label for="note">Мои заметки</label><textarea id="note" rows="5" maxlength="16000" placeholder="Например: печенье держала в духовке 11 минут. В следующий раз добавлю немного крупной соли."></textarea><div class="save"><button class="cta" type="submit">Сохранить заметки</button><span id="feedback" role="status"></span></div></form>
+  </section>
+</main>
+<footer><div class="wrap foot"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">М</span><span>Мука и магия</span></a><p>Кондитерская тетрадь · Изображения десертов созданы для сайта</p></div></footer>
+<dialog id="recipe" aria-labelledby="modal-title">
+  <div class="modal-head"><div class="modal-intro"><p id="modal-cat" class="eyebrow"></p><h2 id="modal-title"></h2><p id="modal-time"></p></div><img id="modal-photo" width="740" height="555" alt="" hidden><form method="dialog" class="close-form"><button class="close" type="submit" aria-label="Закрыть рецепт">×</button></form></div>
+  <div class="modal-body"><div class="portions"><label for="qty">Сколько приготовить</label><select id="qty"></select></div><p class="hint">Если получилось нецелое число яиц, взбей яйцо и возьми нужную долю по весу.</p><div class="reccols"><div><h3>Ингредиенты</h3><ul id="ingredients"></ul></div><div><h3>Как приготовить</h3><ol id="steps"></ol></div></div><p id="recipe-tip" class="tip" hidden></p></div>
+</dialog>
 </body></html>

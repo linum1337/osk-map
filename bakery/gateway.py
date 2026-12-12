@@ -2,6 +2,7 @@
 from http import HTTPStatus
 from io import BytesIO
 import json
+import re
 from pathlib import Path
 import sqlite3
 import threading
@@ -64,9 +65,9 @@ class Gateway(engine.Handler):
             self.error(401 if status == "anonymous" else 403)
         return False
 
-    def send(self, code, body, mime="text/html; charset=utf-8", location=None, download=None):
+    def send(self, code, body, mime="text/html; charset=utf-8", location=None, download=None, cache="no-store"):
         data = body.encode() if isinstance(body, str) else body
-        headers = [("Content-Type", mime), ("Content-Length", str(len(data))), ("Cache-Control", "no-store"),
+        headers = [("Content-Type", mime), ("Content-Length", str(len(data))), ("Cache-Control", cache),
                    ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
                    ("X-Frame-Options", "DENY"), ("Content-Security-Policy", CSP),
                    ("X-Robots-Tag", "noindex, nofollow")]
@@ -77,7 +78,7 @@ class Gateway(engine.Handler):
         self.output = (f"{code} {HTTPStatus(code).phrase}", headers, data if self.command != "HEAD" else b"")
 
     def asset(self, filename):
-        if filename not in {"index.html", "admin.html", *engine.PUBLIC}:
+        if filename not in {"index.html", "admin.html", "editorial.css", *engine.PUBLIC}:
             return self.error(404)
         path = MAIN / "public" / filename
         if filename.endswith(".html"):
@@ -102,7 +103,12 @@ class Gateway(engine.Handler):
                 rows = db.execute("SELECT id,payload FROM items WHERE status=? ORDER BY position", ("published",))
                 items = [dict(json.loads(row["payload"]), id=row["id"]) for row in rows]
             return self.answer(200, {"items": items})
-        if path in ("/app.js", "/style.css", "/icon.svg", "/tart.svg"):
+        if re.fullmatch(r"/photos/v1/[a-z0-9-]+[.]webp", path):
+            asset = MAIN / "public" / path.lstrip("/")
+            if asset.is_file():
+                return self.send(200, asset.read_bytes(), "image/webp", cache="public, max-age=86400")
+            return self.error(404)
+        if path in ("/app.js", "/editorial.css", "/style.css", "/icon.svg", "/tart.svg"):
             return self.asset(path[1:])
         if path in ("/admin", "/login"):
             return self.send(303, "", location=ADMIN)
