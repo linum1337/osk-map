@@ -50,7 +50,7 @@ def required(path):
 def allowed_path(user,path):
  # Reject the old unencrypted site archive, including delegated administration roles.
  if canonical(path)=='/api/admin/backup':return False
- if canonical(path)=='/training/network-builder.html':
+ if canonical(path) in ('/training/network-builder.html','/baking/admin','/baking/admin/'):
   return user.get('role')=='admin' and user.get('login')==os.environ.get('APP_USER','osk')
  return all(has(user,k) for k in required(path))
 def landing(user):
