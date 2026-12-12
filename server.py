@@ -125,7 +125,7 @@ def login_page():
  next_page=request.values.get('next','/')
  try:
   target=urlsplit(next_page)
-  allowed={'/competitors/','/','/transport/','/suppliers/','/companies/','/requests/','/warehouse/','/admin/','/training/','/training/optical-cable/','/references/',manager_desk.PAGE} | TRAINING_PAGE_PATHS
+  allowed={'/baking/setup/','/competitors/','/','/transport/','/suppliers/','/companies/','/requests/','/warehouse/','/admin/','/training/','/training/optical-cable/','/references/',manager_desk.PAGE} | TRAINING_PAGE_PATHS
   path=target.path
   if path in ('/transport','/suppliers','/companies','/requests','/warehouse','/admin','/training','/references','/competitors') or path in {item.rstrip('/') for item in TRAINING_PAGE_PATHS}:path+='/'
   if target.scheme or target.netloc or path not in allowed or any(char in next_page for char in ('\\','\r','\n')):next_page='/'
@@ -297,7 +297,8 @@ def index():
   return send_from_directory(ROOT/'app','portal.html')
  html=(ROOT/'app/portal.html').read_text(encoding='utf-8')
  card='<a class="portal-card portal-card--owner" href="'+manager_desk.PAGE+'"><span class="card-label">ТОЛЬКО РУКОВОДИТЕЛЮ</span><h3>Кабинет руководителя</h3><p>Планы, аналитика, сводки и комментарии.</p><span class="open-section">Открыть кабинет <span aria-hidden="true">→</span></span></a>'
- return Response(html.replace('<!-- OWNER_DESK -->',card,1),mimetype='text/html')
+ bakery_card='<a class="portal-card portal-card--owner" href="/baking/"><span class="card-label">ЛИЧНЫЙ РАЗДЕЛ</span><h3>Мука и магия</h3><p>Кондитерская тетрадь: рецепты, приёмы и дневник.</p><span class="open-section">Открыть раздел</span></a>'
+ return Response(html.replace('<!-- OWNER_DESK -->',card+bakery_card,1),mimetype='text/html')
 @app.get('/index.html')
 def legacy_index():return redirect('/')
 @app.get('/references')
@@ -373,3 +374,23 @@ admin_routes.register(app,USERNAME)
 news_routes.register(app)
 manager_desk.register(app,USERNAME)
 activity_store.register(app,ROOT,USERNAME)
+
+
+# The bakery is a separate WSGI application. The CRM processes none of its
+# routes; only initial password setup can ask whether the OSK owner signed in.
+from werkzeug.middleware.dispatcher import DispatcherMiddleware
+from bakery.gateway import build as build_bakery
+
+
+def bakery_owner_status(environ):
+    with app.request_context(environ):
+        user = session_user()
+        if not user:
+            return "anonymous"
+        return "owner" if user.get("role") == "admin" and user.get("login") == USERNAME else "staff"
+
+
+app.wsgi_app = DispatcherMiddleware(app.wsgi_app, {
+    "/baking": ProxyFix(build_bakery(crm_store.DB.parent / "bakery", bakery_owner_status),
+                        x_for=1, x_proto=1, x_host=1),
+})
