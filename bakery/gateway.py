@@ -181,9 +181,9 @@ class Gateway(engine.Handler):
             text = ('<p class="lede">Этот пароль открывает сайт о выпечке и его админку. Он не даёт доступ к ОСК. '
                     'При смене пароля текущие сеансы сайта завершатся.</p>'
                     + (f'<p class="form-error" role="alert">{error}</p>' if error else "")
-                    + f'<form method="post" action="{SETUP}"><label>Новый пароль (от 14 символов)'
-                    '<input name="password" type="password" autocomplete="new-password" minlength="14" maxlength="256" required></label>'
-                    '<label>Повтори пароль<input name="confirm" type="password" autocomplete="new-password" minlength="14" maxlength="256" required></label>'
+                    + f'<form method="post" action="{SETUP}"><label>Новый пароль (от 8 символов)'
+                    '<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="256" required></label>'
+                    '<label>Повтори пароль<input name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="256" required></label>'
                     '<button type="submit" class="cta">Сохранить и войти</button></form>')
             return self.send(400 if error else 200, shell("Пароль для сайта", text))
         if self.command in ("GET", "HEAD"):
@@ -198,8 +198,8 @@ class Gateway(engine.Handler):
             confirm = parsed.get("confirm", [""])[0]
         except (UnicodeError, ValueError):
             return page("Не получилось прочитать форму. Обнови страницу.")
-        if not 14 <= len(password) <= 256:
-            return page("Пароль должен содержать от 14 до 256 символов.")
+        if not 8 <= len(password) <= 256:
+            return page("Пароль должен содержать от 8 до 256 символов.")
         if password != confirm:
             return page("Пароли не совпали.")
         salt = secrets.token_bytes(16)

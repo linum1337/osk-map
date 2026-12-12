@@ -21,7 +21,8 @@ assert (r.status_code, r.headers.get('Location')) == (303, '/baking/')
 assert get('/baking/setup/').status_code == 200
 assert b'/baking/' not in get('/').data
 assert get('/baking/api/admin/items').status_code == 401
-fake = 'test-family-password-24'
+assert post('/baking/setup/', dict(password='1234567', confirm='1234567')).status_code == 400
+fake = 'Test-26!'
 assert post('/baking/setup/', dict(password=fake, confirm=fake)).status_code == 303
 assert b'/baking/admin/' in get('/baking/').data
 assert len(get('/baking/api/catalog').json['items']) == 15
