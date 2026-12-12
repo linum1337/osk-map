@@ -106,6 +106,8 @@ def headers(response):
   response.direct_passthrough=False
   html=response.get_data(as_text=True)
   import portal_visibility
+  if request.path=='/admin/' and g.user.get('role')=='admin' and g.user.get('login')==USERNAME:
+   html=html.replace('<!-- OWNER_BAKERY_ADMIN -->','<a class="button" href="/baking/admin/">Админка «Мука и магия»</a>',1)
   html=portal_visibility.render(html,g.user,request.path,request.host)
   if '/activity.js' not in html:
    marker='</body>' if '</body>' in html else '</html>' if '</html>' in html else ''
@@ -125,7 +127,7 @@ def login_page():
  next_page=request.values.get('next','/')
  try:
   target=urlsplit(next_page)
-  allowed={'/baking/','/baking/setup/','/competitors/','/','/transport/','/suppliers/','/companies/','/requests/','/warehouse/','/admin/','/training/','/training/optical-cable/','/references/',manager_desk.PAGE} | TRAINING_PAGE_PATHS
+  allowed={'/baking/admin/','/competitors/','/','/transport/','/suppliers/','/companies/','/requests/','/warehouse/','/admin/','/training/','/training/optical-cable/','/references/',manager_desk.PAGE} | TRAINING_PAGE_PATHS
   path=target.path
   if path in ('/transport','/suppliers','/companies','/requests','/warehouse','/admin','/training','/references','/competitors') or path in {item.rstrip('/') for item in TRAINING_PAGE_PATHS}:path+='/'
   if target.scheme or target.netloc or path not in allowed or any(char in next_page for char in ('\\','\r','\n')):next_page='/'
@@ -376,7 +378,7 @@ activity_store.register(app,ROOT,USERNAME)
 
 
 # The bakery is a separate WSGI application. The CRM processes none of its
-# routes; only initial password setup can ask whether the OSK owner signed in.
+# routes; only admin operations consult the existing OSK owner session.
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 from bakery.gateway import build as build_bakery
 
