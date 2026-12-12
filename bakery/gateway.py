@@ -225,12 +225,24 @@ def build(data_dir, owner):
     def wsgi(environ, start_response):
         nonlocal initialized
         try:
+            access = owner(environ)
+            if access != "owner":
+                # For the owner, the direct link still works after signing in to OSK.
+                # A non-owner never sees the bakery shell, catalog, assets or health response.
+                if (access == "anonymous" and environ.get("REQUEST_METHOD") in ("GET", "HEAD")
+                        and environ.get("PATH_INFO", "") in ("", "/")):
+                    start_response("303 See Other", [("Location", "/login?next=/baking/"),
+                                                        ("Cache-Control", "no-store"), ("Content-Length", "0")])
+                    return [b""]
+                start_response("404 Not Found", [("Content-Type", "text/plain; charset=utf-8"),
+                                                  ("Cache-Control", "no-store"), ("X-Robots-Tag", "noindex")])
+                return [b"" if environ.get("REQUEST_METHOD") == "HEAD" else "Страница не найдена.".encode()]
             if not initialized:
                 with init_lock:
                     if not initialized:
                         engine.init()
                         initialized = True
-            handler = Gateway(environ, owner)
+            handler = Gateway(environ, lambda _env: access)
             if not environ.get("PATH_INFO") and handler.command in ("GET", "HEAD"):
                 handler.send(308, "", location=PREFIX + "/")
             elif handler.command in ("GET", "HEAD"):
