@@ -8,8 +8,10 @@ const make = (tag, cls, value) => {
   return node;
 };
 
-const photoIds = new Set(["cookies", "brownie", "muffins", "vanilla-cupcakes", "apple-crumble", "cocoa-sponge", "shortbread", "meringue", "cinnamon-rolls"]);
+const newRecipes = new Set(["berry-galette", "vanilla-cheesecake", "oatmeal-raisin", "chocolate-truffles"]);
+const photoIds = new Set(["cookies", "brownie", "muffins", "vanilla-cupcakes", "apple-crumble", "cocoa-sponge", "shortbread", "meringue", "cinnamon-rolls", ...newRecipes]);
 const photoPath = id => photoIds.has(id) ? `/baking/photos/v1/${id}.webp` : "";
+const secrets = new Set(["secret-cold-dough", "secret-tray", "secret-ganache"]);
 const dialog = q("recipe");
 const qty = q("qty");
 const format = new Intl.NumberFormat("ru", { maximumFractionDigits: 2 });
@@ -110,25 +112,12 @@ function openRecipe(recipe) {
 
 qty.onchange = ingredientList;
 q("modal-photo").onerror = event => { event.currentTarget.hidden = true; };
-const note = q("note"), feedback = q("feedback"), key = "muka-magiya.notes.v1";
-try { note.value = localStorage.getItem(key) || ""; }
-catch { feedback.textContent = "Хранилище браузера недоступно."; }
-note.addEventListener("input", () => { feedback.textContent = "Есть несохранённые изменения."; });
-q("notes").onsubmit = event => {
-  event.preventDefault();
-  try {
-    localStorage.setItem(key, note.value);
-    feedback.textContent = "Заметки сохранены в этом браузере.";
-  } catch {
-    feedback.textContent = "Не удалось сохранить заметки.";
-  }
-};
-
 fetch("/baking/api/catalog").then(async response => {
   if (!response.ok) throw new Error();
   return response.json();
 }).then(({ items }) => {
-  recipes = items.filter(item => item.kind === "recipe");
+  recipes = items.filter(item => item.kind === "recipe")
+    .sort((a, b) => Number(newRecipes.has(b.id)) - Number(newRecipes.has(a.id)));
   repaint();
   const brownie = recipes.find(r => r.id === "brownie");
   const featured = q("featured");
@@ -136,7 +125,16 @@ fetch("/baking/api/catalog").then(async response => {
     featured.hidden = false;
     featured.onclick = () => openRecipe(brownie);
   }
-  q("tips").replaceChildren(...items.filter(item => item.kind === "tip").map(tip => {
+  const tips = items.filter(item => item.kind === "tip");
+  const featuredTips = tips.filter(tip => secrets.has(tip.id));
+  q("secrets").hidden = !featuredTips.length;
+  q("secrets-nav").hidden = !featuredTips.length;
+  q("secret-cards").replaceChildren(...featuredTips.map(tip => {
+    const article = make("article", "secret-card");
+    article.append(make("h3", null, tip.title), make("p", null, tip.body));
+    return article;
+  }));
+  q("tips").replaceChildren(...tips.filter(tip => !secrets.has(tip.id)).map(tip => {
     const item = make("details");
     item.append(make("summary", null, tip.title), make("p", null, tip.body));
     return item;

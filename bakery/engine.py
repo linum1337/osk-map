@@ -51,11 +51,16 @@ def init():
             position INTEGER NOT NULL, updated INTEGER NOT NULL)""")
         db.execute("CREATE TABLE IF NOT EXISTS migration(name TEXT PRIMARY KEY)")
         db.execute("BEGIN IMMEDIATE")
-        if not db.execute("SELECT 1 FROM migration WHERE name='starter-1'").fetchone():
-            for i, item in enumerate(json.loads((ROOT / "starter.json").read_text())):
+        # Add each collection once; preserve all entries edited in the admin.
+        for marker, filename in (("starter-1", "starter.json"), ("starter-2", "starter-v2.json")):
+            if db.execute("SELECT 1 FROM migration WHERE name=?", (marker,)).fetchone():
+                continue
+            start = db.execute("SELECT COALESCE(MAX(position),-1)+1 FROM items").fetchone()[0]
+            for i, item in enumerate(json.loads((ROOT / filename).read_text(encoding="utf-8")), start=start):
                 db.execute("INSERT OR IGNORE INTO items VALUES(?,?,?,?,?,?)",
                            (item["id"], item["kind"], json.dumps(item, ensure_ascii=False), "published", i, time.time_ns()))
-            db.execute("INSERT INTO migration VALUES('starter-1')")
+            db.execute("INSERT INTO migration VALUES(?)", (marker,))
+
 
 
 def password_ok(password, encoded=None):

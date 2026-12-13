@@ -5,6 +5,8 @@ import tempfile
 import unittest
 
 from bakery.gateway import build
+from bakery import engine
+from contextlib import closing
 
 
 class BakeryMountTests(unittest.TestCase):
@@ -32,10 +34,14 @@ class BakeryMountTests(unittest.TestCase):
         self.assertEqual(self.call("")[1]["Location"], "/baking/")
         self.assertEqual(self.call("/")[0], 200)
         self.assertNotIn(b'href="/baking/admin/"', self.call("/")[2])
+        self.assertNotIn(b"#diary", self.call("/")[2])
+        self.assertIn(b"#secrets", self.call("/")[2])
+        self.assertIn(b"/baking/photos/v1/brand-mark.webp", self.call("/")[2])
+        self.assertNotIn(b"localStorage", self.call("/app.js")[2])
         for path in ("/app.js", "/style.css", "/tart.svg", "/icon.svg", "/api/catalog"):
             self.assertEqual(self.call(path)[0], 200, path)
         self.assertEqual(self.call("/editorial.css")[0], 200)
-        for name in ("hero","cookies","brownie","muffins","vanilla-cupcakes","apple-crumble","cocoa-sponge","shortbread","meringue","cinnamon-rolls"):
+        for name in ("hero","cookies","brownie","muffins","vanilla-cupcakes","apple-crumble","cocoa-sponge","shortbread","meringue","cinnamon-rolls","berry-galette","vanilla-cheesecake","oatmeal-raisin","chocolate-truffles","brand-mark","brand-lockup"):
             code, headers, photo = self.call(f"/photos/v1/{name}.webp")
             self.assertEqual((code, headers["Content-Type"]), (200, "image/webp"))
             self.assertTrue(photo.startswith(b"RIFF") and b"WEBP" in photo[:16])
@@ -59,7 +65,9 @@ class BakeryMountTests(unittest.TestCase):
         def save(obj):
             return self.call("/api/admin/items", method="POST", body=json.dumps(obj), actor="owner")
         published = catalog()
-        self.assertEqual(len(published), 15)
+        self.assertEqual(len(published), 25)
+        self.assertEqual(sum(r["kind"] == "recipe" for r in published), 13)
+        self.assertEqual(sum(r["kind"] == "tip" for r in published), 12)
         self.assertFalse(any("rev" in item or "status" in item for item in published))
         payload = dict(kind="tip", title="Тест", body="Выпечка", status="draft")
         code, _, body = save(payload)
@@ -69,3 +77,19 @@ class BakeryMountTests(unittest.TestCase):
         self.assertEqual(save(dict(changed,status="published"))[0], 200)
         self.assertIn(changed["id"], {item["id"] for item in catalog()})
         self.assertEqual(save(changed)[0], 409)
+
+
+    def test_collection_update_preserves_drafts_and_is_idempotent(self):
+        self.call("/")
+        with closing(engine.connect()) as db, db:
+            db.execute("DELETE FROM items WHERE position>=15")
+            db.execute("DELETE FROM migration WHERE name='starter-2'")
+            db.execute("UPDATE items SET payload=?,status='draft' WHERE id='cookies'",
+                       (json.dumps({"kind":"recipe", "title":"Edited recipe"}),))
+        engine.init()
+        engine.init()
+        with closing(engine.connect()) as db:
+            row = db.execute("SELECT payload,status FROM items WHERE id='cookies'").fetchone()
+            self.assertEqual((json.loads(row[0])["title"], row[1]), ("Edited recipe", "draft"))
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM items").fetchone()[0], 25)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM migration").fetchone()[0], 2)
