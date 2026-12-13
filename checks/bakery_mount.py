@@ -37,6 +37,10 @@ class BakeryMountTests(unittest.TestCase):
         self.assertNotIn(b"#diary", self.call("/")[2])
         self.assertIn(b"#secrets", self.call("/")[2])
         self.assertIn(b"/baking/photos/v1/brand-mark.webp", self.call("/")[2])
+        header = self.call("/")[2].split(b"</header>", 1)[0]
+        self.assertIn(b'<img class="brand-lockup" src="/baking/photos/v1/brand-lockup.webp"', header)
+        self.assertNotIn(b'<img class="brand-mark"', header)
+        self.assertNotIn(b'<span>'+ "Мука и магия".encode() + b'</span>', header)
         self.assertNotIn(b"localStorage", self.call("/app.js")[2])
         for path in ("/app.js", "/style.css", "/tart.svg", "/icon.svg", "/api/catalog"):
             self.assertEqual(self.call(path)[0], 200, path)
