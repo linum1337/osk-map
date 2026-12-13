@@ -36,11 +36,12 @@ class BakeryMountTests(unittest.TestCase):
         self.assertNotIn(b'href="/baking/admin/"', self.call("/")[2])
         self.assertNotIn(b"#diary", self.call("/")[2])
         self.assertIn(b"#secrets", self.call("/")[2])
+        self.assertIn(b"/baking/photos/v1/brand-mark.webp", self.call("/")[2])
         self.assertNotIn(b"localStorage", self.call("/app.js")[2])
         for path in ("/app.js", "/style.css", "/tart.svg", "/icon.svg", "/api/catalog"):
             self.assertEqual(self.call(path)[0], 200, path)
         self.assertEqual(self.call("/editorial.css")[0], 200)
-        for name in ("hero","cookies","brownie","muffins","vanilla-cupcakes","apple-crumble","cocoa-sponge","shortbread","meringue","cinnamon-rolls","berry-galette","vanilla-cheesecake","oatmeal-raisin","chocolate-truffles"):
+        for name in ("hero","cookies","brownie","muffins","vanilla-cupcakes","apple-crumble","cocoa-sponge","shortbread","meringue","cinnamon-rolls","berry-galette","vanilla-cheesecake","oatmeal-raisin","chocolate-truffles","brand-mark","brand-lockup"):
             code, headers, photo = self.call(f"/photos/v1/{name}.webp")
             self.assertEqual((code, headers["Content-Type"]), (200, "image/webp"))
             self.assertTrue(photo.startswith(b"RIFF") and b"WEBP" in photo[:16])
