@@ -14,7 +14,7 @@ get = lambda path: owner.get(path, base_url=base)
 read = lambda path: visitor.get(path, base_url=base)
 assert read('/healthz').status_code == 200
 assert read('/baking/').status_code == 200
-assert len(read('/baking/api/catalog').json['items']) == 15
+assert len(read('/baking/api/catalog').json['items']) == 25
 assert read('/baking/admin/').headers['Location'] == '/login?next=/baking/admin/'
 assert read('/baking/admin/backup.sqlite3').status_code == 401
 assert read('/baking/api/admin/items').status_code == 401
@@ -33,7 +33,7 @@ assert copy.status_code == 200 and copy.headers['Content-Disposition'].endswith(
 with sqlite3.connect(':memory:') as db:
     db.deserialize(copy.data)
     assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
-    assert db.execute('SELECT count(*) FROM items').fetchone()[0] == 15
+    assert db.execute('SELECT count(*) FROM items').fetchone()[0] == 25
 data = Path(os.environ['DATA_DIR'])
 assert (data/'bakery'/'bakery.sqlite3').exists() and (data/'crm.sqlite3').exists()
 print('Public reader and separate data; owner-only editing via OSK login; no public CRM access.')

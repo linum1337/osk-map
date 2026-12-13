@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Мука и магия. Кондитерская тетрадь с домашними рецептами, приёмами и дневником выпечки.">
+<meta name="description" content="Мука и магия. Кондитерская тетрадь с домашними рецептами, приёмами и секретами выпечки.">
 <meta name="theme-color" content="#f8f2e7"><title>Мука и магия · Кондитерская тетрадь</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/editorial.css">
 <script src="/app.js" defer></script></head>
@@ -10,7 +10,7 @@
 <header class="masthead">
   <nav class="wrap top" aria-label="Основное меню">
     <a class="brand" href="./" aria-label="Мука и магия, главная"><span class="brand-mark" aria-hidden="true">М</span><span>Мука и магия</span></a>
-    <div class="navlinks"><a href="#recipes">Рецепты</a><a href="#school">Приёмы</a><a href="#diary">Дневник</a></div>
+    <div class="navlinks"><a href="#recipes">Рецепты</a><a href="#school">Приёмы</a><a id="secrets-nav" href="#secrets" hidden>Секреты</a></div>
   </nav>
 </header>
 <main id="main">
@@ -30,7 +30,7 @@
     <div class="section-top"><div><p class="eyebrow">Из духовки</p><h2 id="recipes-title">Рецепты</h2></div><p class="lede">От печенья к чаю до первого бисквита. В каждом рецепте можно пересчитать порции и отметить отмеренные ингредиенты.</p></div>
     <div class="filter-row"><div id="filters" class="filters" aria-label="Виды выпечки"></div><p id="catalog-status" role="status"></p></div>
     <div id="cards" class="cards"></div>
-    <noscript><p>Включи JavaScript для каталога и дневника.</p></noscript>
+    <noscript><p>Включи JavaScript для каталога рецептов.</p></noscript>
   </section>
   <section class="tech" id="school" aria-labelledby="school-title">
     <div class="wrap tech-grid">
@@ -38,9 +38,9 @@
       <div class="tips" id="tips"></div>
     </div>
   </section>
-  <section class="wrap diary" id="diary" aria-labelledby="diary-title">
-    <div><p class="eyebrow">Личные записи</p><h2 id="diary-title">Дневник<br><em>выпечки</em></h2><p class="lede">Запиши удачную температуру, время в своей духовке или то, что хочется попробовать в следующий раз.</p><p class="privacy">Записи остаются только в этом браузере.</p></div>
-    <form id="notes"><label for="note">Мои заметки</label><textarea id="note" rows="5" maxlength="16000" placeholder="Например: печенье держала в духовке 11 минут. В следующий раз добавлю немного крупной соли."></textarea><div class="save"><button class="cta" type="submit">Сохранить заметки</button><span id="feedback" role="status"></span></div></form>
+  <section class="wrap secrets" id="secrets" aria-labelledby="secrets-title" hidden>
+    <div class="section-top"><div><p class="eyebrow">На заметку</p><h2 id="secrets-title">Секреты <em>выпечки</em></h2></div><p class="lede">Что сделать, когда тесто липнет, шоколад не смешивается или в духовку идёт вторая партия печенья.</p></div>
+    <div class="secrets-grid" id="secret-cards"></div>
   </section>
 </main>
 <footer><div class="wrap foot"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">М</span><span>Мука и магия</span></a><p>Кондитерская тетрадь · Изображения десертов созданы для сайта</p></div></footer>
