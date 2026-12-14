@@ -11,3 +11,5 @@
 .admin-heading-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .admin-heading-actions .button{border-color:#b2ccc8;color:#075653;text-decoration:none}
 .admin-heading-actions .button:hover{background:#e2f2ef}
+
+#section-permissions .permission-group{grid-column:1/-1;margin:8px 0 0;color:#173b56;font-size:1rem}

@@ -478,7 +478,7 @@
 })();
 </script><script>
 fetch('/api/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(user=>{
- if(user && user.role==='admin')document.getElementById('network-builder-entry').hidden=false;
+ if(user?.permissions?.['training:simulator'])document.getElementById('network-builder-entry').hidden=false;
 }).catch(()=>{});
 </script><script>
 (() => {

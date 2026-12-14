@@ -6,7 +6,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 # Minimal container images may not include WebP in the system MIME database.
 mimetypes.add_type("image/webp", ".webp")
 import activity_store,site_backup,database_dump,admin_store,admin_routes,section_access,closure_prices,competitor_catalog
-import news_store,news_routes,manager_desk
+import news_store,news_routes,manager_desk,training_access
 import crm_store,auth_store,table_export,head_office,workspace_store,bitrix_import,supplier_catalog,contact_enrichment,warehouse_store,warehouse_routes
 ROOT=Path(__file__).resolve().parent
 USERNAME=os.environ.get('APP_USER','osk')
@@ -66,7 +66,7 @@ for module in ('transport','suppliers'):
   for file in bootstrap.iterdir():
    if file.is_file() and not (target/file.name).exists():shutil.copy2(file,target/file.name)
 
-TRAINING_COURSES=('optical-cable','optical-closures','optical-crosses','twisted-pair','suspension-hardware')
+TRAINING_COURSES=tuple(training_access.COURSES)
 TRAINING_PAGE_PATHS={'/training/'+slug+'/' for slug in TRAINING_COURSES}
 PORTAL_PAGES={'/competitors','/competitors/','/','/index.html','/transport','/transport/','/suppliers','/suppliers/','/companies','/companies/','/requests','/requests/','/warehouse','/warehouse/','/admin','/admin/','/training','/training/','/training/optical-cable/','/references','/references/'} | {manager_desk.PAGE} | TRAINING_PAGE_PATHS | {path.rstrip('/') for path in TRAINING_PAGE_PATHS}
 
@@ -108,6 +108,8 @@ def headers(response):
   import portal_visibility
   if request.path=='/admin/' and g.user.get('role')=='admin' and g.user.get('login')==USERNAME:
    html=html.replace('<!-- OWNER_BAKERY_ADMIN -->','<a class="button" href="/baking/admin/">Админка «Мука и магия»</a>',1)
+  if section_access.canonical(request.path).startswith('/training') and g.user['role']!='admin':
+   html=html.replace('Доступно только администратору. Материалы готовятся к обучению менеджеров.','Здесь доступны назначенные вам материалы.').replace('Только администратор','Учебный курс ОСК')
   html=portal_visibility.render(html,g.user,request.path,request.host)
   if '/activity.js' not in html:
    marker='</body>' if '</body>' in html else '</html>' if '</html>' in html else ''
@@ -309,7 +311,26 @@ def references_index():return send_from_directory(ROOT/'app/references','index.h
 @app.get('/training')
 def training_redirect():return redirect('/training/')
 @app.get('/training/')
-def training_index():return send_from_directory(ROOT/'app/training','index.html')
+def training_index():
+ permissions=g.user['permissions']
+ if permissions['trainingIntro']:return send_from_directory(training_access.ROOT,'index.html')
+ return render_template_string("""
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обучение · ОСК</title><link rel="stylesheet" href="/training/training.css"><link rel="stylesheet" href="/portal-nav.css"><link rel="stylesheet" href="/portal-sections.css"></head>
+<body class="osk-section osk-training"><main class="training-home beginner-home">
+<header class="osk-hero"><div class="eyebrow">ОСК · РАЗВИТИЕ ПРОДАЖ</div><h1>Обучение продавца ОСК</h1>
+<p class="lead">Откройте любой из назначенных вам материалов.</p></header>
+<section class="course-grid" aria-label="Доступные материалы">
+{% for course in courses %}<a class="course-card" href="/training/{{ course.slug }}/"><h2>{{ course.title }}</h2><p>{{ course.intro }}</p><span>Открыть курс</span></a>{% endfor %}
+{% if simulator %}<a class="course-card" href="/training/network-builder.html"><h2>Тренажёр «Собери сеть»</h2><p>Практика по подбору кабеля, муфт и других материалов.</p><span>Открыть тренажёр</span></a>{% endif %}
+</section></main><script src="/portal-nav.js"></script></body></html>
+""",courses=training_access.catalog(permissions),simulator=permissions[training_access.SIMULATOR])
+@app.get('/training/courses.json')
+@app.get('/companies/training/courses.json')
+def training_catalog():return jsonify(training_access.catalog(g.user['permissions']))
+@app.get('/training/beginner.json')
+@app.get('/companies/training/beginner.json')
+def training_beginner():return jsonify(training_access.beginner(g.user['permissions']))
 @app.get('/training/<any('+','.join(repr(slug) for slug in TRAINING_COURSES)+'):course_slug>/')
 def training_course(course_slug):
  if course_slug not in TRAINING_COURSES:abort(404)
