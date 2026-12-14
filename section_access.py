@@ -1,7 +1,7 @@
 """Per-user section policy; defaults preserve existing access."""
 import json,os,posixpath
-import auth_store,crm_store
-SECTIONS=[('news','Новости отрасли'),('transport','Транспортные компании'),('suppliers','Поставщики'),('companies','Компании и таблица'),('requests','Запрос в головной офис'),('warehouse','Склад Краснодар'),('prices','Прайс и цены склада'),('references','Справочные материалы'),('referenceCable','Оптический кабель'),('referenceClosures','Муфты оптические'),('referenceHardware','Арматура'),('training','Обучение'),('administration','Администрирование'),('exports','Выгрузки данных'),('competitors','Продукция и цены конкурентов')]
+import auth_store,crm_store,training_access
+SECTIONS=[('news','Новости отрасли'),('transport','Транспортные компании'),('suppliers','Поставщики'),('companies','Компании и таблица'),('requests','Запрос в головной офис'),('warehouse','Склад Краснодар'),('prices','Прайс и цены склада'),('references','Справочные материалы'),('referenceCable','Оптический кабель'),('referenceClosures','Муфты оптические'),('referenceHardware','Арматура'),*training_access.SECTIONS,('administration','Администрирование'),('exports','Выгрузки данных'),('competitors','Продукция и цены конкурентов')]
 KEYS={k for k,_ in SECTIONS}
 def init():
  with crm_store.connect() as c:c.execute('CREATE TABLE IF NOT EXISTS user_section_access(login TEXT PRIMARY KEY,permissions TEXT NOT NULL)')
@@ -15,11 +15,16 @@ def permissions(login,role,connection=None):
  row=connection.execute('SELECT permissions FROM user_section_access WHERE login=?',(auth_store.normalize(login),)).fetchone()
  result=defaults(role)
  if auth_store.normalize(login)==auth_store.normalize("Валерия Алексеева"):result["news"]=False
- if row:result.update({k:v for k,v in json.loads(row[0]).items() if k in KEYS and type(v) is bool})
+ if row:
+  overrides={k:v for k,v in json.loads(row[0]).items() if k in KEYS and type(v) is bool}
+  result.update(overrides)
+  training_access.grant_legacy_courses(result,overrides)
  return result
 def has(user,key):return bool(user.get('permissions',defaults(user.get('role'))).get(key,False))
 def decorate(user):
- user={**user,'permissions':permissions(user['login'],user['role'])};user['canExport']=has(user,'exports');return user
+ p=permissions(user['login'],user['role'])
+ p['trainingIntro']=p['training'];p['training']=training_access.has_any(p)
+ user={**user,'permissions':p};user['canExport']=has(user,'exports');return user
 def canonical(path):
  path=posixpath.normpath('/'+path.lstrip('/'))
  if path.startswith('/companies/'):
@@ -50,7 +55,10 @@ def required(path):
 def allowed_path(user,path):
  # Reject the old unencrypted site archive, including delegated administration roles.
  if canonical(path)=='/api/admin/backup':return False
- if canonical(path) in ('/training/network-builder.html','/baking/admin','/baking/admin/'):
+ p=canonical(path)
+ if p=='/training' or p.startswith('/training/'):
+  return training_access.allowed(p,user)
+ if p in ('/baking/admin','/baking/admin/'):
   return user.get('role')=='admin' and user.get('login')==os.environ.get('APP_USER','osk')
  return all(has(user,k) for k in required(path))
 def landing(user):

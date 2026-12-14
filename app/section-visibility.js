@@ -5,7 +5,13 @@ function required(path){const p=canonical(path),at=key=>p==='/'+key||p.startsWit
  if(at('admin')||p.startsWith('/api/admin/'))return ['administration'];
  if(at('warehouse'))return p.startsWith('/warehouse/api/admin/')?['warehouse','administration']:p.startsWith('/warehouse/api/prices')?['warehouse','prices']:['warehouse'];
  if(at('references'))return p.startsWith('/references/hardware/')?['references','referenceHardware']:p.startsWith('/references/closures/')?['references','referenceClosures']:p.startsWith('/references/images/')||p.endsWith('/cables.json')||p.endsWith('/references.js')?['references','referenceCable']:['references'];
- if(at('training'))return ['training'];
+ if(at('training')){
+  if(p==='/training/network-builder.html')return ['training:simulator'];
+  if(/^\/training\/(index\.html|chat-guide\.css)$/.test(p))return ['trainingIntro'];
+  const slug=p.split('/')[2];
+  if(['optical-cable','optical-closures','optical-crosses','twisted-pair','suspension-hardware'].includes(slug))return ['training:'+slug];
+  return ['training'];
+ }
  for(const key of ['transport','suppliers','requests','competitors'])if(at(key))return [key];
  if(p.startsWith('/api/head-office-requests')||p.startsWith('/api/export/requests/'))return ['requests'];
  if(p.startsWith('/api/bitrix/')||p.startsWith('/api/contacts/'))return ['companies','administration'];
