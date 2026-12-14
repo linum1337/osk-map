@@ -37,5 +37,23 @@
         "https://cdn.nag.shop/product-images/604-03-01/6711/image-thumb__6711__500x500/98dfa61d14dc.webp"
       ]
     }
+  ],
+  "trainingPhotographs": [
+    {
+      "src": "/training/assets/material-courses/fiber-closure-field.jpg",
+      "author": "Draconichiaro",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Optical_Splice_Enclosure.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Фото уменьшено; указатели наложены поверх изображения."
+    },
+    {
+      "src": "/training/assets/material-courses/fiber-closure-open.jpg",
+      "author": "Dhaluza (English Wikipedia)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fiber_Splice.jpg",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "changes": "Фото уменьшено; указатели наложены поверх изображения."
+    }
   ]
 }
