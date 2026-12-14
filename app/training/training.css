@@ -217,3 +217,11 @@
     width: 16px; height: 3px; top: 50%; bottom: auto; right: -17px;
   }
 }
+
+/* Photo callouts follow coordinates in the uncropped source image. */
+.lesson-photo-stage{position:relative}
+.lesson-photo .lesson-photo-stage img{width:100%;height:auto;max-height:none;object-fit:contain}
+.lesson-photo-marker{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:clamp(21px,3vw,30px);height:clamp(21px,3vw,30px);padding:0 3px;border:2px solid #fff;border-radius:50%;background:#11605c;color:#fff;font-size:clamp(12px,1.3vw,15px);font-weight:760;line-height:1;box-shadow:0 1px 5px #11273799;pointer-events:none}
+.lesson-photo-title{margin:0 0 .45rem;color:#173b56;font-size:1.04rem}
+.lesson-photo-legend{display:grid;gap:.26rem;margin:.75rem 0;padding-inline-start:1.4rem;color:#294a63;font-size:.92rem}
+.lesson-photo-legend li::marker{font-weight:750;color:#11605c}

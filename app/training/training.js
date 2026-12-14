@@ -316,11 +316,34 @@
     img.alt = data.alt;
     img.loading = 'lazy';
     img.decoding = 'async';
+    const markers = (Array.isArray(data.markers) ? data.markers : []).filter((marker) =>
+      Number.isFinite(marker.x) && marker.x >= 0 && marker.x <= 100 &&
+      Number.isFinite(marker.y) && marker.y >= 0 && marker.y <= 100 && marker.label,
+    );
+    let visual = img;
+    if (markers.length) {
+      const stage = makeElement('div', undefined, 'lesson-photo-stage');
+      stage.append(img);
+      markers.forEach((marker, index) => {
+        const point = makeElement('span', String(index + 1), 'lesson-photo-marker');
+        point.setAttribute('aria-hidden', 'true');
+        point.style.left = marker.x + '%';
+        point.style.top = marker.y + '%';
+        stage.append(point);
+      });
+      visual = stage;
+    }
+    if (data.title) caption.append(makeElement('h4', data.title, 'lesson-photo-title'));
     if (data.caption) caption.append(makeElement('p', data.caption));
+    if (markers.length) {
+      const legend = makeElement('ol', undefined, 'lesson-photo-legend');
+      markers.forEach((marker) => legend.append(makeElement('li', marker.label)));
+      caption.append(legend, externalLink(data.src, 'Открыть фото крупнее', 'diagram-full-size'));
+    }
     // Keep source metadata for maintenance but show only the portal's enlargement link when requested.
     if (course.displaySources === false) {
       caption.append(externalLink(data.src, 'Открыть рисунок крупнее', 'diagram-full-size'));
-      figure.append(img, caption);
+      figure.append(visual, caption);
       return figure;
     }
     if (data.src.endsWith('.svg')) {
@@ -355,7 +378,7 @@
       });
     }
     caption.append(credit);
-    figure.append(img, caption);
+    figure.append(visual, caption);
     return figure;
   }
   function makeIllustrations(data) {

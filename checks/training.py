@@ -94,6 +94,16 @@ with tempfile.TemporaryDirectory() as tmp:
      assert prior['sourceUrl']==reference['sourcePage'] and prior['originalUrl']==reference['original']
     else:
      assert 'preceding' not in image
+  elif slug=='optical-closures':
+   image=handbook['image']
+   for photo in (image['preceding'],image):
+    src=photo['src']
+    assert src.startswith('/training/assets/material-courses/') and src.endswith('.jpg')
+    assert photo['author'] and photo['sourceUrl'].startswith('https://commons.wikimedia.org/') and photo['licenseUrl']
+    assert len(photo['markers'])==3 and all(0<=m['x']<=100 and 0<=m['y']<=100 and m['label'] for m in photo['markers'])
+    assert client.get(src,headers=admin).mimetype=='image/jpeg'
+    assert client.get(src).status_code==401
+    assert client.get('/companies'+src,headers=basic('Training manager','training-fixture-pw')).status_code==403
   else:
    assert picture.startswith('/training/assets/material-courses/') and picture.endswith('.svg')
    assert client.get(picture,headers=admin).mimetype=='image/svg+xml'
