@@ -103,6 +103,7 @@ with tempfile.TemporaryDirectory() as directory:
     assert "filename*=UTF-8" in exported.headers['Content-Disposition']
     sheet=__import__('openpyxl').load_workbook(__import__('io').BytesIO(exported.data))['План']
     assert sheet['B2'].value=='Анна, план на 15.12.2026.'
+    assert 'не отправляем' in sheet['B3'].value and 'фиксируем' in sheet['B4'].value
     assert sheet['E7'].value=='Посмотри ведомость' and sheet['G7'].hyperlink.target.endswith('tender-123/')
     assert sheet.max_row==7 and sheet.freeze_panes=='A7'
     assert c.get(path,headers=owner,query_string={**plan_query,'day':day}).status_code==404

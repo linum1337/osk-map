@@ -169,8 +169,8 @@ def _plan_workbook(day, manager, rows):
     shown_date = date.fromisoformat(day).strftime('%d.%m.%Y')
     for row_number, text in (
         (2, f'{manager.split()[0]}, план на {shown_date}.'),
-        (3, 'Цены и условия сначала согласуй со мной. Без моего одобрения КП клиенту не отправляй.'),
-        (4, 'Начни с приоритетов. Итог, следующий шаг и дату запиши в Битрикс24.'),
+        (3, 'Цены и условия поставки: сначала согласование со мной. Без моего одобрения КП клиенту не отправляем.'),
+        (4, 'Сначала приоритеты. Итог, следующий шаг и дату фиксируем в Битрикс24.'),
     ):
         sheet.merge_cells(start_row=row_number, start_column=2, end_row=row_number, end_column=8)
         cell = sheet.cell(row_number, 2, text)
