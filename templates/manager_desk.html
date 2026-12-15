@@ -22,15 +22,22 @@ summary{cursor:pointer;font-weight:680}.cards{display:grid;grid-template-columns
 dialog{max-width:min(670px,calc(100% - 24px));width:100%;max-height:90vh;color:var(--ink);background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
 dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;justify-content:space-between;gap:8px}
 #digest-results{grid-template-columns:1fr}#write-digest .wide{width:100%}#digest-form{margin:16px 0}[hidden]{display:none!important}.status{min-height:1.5em;margin:8px 0}.error{color:#981a1a}
+
+.decision-box{margin:16px 0}.decision-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:12px 0}
+.decision-fields .wide{grid-column:1/-1}.decision-fields input,.decision-fields textarea{width:100%;min-width:0}
+.decision-pill{display:inline-block;border-radius:20px;padding:3px 9px;background:#e8f1fb;color:#164675;font-size:.86rem;font-weight:650}
+.decision-pill.late,.decision-pill.declined{background:#ffedef;color:#8a1f2c}.decision-pill.approved{background:#e5f4e9;color:#17572b}.decision-pill.revise{background:#fff1d2;color:#684300}
+.decision-card .toolbar{margin:12px 0 0}.decision-card a{color:var(--blue)}
 </style>
 <link rel="stylesheet" href="/portal-nav.css"><script src="/portal-nav.js"></script><link rel="stylesheet" href="/portal-sections.css"></head>
 <body class="osk-section osk-manager">
 <header><a href="/">ОСК · Рабочий портал</a></header>
 <main>
 <div class="osk-hero"><p class="eyebrow">ОСК · УПРАВЛЕНИЕ ПРОДАЖАМИ</p><h1>Кабинет руководителя</h1>
-<p class="muted">Планы менеджеров, анализ компаний, сводки и замечания к следующему плану.</p></div>
+<p class="muted">Планы менеджеров, согласования, анализ компаний и сводки.</p></div>
 <nav aria-label="Разделы кабинета">
 <button type="button" data-tab="plan" aria-pressed="true">Планы</button>
+<button type="button" data-tab="decisions" aria-pressed="false">Требует вашего решения</button>
 <button type="button" data-tab="analysis" aria-pressed="false">Аналитика</button>
 <button type="button" data-tab="digests" aria-pressed="false">Сводки</button>
 <button type="button" data-tab="comments" aria-pressed="false">Комментарии</button>
@@ -56,6 +63,26 @@ dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;jus
 <div id="comment-filters" class="toolbar" hidden>
 <label>Комментарии<select id="comment-mode"><option value="pending">Ожидают учёта</option><option value="all">Все</option></select></label>
 </div>
+<section id="decision-panel" hidden aria-labelledby="decision-heading">
+<h2 id="decision-heading">Требует вашего решения</h2>
+<p class="muted">Цены и условия поставки. Решения видны только вам. КП не отправляется автоматически.</p>
+<details class="panel decision-box" id="decision-add"><summary>Добавить запрос на согласование</summary>
+<form id="write-decision">
+<div class="decision-fields">
+<label>Клиент<input name="company" required maxlength="200"></label>
+<label>Менеджер<input name="manager" required maxlength="140"></label>
+<label>Срок ответа<input name="due_day" type="date" required></label>
+<label class="wide">Цена и условия на согласование<textarea name="proposal" required maxlength="4000" rows="4" placeholder="Например: 1 200 м кабеля, 24,50 ₽/м с НДС; доставка до склада клиента, срок уточняется."></textarea></label>
+<label class="wide">Ссылка на обсуждение в Битрикс24 (необязательно)<input name="crm_url" type="url" maxlength="800"></label>
+</div>
+<button class="primary">Добавить в очередь</button>
+<p role="status" id="decision-add-status"></p>
+</form>
+</details>
+<div class="toolbar"><label>Показать<select id="decision-mode"><option value="pending">Ожидают решения</option><option value="history">История решений</option></select></label></div>
+<div class="cards" id="decision-results"></div>
+<div class="pager" id="decision-pager" hidden><button type="button" id="decision-prev">Назад</button><span id="decision-page"></span><button type="button" id="decision-next">Дальше</button></div>
+</section>
 <section id="digest-panel" hidden aria-label="Сводки по клиентам">
 <details id="digest-form" class="panel"><summary>Добавить сводку</summary>
 <form id="write-digest" class="form-line">
@@ -83,6 +110,19 @@ dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;jus
 <label>Комментарий для следующего плана<textarea name="body" maxlength="4000" rows="4" required></textarea></label>
 <p role="status" id="note-status" class="status"></p>
 <button class="primary">Сохранить</button>
+</form>
+</dialog>
+<dialog id="decision-dialog" aria-labelledby="decision-title">
+<div class="spread"><h2 id="decision-title">Записать решение</h2><button type="button" id="close-decision">Закрыть</button></div>
+<p class="muted" id="decision-company"></p>
+<form id="resolve-decision">
+<div class="decision-fields">
+<label>Решение<select name="status"><option value="approved">Согласовано</option><option value="revise">На доработку</option><option value="declined">Не согласовано</option></select></label>
+<label class="wide">Комментарий<textarea name="note" maxlength="2000" rows="4"></textarea></label>
+</div>
+<p class="muted">Если меняются цена или условия, верните запрос на доработку.</p>
+<p role="status" id="decision-resolve-status"></p>
+<button class="primary">Сохранить решение</button>
 </form>
 </dialog>
 <script>
@@ -247,12 +287,83 @@ $('write-digest').onsubmit=async ev=>{
     msg('digest-status','Сводка сохранена.');
   }catch(e){msg('digest-status',e.message,true);}finally{b.disabled=false;}
 };
+let decisionPage=1, activeDecision=null;
+const decisionLabels={pending:'Ожидает решения',approved:'Согласовано',revise:'На доработку',declined:'Не согласовано'};
+function decisionCard(entry){
+  const card=el('article',undefined,'card decision-card');
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const late=entry.status==='pending'&&entry.due_day<today;
+  card.append(el('span',late?'Срок прошёл':decisionLabels[entry.status],'decision-pill '+(late?'late':entry.status)),
+              el('h3',entry.company),el('p',entry.manager+' · Ответ до '+entry.due_day.split('-').reverse().join('.'),'meta'));
+  info(card,'На согласование',entry.proposal);
+  const links=el('div',undefined,'toolbar');
+  if(entry.crm_url){
+    const link=el('a','Открыть в Битрикс24');link.href=entry.crm_url;link.target='_blank';link.rel='noopener noreferrer';
+    links.append(link);
+  }
+  if(entry.status==='pending'){
+    const button=el('button','Записать решение');button.type='button';
+    button.onclick=()=>{
+      activeDecision=entry.id;$('decision-company').textContent=entry.company;
+      const form=$('resolve-decision');form.reset();form.elements.note.required=false;
+      msg('decision-resolve-status','');$('decision-dialog').showModal();
+    };
+    links.append(button);
+  }else if(entry.note){info(card,'Комментарий',entry.note);}
+  if(entry.decided_at){
+    const decided=new Date(entry.decided_at.replace(' ','T')+'Z');
+    card.append(el('p','Решение от '+decided.toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'}),'meta'));
+  }
+  if(links.childElementCount)card.append(links);
+  return card;
+}
+async function loadDecisions(){
+  const id=++seq, mode=$('decision-mode').value;
+  $('decision-results').replaceChildren();$('decision-pager').hidden=true;msg('status','Загрузка…');
+  try{
+    const data=await api('/decisions',{mode,page:decisionPage});
+    if(id!==seq||tab!=='decisions')return;
+    if(!data.decisions.length&&decisionPage>1){decisionPage--;return loadDecisions();}
+    $('decision-results').replaceChildren(...data.decisions.map(decisionCard));
+    msg('status',data.decisions.length?'':(mode==='pending'?'Нет запросов, ожидающих решения.':'Решений пока нет.'));
+    $('decision-prev').disabled=decisionPage===1;$('decision-next').disabled=!data.has_more;
+    $('decision-page').textContent='Страница '+decisionPage;
+    $('decision-pager').hidden=decisionPage===1&&!data.has_more;
+  }catch(e){if(id===seq)msg('status',e.message,true);}
+}
+$('decision-mode').onchange=()=>{decisionPage=1;loadDecisions();};
+$('decision-prev').onclick=()=>{if(decisionPage>1){decisionPage--;loadDecisions();}};
+$('decision-next').onclick=()=>{decisionPage++;loadDecisions();};
+$('write-decision').onsubmit=async ev=>{
+  ev.preventDefault();const f=ev.currentTarget,b=f.querySelector('button');b.disabled=true;msg('decision-add-status','');
+  try{
+    await api('/decisions',null,'POST',Object.fromEntries(new FormData(f)));
+    f.reset();
+    if(tab==='decisions'){$('decision-mode').value='pending';decisionPage=1;await loadDecisions();}
+    msg('decision-add-status','Запрос добавлен в очередь.');
+  }catch(e){msg('decision-add-status',e.message,true);}finally{b.disabled=false;}
+};
+$('close-decision').onclick=()=>$('decision-dialog').close();
+$('resolve-decision').elements.status.onchange=ev=>{
+  $('resolve-decision').elements.note.required=ev.currentTarget.value!=='approved';
+};
+$('resolve-decision').onsubmit=async ev=>{
+  ev.preventDefault();const f=ev.currentTarget,b=f.querySelector('button');
+  b.disabled=true;msg('decision-resolve-status','');
+  try{
+    await api('/decisions/'+activeDecision+'/resolve',null,'POST',Object.fromEntries(new FormData(f)));
+    $('decision-dialog').close();await loadDecisions();
+    if(tab==='decisions')msg('status',$('status').textContent?'Решение сохранено. '+$('status').textContent:'Решение сохранено.');
+  }catch(e){msg('decision-resolve-status',e.message,true);}finally{b.disabled=false;}
+};
 function switchTab(kind, day=''){
   tab=kind;offset=0;after=0;cursors.length=0;commentNext=null;rows=[];
   $('downloads').hidden=true;$('download-links').replaceChildren();
   for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
-  $('filters').hidden=kind==='comments'||kind==='digests';$('comment-filters').hidden=kind!=='comments';
-  $('import-box').hidden=kind==='digests';$('digest-panel').hidden=kind!=='digests';
+  $('filters').hidden=!['plan','analysis'].includes(kind);$('comment-filters').hidden=kind!=='comments';
+  $('import-box').hidden=kind==='digests'||kind==='decisions';$('digest-panel').hidden=kind!=='digests';
+  $('decision-panel').hidden=kind!=='decisions';
+  if(kind==='decisions'){$('results').replaceChildren();$('pager').hidden=true;decisionPage=1;return loadDecisions();}
   if(kind==='digests'){$('results').replaceChildren();$('pager').hidden=true;return loadDigests();}
   if(kind==='comments')return loadComments();
   $('upload').elements.kind.value=kind;PortalSearch.set($('search'),'');return loadSnapshot(day);
@@ -277,9 +388,9 @@ $('upload').onsubmit=async ev=>{
   }catch(e){msg('status',e.message,true);}finally{b.disabled=false;}
 };
 for(const button of document.querySelectorAll('[data-tab]'))button.addEventListener('click',()=>{
-  if(button.dataset.tab==='digests'){history.replaceState(null,'','#digests');}
-  else if(location.hash==='#digests'){history.replaceState(null,'',location.pathname);}
+  if(['digests','decisions'].includes(button.dataset.tab)){history.replaceState(null,'','#'+button.dataset.tab);}
+  else if(['#digests','#decisions'].includes(location.hash)){history.replaceState(null,'',location.pathname);}
 });
-switchTab(location.hash==='#digests'?'digests':'plan');
+switchTab(['#digests','#decisions'].includes(location.hash)?location.hash.slice(1):'plan');
 </script>
 </body></html>
