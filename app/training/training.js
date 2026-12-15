@@ -589,18 +589,41 @@
       );
     if (!beginnerGuide) return;
     appendBeginnerQuestions(target);
-    target.append(makeElement('h3', 'Первые уроки для работы с заявкой'));
+    const isClosureCourse =
+      lessonContent.closest('.course-page').dataset.course === '/training/optical-closures/course.json';
     const steps = makeElement('ol', undefined, 'beginner-priority');
     for (const [id, title] of beginnerGuide.priority) {
       const row = makeElement('li');
       row.append(makeLink('#' + id, title));
       steps.append(row);
     }
-    target.append(
-      steps,
-      makeLink('#cases', 'Открыть практикум', 'onboarding-primary'),
-      makeElement('p', 'Проверь знания после уроков: открой «Проверка знаний» в меню курса.', 'lesson-kicker'),
-    );
+    if (isClosureCourse) {
+      // The course starts with lesson 1; the sales checklist is a shortcut, not a lesson sequence.
+      const shortcuts = makeElement('details', undefined, 'practice');
+      shortcuts.append(
+        makeElement('summary', 'Быстрые ссылки, если у тебя уже есть заявка'),
+        steps,
+        makeLink('#cases', 'Открыть практикум'),
+      );
+      const next = makeElement('section', undefined, 'course-checkpoints');
+      const first = course.lessons[0];
+      const actions = makeElement('div', undefined, 'course-start-actions');
+      actions.append(makeLink('#' + first.id, 'Начать урок 1', 'primary'));
+      next.append(
+        makeElement('p', 'ДАЛЬШЕ ПО КУРСУ', 'lesson-kicker'),
+        makeElement('h3', 'Урок 1. ' + first.title),
+        makeElement('p', 'Разберёшься, когда на трассе нужна муфта и что спросить у клиента перед подбором. В конце каждого урока есть кнопка перехода дальше.'),
+        actions,
+      );
+      target.append(shortcuts, next);
+    } else {
+      target.append(
+        makeElement('h3', 'Первые уроки для работы с заявкой'),
+        steps,
+        makeLink('#cases', 'Открыть практикум', 'onboarding-primary'),
+        makeElement('p', 'Проверь знания после уроков: открой «Проверка знаний» в меню курса.', 'lesson-kicker'),
+      );
+    }
   }
 
   function appendBeginnerQuestions(target) {
