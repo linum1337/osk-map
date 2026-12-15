@@ -131,6 +131,18 @@ with tempfile.TemporaryDirectory() as directory:
     second=c.get(API+'/digests',headers=owner,query_string={'before':first.json['next_before']}).json
     assert len(second['digests'])==2 and second['next_before'] is None
     assert second['digests'][-1]['body']=='Уточнённая сводка'
+    # A backdated report saved later must not displace a newer report on top.
+    new=c.post(API+'/digests',headers=owner,json={**data,'day':'2026-02-02','source':'Новая дата'}).json
+    old=c.post(API+'/digests',headers=owner,json={**data,'day':'2026-01-03','source':'Поздно внесённая старая дата'}).json
+    middle=c.post(API+'/digests',headers=owner,json={**data,'day':'2026-01-09','source':'Средняя дата'}).json
+    page=c.get(API+'/digests',headers=owner).json
+    assert [r['id'] for r in page['digests'][:2]]==[new['id'],middle['id']]
+    following=c.get(API+'/digests',headers=owner,query_string={'before':page['next_before']}).json
+    ordered=page['digests']+following['digests']
+    keys=[(r['day'],r['id']) for r in ordered]
+    assert keys==sorted(keys,reverse=True) and len(keys)==len(set(keys))==25
+    assert ordered[-1]['id']==old['id'] and following['next_before'] is None
+    assert c.get(API+'/digests',headers=owner,query_string={'before':'99999'}).status_code==400
     assert len(c.get(API+'/snapshot',headers=owner,query_string={'day':day}).json['rows'])==1
     assert len(c.get(API+'/comments',headers=owner,query_string={'mode':'all'}).json['comments'])==2
     print('PASS: owner-only client digests, separate dated reports, idempotent updates and pagination')
