@@ -64,7 +64,13 @@ with tempfile.TemporaryDirectory() as tmp:
   assert len(ids)==len(course['lessons'])
   handbook_sources={ref for ref in course['sources'] if re.fullmatch(r'handbook[1-9][0-9]*',ref)}
   assert handbook_sources and set(course['sources'])=={ref for l in course['lessons'] for ref in l['sources']}|handbook_sources
-  assert all(urlsplit(v[1]).scheme=='https' and urlsplit(v[1]).hostname in allowed_sources|{'ssd.ru','lanmaster.ru','install-ltd.ru','www.install-ltd.ru','shop.nag.ru','b2b.nag.ru','volsip.ru'} for v in course['sources'].values())
+  course_sources=allowed_sources | ({'ssd.ru','lanmaster.ru','install-ltd.ru','www.install-ltd.ru','shop.nag.ru','b2b.nag.ru','volsip.ru'})
+  if slug=='optical-closures':
+   course_sources=course_sources|{'www.fusionsplicer.fujikura.com'}
+   splice_lesson=next(lesson for lesson in course['lessons'] if lesson['id']=='capacity')
+   assert {'kdzs45','kdzs60','kdzsRibbon'}<=set(splice_lesson['sources'])
+   assert any(block['title']=='Какие бывают КДЗС' for block in splice_lesson['blocks'])
+  assert all(urlsplit(v[1]).scheme=='https' and urlsplit(v[1]).hostname in course_sources for v in course['sources'].values())
   handbook=course['handbook']
   assert handbook['visualLesson'] in ids and handbook['worked']['answer'] and handbook['terms']
   picture=handbook['image']['src']
