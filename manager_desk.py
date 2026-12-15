@@ -264,10 +264,17 @@ def register(app, username):
             return jsonify(error='Некорректная страница.'),400
         with closing(crm_store.connect()) as db:
             db.row_factory = sqlite3.Row
-            fmt = ('SELECT id,day,source,body FROM manager_desk_digest '
-                   'WHERE (?=0 OR id<?) ORDER BY id DESC LIMIT 21')
-            cursor = int(raw_before or 0)
-            rows = [dict(x) for x in db.execute(fmt,(cursor,cursor))]
+            sql = 'SELECT id,day,source,body FROM manager_desk_digest'
+            params = ()
+            if raw_before:
+                cursor = db.execute('SELECT day,id FROM manager_desk_digest WHERE id=?',
+                                    (int(raw_before),)).fetchone()
+                if cursor is None:
+                    return jsonify(error='Эта страница недоступна. Откройте сводки заново.'), 400
+                # Continue after the last visible date and break same-day ties by ID.
+                sql += ' WHERE (day,id) < (?,?)'
+                params = (cursor['day'], cursor['id'])
+            rows = [dict(x) for x in db.execute(sql + ' ORDER BY day DESC,id DESC LIMIT 21', params)]
         return jsonify(digests=rows[:20], next_before=rows[19]['id'] if len(rows)>20 else None)
 
     @app.post(API + '/digests')
