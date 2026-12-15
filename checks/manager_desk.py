@@ -83,6 +83,30 @@ with tempfile.TemporaryDirectory() as directory:
     assert len(c.get(SYNC,headers=sync).json['comments'])==1
     assert len(c.get(API+'/comments',headers=owner,query_string={'mode':'all'}).json['comments'])==2
     print('PASS: owner-only routes and card, XLSX import, notes survive reimport, read-only scope and history')
+    # A prospect without a CRM card can be assigned without inventing an ID.
+    another_day='2026-12-15'
+    prospect=[None,'Тестовый объект','Анна Первый','1','1. Приоритет','Посмотри ведомость','',
+              '=HYPERLINK("https://www.b2b-center.ru/market/tender-123/","Открыть извещение")']
+    named=[55,'Другая компания','Борис Второй','1','1. Приоритет','Проверь счёт','',None]
+    book_cols=plan+['Карточка Битрикс24']
+    assert upload(day=another_day,headers=book_cols,rows=[prospect,named]).status_code==201
+    assert upload(day=another_day,headers=book_cols,rows=[prospect,prospect]).status_code==400
+    assert upload(day=another_day,headers=book_cols,rows=[['outside',*prospect[1:]]]).status_code==400
+    assert upload('analysis',day,analysis,[[None,'Тестовая компания','Менеджер','A','Позвонить']], 'Компании').status_code==400
+    plan_query={'day':another_day,'manager':'Анна Первый'}
+    path=API+'/plan.txt'
+    assert c.get(path,headers=manager,query_string=plan_query).status_code==403
+    assert c.get(path,query_string=plan_query).status_code==401
+    exported=c.get(path,headers=owner,query_string=plan_query)
+    assert exported.status_code==200 and exported.mimetype=='text/plain'
+    assert exported.headers['Cache-Control']=='private, no-store'
+    assert "filename*=UTF-8" in exported.headers['Content-Disposition']
+    text=exported.data.decode('utf-8-sig')
+    assert text.startswith('Анна, план на 15.12.2026.')
+    assert 'Посмотри ведомость' in text and 'tender-123/' in text and 'Другая компания' not in text
+    assert c.get(path,headers=owner,query_string={**plan_query,'day':day}).status_code==404
+    assert c.get(path,headers=owner,query_string={**plan_query,'manager':'Борис Второй'}).status_code==200
+    print('PASS: manager-specific UTF-8 plan download and unlinked prospects, owner only')
     # Report summaries stay separate from plan snapshots and comments.
     data={'day':'2026-01-05','source':'Отчёт 01','body':'Тест: сумма и следующий шаг.'}
     assert c.get(API+'/digests').status_code==401
@@ -105,6 +129,6 @@ with tempfile.TemporaryDirectory() as directory:
     second=c.get(API+'/digests',headers=owner,query_string={'before':first.json['next_before']}).json
     assert len(second['digests'])==2 and second['next_before'] is None
     assert second['digests'][-1]['body']=='Уточнённая сводка'
-    assert len(c.get(API+'/snapshot',headers=owner).json['rows'])==1
+    assert len(c.get(API+'/snapshot',headers=owner,query_string={'day':day}).json['rows'])==1
     assert len(c.get(API+'/comments',headers=owner,query_string={'mode':'all'}).json['comments'])==2
     print('PASS: owner-only client digests, separate dated reports, idempotent updates and pagination')

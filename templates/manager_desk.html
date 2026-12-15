@@ -16,6 +16,9 @@ details.import,.card,.panel{padding:16px 18px;background:var(--paper);border:1px
 summary{cursor:pointer;font-weight:680}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:12px}
 .card h3{margin:5px 0 8px;overflow-wrap:anywhere}.card p,.note p,.digest-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
 .meta{color:var(--muted);font-size:.9rem}.note{border-top:1px solid var(--line);padding:10px 0}
+#download-links{margin:8px 0 0;align-items:center}
+#download-links a{display:inline-flex;align-items:center;min-height:44px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;color:var(--blue);text-decoration:none;font-weight:650}
+#download-links a:hover,#download-links a:focus-visible{text-decoration:underline}
 dialog{max-width:min(670px,calc(100% - 24px));width:100%;max-height:90vh;color:var(--ink);background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
 dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;justify-content:space-between;gap:8px}
 #digest-results{grid-template-columns:1fr}#write-digest .wide{width:100%}#digest-form{margin:16px 0}[hidden]{display:none!important}.status{min-height:1.5em;margin:8px 0}.error{color:#981a1a}
@@ -46,6 +49,10 @@ dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;jus
 <label>Ответственный<select id="manager"></select></label>
 <label>Найти компанию<input type="search" id="search" placeholder="Название или ID компании"></label>
 </div>
+<section class="panel" id="downloads" hidden aria-label="Скачать план менеджера">
+<strong>Скачать план (.txt)</strong>
+<div class="toolbar" id="download-links"></div>
+</section>
 <div id="comment-filters" class="toolbar" hidden>
 <label>Комментарии<select id="comment-mode"><option value="pending">Ожидают учёта</option><option value="all">Все</option></select></label>
 </div>
@@ -104,7 +111,11 @@ function info(node,label,val){if(val)node.append(el('p',label+': '+val));}
 function card(row){
   const item=el('article',undefined,'card');
   item.append(el('div',[row.manager,row.priority].filter(Boolean).join(' · '),'meta'),
-              el('h3',row.company),el('p','CRM '+row.crm+(row.region?' · '+row.region:''),'meta'));
+              el('h3',row.company),el('p',(row.crm?'CRM '+row.crm:'Без карточки CRM')+(row.region?' · '+row.region:''),'meta'));
+  if(row.source_url){
+    const link=el('a','Открыть извещение');link.href=row.source_url;
+    link.target='_blank';link.rel='noopener noreferrer';item.append(link);
+  }
   if(tab==='plan'){
     info(item,'Задача',row.detail);info(item,'Канал',row.channel);info(item,'Ожидаемый результат',row.expected);
     info(item,'Статус',row.status);info(item,'Итог',row.result);
@@ -146,6 +157,7 @@ function draw(){
 }
 async function loadSnapshot(day=''){
   const id=++seq, kind=tab;
+  $('downloads').hidden=true;$('download-links').replaceChildren();
   $('results').replaceChildren();$('pager').hidden=true;
   msg('status','Загрузка…');
   try{
@@ -153,7 +165,17 @@ async function loadSnapshot(day=''){
     if(id!==seq||kind!==tab)return;
     rows=data.rows; offset=0;
     options($('day'),data.days,data.days.length?'':'Нет выпусков',data.day);
-    options($('manager'),[...new Set(rows.map(r=>r.manager).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')),'Все менеджеры',$('manager').value);
+    const managers=[...new Set(rows.map(r=>r.manager).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+    options($('manager'),managers,'Все менеджеры',$('manager').value);
+    if(kind==='plan'&&data.day&&managers.length){
+      $('download-links').replaceChildren(...managers.map(manager=>{
+        const link=el('a',manager);
+        link.href=base+'/plan.txt?'+new URLSearchParams({day:data.day,manager});
+        link.setAttribute('aria-label','Скачать план: '+manager);
+        return link;
+      }));
+      $('downloads').hidden=false;
+    }
     draw();
   } catch(e){if(id===seq)msg('status',e.message,true);}
 }
@@ -227,6 +249,7 @@ $('write-digest').onsubmit=async ev=>{
 };
 function switchTab(kind, day=''){
   tab=kind;offset=0;after=0;cursors.length=0;commentNext=null;rows=[];
+  $('downloads').hidden=true;$('download-links').replaceChildren();
   for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
   $('filters').hidden=kind==='comments'||kind==='digests';$('comment-filters').hidden=kind!=='comments';
   $('import-box').hidden=kind==='digests';$('digest-panel').hidden=kind!=='digests';

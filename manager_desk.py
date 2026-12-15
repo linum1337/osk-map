@@ -12,7 +12,7 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 from defusedxml.common import DefusedXmlException
-from flask import abort, g, jsonify, render_template, request
+from flask import abort, g, jsonify, render_template, request, send_file
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
@@ -81,7 +81,8 @@ def _cell(value):
 def _target(day, kind, row):
     # A plan has at most one row for each company and owner on a given day.
     # An analytical note remains linked to its company across dated snapshots.
-    return json.dumps([kind, day if kind == 'plan' else '', row['crm'],
+    identity = row['crm'] or ['unlinked', ' '.join(row['company'].casefold().split())]
+    return json.dumps([kind, day if kind == 'plan' else '', identity,
                        row['manager'].casefold() if kind == 'plan' else ''],
                       ensure_ascii=False, separators=(',', ':'))
 
@@ -109,12 +110,15 @@ def parse_upload(kind, day, file):
             raise ValueError('В книге больше 5000 строк.')
         rows = ws.iter_rows(max_col=64, max_row=min(ws.max_row or MAX_ROWS+16, MAX_ROWS+16))
         found = {}
+        source_column = None
         for _, line in zip(range(15), rows):
             headers = [_cell(c.value) for c in line]
             found = {key: headers.index(label) for key, label in mapping.items() if label in headers}
             if required <= found.keys():
                 if any(headers.count(mapping[key]) != 1 for key in found):
                     raise ValueError('В заголовке повторяются названия колонок.')
+                if kind == 'plan' and headers.count('Карточка Битрикс24') == 1:
+                    source_column = headers.index('Карточка Битрикс24')
                 break
         else:
             raise ValueError(f'На листе «{title}» не найдены обязательные колонки.')
@@ -129,10 +133,20 @@ def parse_upload(kind, day, file):
                 raise ValueError('Поля импорта должны содержать значения, а не формулы.')
             if any(len(v) > 8000 for v in values.values()):
                 raise ValueError('Одно из текстовых полей длиннее 8000 символов.')
-            if not re.fullmatch(r'[1-9][0-9]{0,15}', values['crm']) or not values['company']:
-                raise ValueError('У каждой строки должны быть ID компании в CRM и название.')
+            crm = values['crm']
+            if not values['company'] or ((kind == 'analysis' or crm) and not re.fullmatch(r'[1-9][0-9]{0,15}', crm)):
+                raise ValueError('Укажите название компании и корректный ID CRM, если он необходим.')
             if kind == 'plan' and not all(values[k] for k in ('manager', 'detail', 'rank')):
                 raise ValueError('В строке плана нет ответственного, номера или задачи.')
+            if kind == 'plan' and (len(values['company']) > 280 or len(values['manager']) > 140):
+                raise ValueError('Слишком длинное название компании или имя ответственного.')
+            if kind == 'plan' and not crm and source_column is not None:
+                # Extract only a literal public tender URL; never evaluate formulas.
+                source = re.fullmatch(
+                    r'(?:=HYPERLINK\(")?(https://www\.b2b-center\.ru/[A-Za-z0-9_./%-]+)(?:","[^"\r\n]*"\))?',
+                    _cell(line[source_column].value), flags=re.IGNORECASE)
+                if source and len(source[1]) <= 1000:
+                    values['source_url'] = source[1]
             values['target'] = _target(day, kind, values)
             if values['target'] in seen:
                 raise ValueError('В файле повторяется компания для одного ответственного.')
@@ -143,6 +157,29 @@ def parse_upload(kind, day, file):
         return result
     finally:
         wb.close()
+
+
+def _plan_text(day, manager, rows):
+    shown_date = date.fromisoformat(day).strftime('%d.%m.%Y')
+    lines = [f'{manager.split()[0]}, план на {shown_date}.',
+             'Сначала сделай приоритеты, потом переходи к остальным.', '']
+    prior_block = None
+    for i, row in enumerate(rows, 1):
+        block = 'priority' if (row.get('priority') or '').startswith('1.') else 'other'
+        if block != prior_block:
+            lines.append('В первую очередь' if block == 'priority' else 'Дальше по плану')
+            prior_block = block
+        lines.append(f"{i}. {row['company']}. {row['detail']}")
+        if row.get('expected'):
+            lines.append(f"Результат: {row['expected']}")
+        if row['crm']:
+            lines.append(f"https://optik-sk.bitrix24.ru/crm/company/details/{row['crm']}/")
+        elif row.get('source_url'):
+            lines.append(row['source_url'])
+        lines.append('')
+    lines.append('Цены и условия поставки сначала согласуй со мной. Без моего одобрения КП клиенту не отправляй. '
+                 'Итог, следующий шаг и дату запиши в Битрикс24.')
+    return ('\r\n'.join(lines) + '\r\n').encode('utf-8-sig')
 
 
 def _owner(username):
@@ -245,6 +282,31 @@ def register(app, username):
                 (kind, chosen)).fetchone()
         return jsonify(days=days,day=chosen,rows=json.loads(row[0]) if row else [],
                        saved_at=row[1] if row else None)
+
+    @app.get(API + '/plan.txt')
+    def manager_desk_plan_text():
+        _owner(username)
+        manager = request.args.get('manager', '').strip()
+        try:
+            day = _day(request.args.get('day', ''))
+            if not manager or len(manager) > 140:
+                raise ValueError('Выберите ответственного.')
+        except ValueError as exc:
+            return jsonify(error=str(exc)), 400
+        with closing(crm_store.connect()) as db:
+            snapshot = db.execute(
+                "SELECT rows_json FROM manager_desk_snapshot WHERE kind='plan' AND day=?",
+                (day,)).fetchone()
+        rows = [r for r in json.loads(snapshot[0]) if r['manager'] == manager] if snapshot else []
+        if not rows:
+            return jsonify(error='План для этого менеджера за выбранную дату не найден.'), 404
+        safe = re.sub(r'[^\w-]+', '_', manager).strip('_') or 'менеджер'
+        response = send_file(io.BytesIO(_plan_text(day, manager, rows)),
+                             mimetype='text/plain', as_attachment=True,
+                             download_name=f'ОСК_План_{safe}_{day}.txt')
+        response.headers['Cache-Control'] = 'private, no-store'
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        return response
 
     @app.post(API + '/import')
     def manager_desk_import():
