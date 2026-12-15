@@ -50,7 +50,7 @@ dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;jus
 <label>Найти компанию<input type="search" id="search" placeholder="Название или ID компании"></label>
 </div>
 <section class="panel" id="downloads" hidden aria-label="Скачать план менеджера">
-<strong>Скачать план (.txt)</strong>
+<strong>Скачать план в Excel</strong>
 <div class="toolbar" id="download-links"></div>
 </section>
 <div id="comment-filters" class="toolbar" hidden>
@@ -170,8 +170,8 @@ async function loadSnapshot(day=''){
     if(kind==='plan'&&data.day&&managers.length){
       $('download-links').replaceChildren(...managers.map(manager=>{
         const link=el('a',manager);
-        link.href=base+'/plan.txt?'+new URLSearchParams({day:data.day,manager});
-        link.setAttribute('aria-label','Скачать план: '+manager);
+        link.href=base+'/plan.xlsx?'+new URLSearchParams({day:data.day,manager});
+        link.setAttribute('aria-label','Скачать план в Excel: '+manager);
         return link;
       }));
       $('downloads').hidden=false;
