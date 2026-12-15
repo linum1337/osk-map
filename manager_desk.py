@@ -13,7 +13,8 @@ from zipfile import BadZipFile, ZipFile
 
 from defusedxml.common import DefusedXmlException
 from flask import abort, g, jsonify, render_template, request, send_file
-from openpyxl import load_workbook
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils.exceptions import InvalidFileException
 
 import crm_store
@@ -159,27 +160,62 @@ def parse_upload(kind, day, file):
         wb.close()
 
 
-def _plan_text(day, manager, rows):
+def _plan_workbook(day, manager, rows):
+    """Build the owner's download without including hidden data or other managers."""
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = 'План'
+    sheet.sheet_view.showGridLines = False
     shown_date = date.fromisoformat(day).strftime('%d.%m.%Y')
-    lines = [f'{manager.split()[0]}, план на {shown_date}.',
-             'Сначала сделай приоритеты, потом переходи к остальным.', '']
-    prior_block = None
+    for row_number, text in (
+        (2, f'{manager.split()[0]}, план на {shown_date}.'),
+        (3, 'Цены и условия сначала согласуй со мной. Без моего одобрения КП клиенту не отправляй.'),
+        (4, 'Начни с приоритетов. Итог, следующий шаг и дату запиши в Битрикс24.'),
+    ):
+        sheet.merge_cells(start_row=row_number, start_column=2, end_row=row_number, end_column=8)
+        cell = sheet.cell(row_number, 2, text)
+        cell.alignment = Alignment(vertical='center', wrap_text=True)
+        cell.font = Font(name='Helvetica Neue', size=14 if row_number == 2 else 10,
+                         color='FFFFFF' if row_number == 2 else '123049', bold=row_number == 2)
+        if row_number == 2:
+            cell.fill = PatternFill('solid', fgColor='123049')
+        sheet.row_dimensions[row_number].height = 30 if row_number == 2 else 22
+    headers = ('№', 'Блок', 'Компания', 'Что сделать', 'Результат', 'Ссылка', 'Итог / следующий шаг')
+    for col, header in enumerate(headers, 2):
+        cell = sheet.cell(6, col, header)
+        cell.fill = PatternFill('solid', fgColor='DCE9F3')
+        cell.font = Font(name='Helvetica Neue', size=10, color='123049', bold=True)
+    sheet.row_dimensions[6].height = 23
     for i, row in enumerate(rows, 1):
-        block = 'priority' if (row.get('priority') or '').startswith('1.') else 'other'
-        if block != prior_block:
-            lines.append('В первую очередь' if block == 'priority' else 'Дальше по плану')
-            prior_block = block
-        lines.append(f"{i}. {row['company']}. {row['detail']}")
-        if row.get('expected'):
-            lines.append(f"Результат: {row['expected']}")
-        if row['crm']:
-            lines.append(f"https://optik-sk.bitrix24.ru/crm/company/details/{row['crm']}/")
-        elif row.get('source_url'):
-            lines.append(row['source_url'])
-        lines.append('')
-    lines.append('Цены и условия поставки сначала согласуй со мной. Без моего одобрения КП клиенту не отправляй. '
-                 'Итог, следующий шаг и дату запиши в Битрикс24.')
-    return ('\r\n'.join(lines) + '\r\n').encode('utf-8-sig')
+        number = i + 6
+        url = (f"https://optik-sk.bitrix24.ru/crm/company/details/{row['crm']}/"
+               if row['crm'] else row.get('source_url'))
+        block = row.get('priority') or ''
+        if block.startswith(('1.', '2.')):
+            block = 'Приоритет' if block.startswith('1.') else 'Дальше'
+        values = (i, block, row['company'], row['detail'], row.get('expected'),
+                  'Открыть' if url else None, None)
+        for col, value in enumerate(values, 2):
+            cell = sheet.cell(number, col, value)
+            if isinstance(value, str):
+                cell.data_type = 's'  # Imported text must never become an Excel formula.
+            cell.font = Font(name='Helvetica Neue', size=10, color='123049')
+            cell.alignment = Alignment(vertical='center', wrap_text=True)
+            if col == 8 or number % 2 == 0:
+                cell.fill = PatternFill('solid', fgColor='FFF5D5' if col == 8 else 'F0F5F9')
+        if url:
+            sheet.cell(number, 7).hyperlink = url
+            sheet.cell(number, 7).font = Font(name='Helvetica Neue', size=10, color='14589D',
+                                              underline='single')
+        sheet.row_dimensions[number].height = 84
+    for col, width in zip('ABCDEFGH', (2, 6, 16, 29, 55, 43, 14, 37)):
+        sheet.column_dimensions[col].width = width
+    sheet.freeze_panes = 'A7'
+    sheet.auto_filter.ref = f'B6:H{6+len(rows)}'
+    stream = io.BytesIO()
+    workbook.save(stream)
+    stream.seek(0)
+    return stream
 
 
 def _owner(username):
@@ -283,8 +319,8 @@ def register(app, username):
         return jsonify(days=days,day=chosen,rows=json.loads(row[0]) if row else [],
                        saved_at=row[1] if row else None)
 
-    @app.get(API + '/plan.txt')
-    def manager_desk_plan_text():
+    @app.get(API + '/plan.xlsx')
+    def manager_desk_plan_workbook():
         _owner(username)
         manager = request.args.get('manager', '').strip()
         try:
@@ -301,9 +337,9 @@ def register(app, username):
         if not rows:
             return jsonify(error='План для этого менеджера за выбранную дату не найден.'), 404
         safe = re.sub(r'[^\w-]+', '_', manager).strip('_') or 'менеджер'
-        response = send_file(io.BytesIO(_plan_text(day, manager, rows)),
-                             mimetype='text/plain', as_attachment=True,
-                             download_name=f'ОСК_План_{safe}_{day}.txt')
+        response = send_file(_plan_workbook(day, manager, rows),
+                             mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                             as_attachment=True, download_name=f'ОСК_План_{safe}_{day}.xlsx')
         response.headers['Cache-Control'] = 'private, no-store'
         response.headers['X-Content-Type-Options'] = 'nosniff'
         return response

@@ -94,19 +94,20 @@ with tempfile.TemporaryDirectory() as directory:
     assert upload(day=another_day,headers=book_cols,rows=[['outside',*prospect[1:]]]).status_code==400
     assert upload('analysis',day,analysis,[[None,'Тестовая компания','Менеджер','A','Позвонить']], 'Компании').status_code==400
     plan_query={'day':another_day,'manager':'Анна Первый'}
-    path=API+'/plan.txt'
+    path=API+'/plan.xlsx'
     assert c.get(path,headers=manager,query_string=plan_query).status_code==403
     assert c.get(path,query_string=plan_query).status_code==401
     exported=c.get(path,headers=owner,query_string=plan_query)
-    assert exported.status_code==200 and exported.mimetype=='text/plain'
+    assert exported.status_code==200 and exported.mimetype.endswith('spreadsheetml.sheet')
     assert exported.headers['Cache-Control']=='private, no-store'
     assert "filename*=UTF-8" in exported.headers['Content-Disposition']
-    text=exported.data.decode('utf-8-sig')
-    assert text.startswith('Анна, план на 15.12.2026.')
-    assert 'Посмотри ведомость' in text and 'tender-123/' in text and 'Другая компания' not in text
+    sheet=__import__('openpyxl').load_workbook(__import__('io').BytesIO(exported.data))['План']
+    assert sheet['B2'].value=='Анна, план на 15.12.2026.'
+    assert sheet['E7'].value=='Посмотри ведомость' and sheet['G7'].hyperlink.target.endswith('tender-123/')
+    assert sheet.max_row==7 and sheet.freeze_panes=='A7'
     assert c.get(path,headers=owner,query_string={**plan_query,'day':day}).status_code==404
     assert c.get(path,headers=owner,query_string={**plan_query,'manager':'Борис Второй'}).status_code==200
-    print('PASS: manager-specific UTF-8 plan download and unlinked prospects, owner only')
+    print('PASS: manager-specific Excel plan download and unlinked prospects, owner only')
     # Report summaries stay separate from plan snapshots and comments.
     data={'day':'2026-01-05','source':'Отчёт 01','body':'Тест: сумма и следующий шаг.'}
     assert c.get(API+'/digests').status_code==401
