@@ -9,6 +9,7 @@ import sqlite3
 from contextlib import closing
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 from zipfile import BadZipFile, ZipFile
 
 from defusedxml.common import DefusedXmlException
@@ -40,6 +41,8 @@ FIELDS = {
     }, {'crm', 'company', 'manager', 'priority', 'next'}),
 }
 DATE_RE = re.compile(r'(?<![0-9])([0-9]{4}-[0-9]{2}-[0-9]{2})(?![0-9])')
+DECISION_RESULTS = ('approved', 'revise', 'declined')
+DECISION_PAGE_SIZE = 30
 TOKEN_RE = re.compile(r'[A-Za-z0-9_-]{43,128}', re.ASCII)
 
 
@@ -66,6 +69,16 @@ def init():
             UNIQUE(day, source_key)
         );
         CREATE INDEX IF NOT EXISTS manager_desk_digest_day ON manager_desk_digest(day DESC,id DESC);
+        CREATE TABLE IF NOT EXISTS manager_desk_decision(
+            id INTEGER PRIMARY KEY, company TEXT NOT NULL, manager TEXT NOT NULL,
+            due_day TEXT NOT NULL, proposal TEXT NOT NULL, crm_url TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending'
+                CHECK(status IN ('pending','approved','revise','declined')),
+            note TEXT NOT NULL DEFAULT '', decided_by TEXT, decided_at TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE INDEX IF NOT EXISTS manager_desk_decision_status
+            ON manager_desk_decision(status, due_day, id);
         """)
 
 
@@ -250,11 +263,103 @@ def sync_authorized(header):
                 and hmac.compare_digest(secret, supplied))
 
 
+def _decision_text(obj, key, limit, required=True):
+    value = obj.get(key, '')
+    if not isinstance(value, str) or '\x00' in value:
+        raise ValueError('Проверьте заполнение полей.')
+    value = value.strip()
+    if len(value) > limit or (required and not value):
+        raise ValueError('Проверьте заполнение полей.')
+    return value
+
+
+def _decision_fields(obj):
+    company = _decision_text(obj, 'company', 200)
+    manager = _decision_text(obj, 'manager', 140)
+    due = _day(obj.get('due_day'))
+    proposal = _decision_text(obj, 'proposal', 4000)
+    url = _decision_text(obj, 'crm_url', 800, required=False)
+    if url:
+        try:
+            # Only regular links to the company portal; never store REST webhook URLs.
+            parsed = urlsplit(url)
+            allowed_path = re.fullmatch(
+                r'/(?:crm/(?:company|deal|lead|contact)/details/[1-9][0-9]*/?|'
+                r'company/personal/user/[1-9][0-9]*/tasks/task/view/[1-9][0-9]*/?|'
+                r'workgroups/group/[1-9][0-9]*/tasks/task/view/[1-9][0-9]*/?|online/?)',
+                parsed.path,
+            )
+            if (parsed.scheme != 'https' or parsed.netloc.lower() != 'optik-sk.bitrix24.ru'
+                    or not allowed_path or any(ch.isspace() or ord(ch) < 32 or ch == chr(92) for ch in url)):
+                raise ValueError
+        except ValueError:
+            raise ValueError('Вставьте обычную ссылку на карточку, задачу или чат в Битрикс24 ОСК.') from None
+    return company, manager, due, proposal, url
+
+
 def register(app, username):
     @app.get(PAGE)
     def manager_desk_page():
         _owner(username)
         return render_template('manager_desk.html')
+
+    @app.get(API + '/decisions')
+    def manager_desk_decisions():
+        _owner(username)
+        mode = request.args.get('mode', 'pending')
+        raw_page = request.args.get('page', '1')
+        if mode not in ('pending', 'history') or not re.fullmatch(r'[1-9][0-9]{0,5}', raw_page):
+            return jsonify(error='Некорректная страница.'), 400
+        # The earliest due requests lead the queue. Closed requests stay in history.
+        condition, order = {
+            'pending': ("status='pending'", 'due_day ASC,id ASC'),
+            'history': ("status!='pending'", 'decided_at DESC,id DESC'),
+        }[mode]
+        with closing(crm_store.connect()) as db:
+            db.row_factory = sqlite3.Row
+            rows = [dict(row) for row in db.execute(
+                f'SELECT * FROM manager_desk_decision WHERE {condition} ORDER BY {order} LIMIT ? OFFSET ?',
+                (DECISION_PAGE_SIZE + 1, (int(raw_page) - 1) * DECISION_PAGE_SIZE))]
+        return jsonify(decisions=rows[:DECISION_PAGE_SIZE], has_more=len(rows) > DECISION_PAGE_SIZE)
+
+    @app.post(API + '/decisions')
+    def manager_desk_add_decision():
+        _owner(username)
+        obj = request.get_json(silent=True)
+        if not isinstance(obj, dict):
+            return jsonify(error='Проверьте заполнение полей.'), 400
+        try:
+            fields = _decision_fields(obj)
+        except ValueError as exc:
+            return jsonify(error=str(exc)), 400
+        with closing(crm_store.connect()) as db, db:
+            ident = db.execute(
+                'INSERT INTO manager_desk_decision(company,manager,due_day,proposal,crm_url) VALUES(?,?,?,?,?)',
+                fields).lastrowid
+        return jsonify(id=ident), 201
+
+    @app.post(API + '/decisions/<int:ident>/resolve')
+    def manager_desk_resolve_decision(ident):
+        _owner(username)
+        if not 0 < ident < 2**63:
+            return jsonify(error='Запрос не найден.'), 404
+        obj = request.get_json(silent=True)
+        if not isinstance(obj, dict) or obj.get('status') not in DECISION_RESULTS:
+            return jsonify(error='Выберите решение.'), 400
+        try:
+            note = _decision_text(obj, 'note', 2000, required=obj['status'] != 'approved')
+        except ValueError:
+            return jsonify(error='Укажите комментарий (до 2000 символов).'), 400
+        with closing(crm_store.connect()) as db, db:
+            result = db.execute(
+                "UPDATE manager_desk_decision SET status=?,note=?,decided_by=?,decided_at=CURRENT_TIMESTAMP "
+                "WHERE id=? AND status='pending'", (obj['status'], note, g.user['login'], ident))
+            if not result.rowcount:
+                present = db.execute('SELECT 1 FROM manager_desk_decision WHERE id=?', (ident,)).fetchone()
+                if not present:
+                    return jsonify(error='Запрос не найден.'), 404
+                return jsonify(error='Решение уже сохранено. Откройте историю.'), 409
+        return jsonify(id=ident)
 
     @app.get(API + '/digests')
     def manager_desk_digests():

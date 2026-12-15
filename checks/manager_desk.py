@@ -146,3 +146,43 @@ with tempfile.TemporaryDirectory() as directory:
     assert len(c.get(API+'/snapshot',headers=owner,query_string={'day':day}).json['rows'])==1
     assert len(c.get(API+'/comments',headers=owner,query_string={'mode':'all'}).json['comments'])==2
     print('PASS: owner-only client digests, separate dated reports, idempotent updates and pagination')
+
+    # The decision queue is visible to the owner, not to staff or delegated admins.
+    decision_path=API+'/decisions'
+    payload={'company':'Учебный клиент','manager':'Менеджер','due_day':'2026-12-18',
+             'proposal':'1 200 м, 24,50 ₽/м с НДС',
+             'crm_url':'https://optik-sk.bitrix24.ru/online/?IM_DIALOG=chat123'}
+    assert c.post('/api/admin/accounts',headers=owner,json={'login':'delegate','role':'manager','password':'test-desk-password'}).status_code==201
+    delegate=next(row for row in c.get('/api/admin/accounts',headers=owner).json if row['login']=='delegate')
+    access={**delegate['permissions'],'administration':True}
+    assert c.post('/api/admin/accounts/change',headers=owner,json={
+        'login':'delegate','version':delegate['version'],'action':'permissions','permissions':access}).status_code==200
+    assert c.get('/api/admin/overview',headers=auth('delegate')).status_code==200
+    for headers, code in (({},401),(manager,403),(auth('delegate'),403),(sync,401)):
+        assert c.get(decision_path,headers=headers).status_code==code
+        assert c.post(decision_path,headers=headers,json=payload).status_code==code
+        assert c.post(decision_path+'/1/resolve',headers=headers,json={'status':'approved'}).status_code==code
+    assert c.post(decision_path,headers={'Authorization':owner['Authorization']},json=payload).status_code==403
+    assert c.post(decision_path,headers={**owner,'Origin':'https://example.org'},json=payload).status_code==403
+    for url in ('javascript:alert(1)','https://optik-sk.bitrix24.ru@example.org/online/',
+                'https://optik-sk.bitrix24.ru/rest/123/private/', 'https://external.example/online/'):
+        assert c.post(decision_path,headers=owner,json={**payload,'crm_url':url}).status_code==400
+    assert c.post(decision_path,headers=owner,json={**payload,'due_day':'2026-02-31'}).status_code==400
+    first=c.post(decision_path,headers=owner,json=payload)
+    assert first.status_code==201
+    second=c.post(decision_path,headers=owner,json={**payload,'due_day':'2026-12-16'}).json['id']
+    queue=c.get(decision_path,headers=owner)
+    assert queue.headers['Cache-Control']=='private, no-store'
+    assert [row['id'] for row in queue.json['decisions']]==[second,first.json['id']]
+    decision_path_item=decision_path+f'/{second}/resolve'
+    assert c.post(decision_path_item,headers=owner,json={'status':'revise'}).status_code==400
+    assert c.post(decision_path_item,headers=owner,json={'status':'revise','note':'Уточните доставку.'}).status_code==200
+    assert c.post(decision_path_item,headers=owner,json={'status':'approved'}).status_code==409
+    history=c.get(decision_path,headers=owner,query_string={'mode':'history'}).json['decisions']
+    assert len(history)==1 and history[0]['note']=='Уточните доставку.'
+    assert history[0]['decided_at'] and history[0]['decided_by']=='owner' and history[0]['status']=='revise'
+    assert [row['id'] for row in c.get(decision_path,headers=owner).json['decisions']]==[first.json['id']]
+    assert c.post(decision_path+f"/{first.json['id']}/resolve",headers=owner,json={'status':'approved'}).status_code==200
+    assert len(c.get(decision_path,headers=owner).json['decisions'])==0
+    assert len(c.get(decision_path,headers=owner,query_string={'mode':'history'}).json['decisions'])==2
+    print('PASS: decision queue, role checks, CSRF, fixed CRM origin, dates, history and conflicting decisions')
