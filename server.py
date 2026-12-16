@@ -68,7 +68,7 @@ for module in ('transport','suppliers'):
 
 TRAINING_COURSES=tuple(training_access.COURSES)
 TRAINING_PAGE_PATHS={'/training/'+slug+'/' for slug in TRAINING_COURSES}
-PORTAL_PAGES={'/competitors','/competitors/','/','/index.html','/transport','/transport/','/suppliers','/suppliers/','/companies','/companies/','/requests','/requests/','/warehouse','/warehouse/','/admin','/admin/','/training','/training/','/training/optical-cable/','/references','/references/'} | {manager_desk.PAGE} | TRAINING_PAGE_PATHS | {path.rstrip('/') for path in TRAINING_PAGE_PATHS}
+PORTAL_PAGES={'/competitors','/competitors/','/','/index.html','/transport','/transport/','/suppliers','/suppliers/','/companies','/companies/','/requests','/requests/','/warehouse','/warehouse/','/admin','/admin/','/training','/training/','/training/optical-cable/','/references','/references/'} | {manager_desk.PAGE, section_access.REFERENCE_VIDEO, section_access.REFERENCE_VIDEO.rstrip('/')} | TRAINING_PAGE_PATHS | {path.rstrip('/') for path in TRAINING_PAGE_PATHS}
 
 @app.before_request
 def guard():
@@ -129,9 +129,9 @@ def login_page():
  next_page=request.values.get('next','/')
  try:
   target=urlsplit(next_page)
-  allowed={'/baking/admin/','/competitors/','/','/transport/','/suppliers/','/companies/','/requests/','/warehouse/','/admin/','/training/','/training/optical-cable/','/references/',manager_desk.PAGE} | TRAINING_PAGE_PATHS
+  allowed={'/baking/admin/','/competitors/','/','/transport/','/suppliers/','/companies/','/requests/','/warehouse/','/admin/','/training/','/training/optical-cable/','/references/',manager_desk.PAGE,section_access.REFERENCE_VIDEO} | TRAINING_PAGE_PATHS
   path=target.path
-  if path in ('/transport','/suppliers','/companies','/requests','/warehouse','/admin','/training','/references','/competitors') or path in {item.rstrip('/') for item in TRAINING_PAGE_PATHS}:path+='/'
+  if path in ('/transport','/suppliers','/companies','/requests','/warehouse','/admin','/training','/references','/competitors') or path in {item.rstrip('/') for item in TRAINING_PAGE_PATHS | {section_access.REFERENCE_VIDEO}}:path+='/'
   if target.scheme or target.netloc or path not in allowed or any(char in next_page for char in ('\\','\r','\n')):next_page='/'
   else:next_page=target._replace(path=path).geturl()
  except ValueError:next_page='/'
@@ -307,7 +307,24 @@ def legacy_index():return redirect('/')
 @app.get('/references')
 def references_redirect():return redirect('/references/')
 @app.get('/references/')
-def references_index():return send_from_directory(ROOT/'app/references','index.html')
+def references_index():
+ html=(ROOT/'app/references/index.html').read_text(encoding='utf-8')
+ video_link=(f'<a class="competitor-price-link" href="{section_access.REFERENCE_VIDEO}">Видео <span aria-hidden="true">→</span></a>'
+             if section_access.is_owner(g.user) else '')
+ return Response(html.replace('<!-- OWNER_REFERENCE_VIDEO -->',video_link,1),mimetype='text/html')
+
+
+@app.get(section_access.REFERENCE_VIDEO, strict_slashes=False)
+def references_video():
+ # Keep the document outside the static app tree; section_access gates every request.
+ if not section_access.is_owner(g.user):abort(403)
+ response=send_from_directory(ROOT/'templates','reference-video.html')
+ response.headers['X-Robots-Tag']='noindex, nofollow, noarchive'
+ response.vary.add('Cookie')
+ response.vary.add('Authorization')
+ return response
+
+
 @app.get('/training')
 def training_redirect():return redirect('/training/')
 @app.get('/training/')
