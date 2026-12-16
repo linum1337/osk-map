@@ -225,3 +225,25 @@
 .lesson-photo-title{margin:0 0 .45rem;color:#173b56;font-size:1.04rem}
 .lesson-photo-legend{display:grid;gap:.26rem;margin:.75rem 0;padding-inline-start:1.4rem;color:#294a63;font-size:.92rem}
 .lesson-photo-legend li::marker{font-weight:750;color:#11605c}
+
+/* Optional course videos do not interrupt the lesson sequence. */
+.course-video-library{
+ margin:18px 0;padding:14px 18px;border:1px solid #c7dadf;border-radius:12px;background:#fff;color:#142d3d
+}
+.course-video-library summary{cursor:pointer;font-weight:750;color:#14514f;padding:5px 0}
+.course-video-library summary>span{
+ display:inline-block;margin-left:5px;padding:1px 9px;border-radius:14px;background:#e4f2ef;font-size:.82em
+}
+.course-video-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;margin:12px 0 4px
+}
+.course-video-grid article{
+ min-width:0;padding:15px;border:1px solid #d6e4e9;border-radius:10px;background:#f6fafb
+}
+.course-video-grid h2{margin:0 0 6px;font-size:1.04rem;line-height:1.35}
+.course-video-grid p{margin:6px 0;line-height:1.5}
+.course-video-grid .course-video-source{color:#4d6574;font-size:.86rem}
+.course-video-grid a{
+ display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:3px;color:#0a5555;font-weight:720
+}
+.course-video-library :is(summary,a):focus-visible{outline:2px solid #0a6b69;outline-offset:3px}
