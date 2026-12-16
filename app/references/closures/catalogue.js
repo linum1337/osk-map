@@ -1,1 +1,38 @@
-(function(root){'use strict';function merge(base,extra){const entries=base.entries.map(e=>({...e})),known=new Set(entries.map(e=>e.id));for(const e of extra.entries||[]){if(known.has(e.id))throw Error('Duplicate closure catalogue id');known.add(e.id);entries.push({...e})}for(const e of entries)if(extra.identities?.[e.id])Object.assign(e,extra.identities[e.id]);return {...base,entries}}root.ClosureCatalogue={merge};})(typeof module==='object'&&module.exports?module.exports:window);
+(function(root){
+  'use strict';
+  function merge(base,extra) {
+    const entries=base.entries.map(e=>({...e}));
+    const known=new Set(entries.map(e=>e.id));
+    for(const entry of extra.entries||[]) {
+      if(known.has(entry.id)) throw Error('Duplicate closure catalogue id');
+      known.add(entry.id);
+      entries.push({...entry});
+    }
+    for(const entry of entries) {
+      if(extra.identities?.[entry.id]) Object.assign(entry,extra.identities[entry.id]);
+    }
+    return {...base,entries};
+  }
+
+  // Vendor markings commonly contain visually identical Cyrillic and Latin letters.
+  // Limit folding to lookalikes; do not make similar model numbers equal.
+  const lookalikes={а:'a',в:'b',е:'e',к:'k',м:'m',н:'h',о:'o',р:'p',с:'c',т:'t',у:'y',х:'x'};
+  function fold(value) {
+    return String(value??'').normalize('NFKC').toLocaleLowerCase('ru').replace(/ё/g,'е')
+      .replace(/(^|[^\p{L}\p{N}])ssd(?=[^\p{L}\p{N}]|$)/gu,'$1ссд')
+      .replace(/[авекмнорстух]/g,c=>lookalikes[c])
+      .replace(/[^\p{L}\p{N}]+/gu,'');
+  }
+
+  function index(entry) {
+    const {name,brand,manufacturer,supplier,article,sku}=entry;
+    return [name,brand,manufacturer,supplier,article,sku,...(entry.modelAliases||[]),...(entry.searchAliases||[])].map(fold).filter(Boolean);
+  }
+
+  function queryMatcher(query) {
+    const words=String(query??'').split(/\s+/u).map(fold).filter(Boolean);
+    return index=>words.every(word=>index.some(value=>value.includes(word)));
+  }
+
+  root.ClosureCatalogue={merge,index,queryMatcher};
+})(typeof module==='object'&&module.exports?module.exports:window);

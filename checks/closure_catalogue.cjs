@@ -23,3 +23,19 @@ const g320=extra.entries.find(e=>e.url.endsWith('/mufta-kross-mko-g3-a-18sc/'));
 assert(F.matchesModel(g320,'МКО-Г3/C09-20SC'));assert.equal(g320.fields.adapters,'20');
 assert.equal(g320.fields.cassettesIncluded,'3');assert.equal(g320.fields.cassettesMax,'4');
 console.log('PASS exact OKM-88 kits, HTSC-318 SC variant boundary, optional versus included cassettes and SSD 20-port heading despite legacy URL');
+
+const find=term=>{
+  const matches=C.queryMatcher(term);
+  return all.filter(e=>matches(C.index(e)));
+};
+const mogT3='57b74b7afd71db34';
+for(const q of ['ССД МОГ-Т3','МОГ-Т-3 ССД','ССД МОГ Т3','МОГ‑Т3 ссд','SSD МОГ-T3','ССД ЛАНСЕТ МОГ-Т–3']){
+  assert(find(q).some(e=>e.id===mogT3),q);
+}
+assert(!find('ССД МОГ-Т9').some(e=>e.id===mogT3));
+assert(!find('фффффффффффф').length);
+assert.equal(find('').length,all.length);
+const example=[{name:'GJS-7002R',article:'130101-00088'}];
+assert(C.queryMatcher('130101 00088')(C.index(example[0])));
+assert(!C.queryMatcher('00089')(C.index(example[0])));
+console.log('PASS search by model and brand in either order, dash variants, mixed lookalikes and article fragments');
