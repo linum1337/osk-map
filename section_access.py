@@ -52,10 +52,20 @@ def required(path):
  if p.startswith(('/api/records','/api/export/table/')):return ['companies']
  if p in ['/data.js','/city-centres.js','/scope-data.js','/scope.js'] or p=='/companies' or p.startswith('/companies/'):return ['companies']
  return []
+REFERENCE_VIDEO = '/references/video/'
+
+
+def is_owner(user):
+ return user.get('role')=='admin' and user.get('login')==os.environ.get('APP_USER','osk')
+
+
 def allowed_path(user,path):
  # Reject the old unencrypted site archive, including delegated administration roles.
  if canonical(path)=='/api/admin/backup':return False
  p=canonical(path)
+ # This preview is not a grantable reference category, even for delegated admins.
+ if p==REFERENCE_VIDEO.rstrip('/') or p.startswith(REFERENCE_VIDEO):
+  return is_owner(user)
  if p=='/training' or p.startswith('/training/'):
   return training_access.allowed(p,user)
  if p in ('/baking/admin','/baking/admin/'):
