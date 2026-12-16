@@ -1,15 +1,19 @@
 (function(root){
   'use strict';
-  function merge(base,extra) {
-    const entries=base.entries.map(e=>({...e}));
-    const known=new Set(entries.map(e=>e.id));
-    for(const entry of extra.entries||[]) {
-      if(known.has(entry.id)) throw Error('Duplicate closure catalogue id');
-      known.add(entry.id);
-      entries.push({...entry});
+  function merge(base,...catalogues) {
+    const entries=base.entries.map(entry=>({...entry}));
+    const known=new Set(entries.map(entry=>entry.id));
+    for (const catalogue of catalogues) {
+      for (const entry of catalogue?.entries||[]) {
+        if (known.has(entry.id)) throw Error('Duplicate closure catalogue id');
+        known.add(entry.id);
+        entries.push({...entry});
+      }
     }
-    for(const entry of entries) {
-      if(extra.identities?.[entry.id]) Object.assign(entry,extra.identities[entry.id]);
+    for (const entry of entries) {
+      for (const catalogue of catalogues) {
+        if (catalogue?.identities?.[entry.id]) Object.assign(entry,catalogue.identities[entry.id]);
+      }
     }
     return {...base,entries};
   }
