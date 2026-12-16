@@ -1,5 +1,6 @@
 """Public network-product catalogues and price tiers from the seven configured suppliers."""
 import json,re,ssl,certifi,time,hashlib,threading,uuid,os,collections,contextlib,math
+import fcntl
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urljoin,urlsplit,urlunsplit,parse_qsl,urlencode
@@ -531,21 +532,71 @@ def run(job,source_ids,full):
  except Exception:state='error'
  with crm_store.connect() as c:c.execute('UPDATE competitor_jobs SET state=?,finished=? WHERE id=?',(state,now(),job))
 
+# Every worker and the CLI share this lock beside the persistent database.
+# Keep the same inode: only close the descriptor; never delete the file.
+_JOB_FIELDS=('id','state','started','finished','phase','source')
+
+def _job_lock():
+ lock=crm_store.DB.with_name('competitor-refresh.lock').open('a')
+ try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ except BlockingIOError:
+  lock.close()
+  return None
+ except BaseException:
+  lock.close()
+  raise
+ return lock
+
+def _latest_job(c):
+ return c.execute('SELECT '+','.join(_JOB_FIELDS)+' FROM competitor_jobs ORDER BY started DESC LIMIT 1').fetchone()
+
+def _mark_interrupted(c):
+ c.execute("UPDATE competitor_jobs SET state='interrupted',finished=? WHERE state='running'",(now(),))
+
+def current_job():
+ with crm_store.connect() as c:
+  prior=_latest_job(c)
+  if not prior or prior[1]!='running':return prior
+  lock=_job_lock()
+  if lock is None:return prior
+  with lock:
+   # The live job may have finished between the read and lock acquisition.
+   _mark_interrupted(c)
+   result=_latest_job(c)
+   c.commit()
+   return result
+
+def _run_holding_lock(lock,job,source_ids,full):
+ with lock:
+  run(job,source_ids,full)
+
 def start(actor,source_ids=None,full=True,background=True):
  if source_ids is None:source_ids=list(BY_SOURCE)
  if not isinstance(source_ids,list) or not source_ids or any(id not in BY_SOURCE for id in source_ids):raise ValueError('Unknown source')
- with crm_store.connect() as c:
-  c.execute('BEGIN IMMEDIATE');prior=c.execute('SELECT id,state,started FROM competitor_jobs ORDER BY started DESC LIMIT 1').fetchone()
-  if prior and prior[1]=='running' and time.time()-prior[2]<21600:return prior[0]
-  if prior and time.time()-prior[2]<30:return prior[0]
-  job=uuid.uuid4().hex;c.execute('INSERT INTO competitor_jobs VALUES(?,?,?,?,?,?,?)',(job,'running',time.time(),None,actor,'catalog',''))
- if background:threading.Thread(target=run,args=(job,list(dict.fromkeys(source_ids)),full),daemon=True).start()
- else:run(job,list(dict.fromkeys(source_ids)),full)
- return job
+ lock=_job_lock()
+ if lock is None:
+  # If another caller acquired the lock but has not written a row yet,
+  # report busy without starting another crawl.
+  with crm_store.connect() as c:prior=_latest_job(c)
+  return prior[0] if prior and prior[1]=='running' else None
+ try:
+  with crm_store.connect() as c:
+   _mark_interrupted(c)
+   prior=_latest_job(c)
+   if prior and prior[1]!='interrupted' and time.time()-prior[2]<30:return prior[0]
+   job=uuid.uuid4().hex;c.execute('INSERT INTO competitor_jobs VALUES(?,?,?,?,?,?,?)',(job,'running',time.time(),None,actor,'catalog',''))
+  args=(lock,job,list(dict.fromkeys(source_ids)),full)
+  if background:
+   threading.Thread(target=_run_holding_lock,args=args,name='competitors-refresh',daemon=True).start()
+   lock=None  # The worker now owns the descriptor.
+  else:_run_holding_lock(*args)
+  return job
+ finally:
+  if lock is not None:lock.close()
 
 def schedule_due():
- with crm_store.connect() as c:row=c.execute('SELECT started FROM competitor_jobs ORDER BY started DESC LIMIT 1').fetchone()
- return not row or time.time()-row[0]>=86400
+ row=current_job()
+ return not row or (row[1]!='running' and time.time()-row[2]>=86400)
 
 def register(app,owner):
  from flask import jsonify,request,g,send_from_directory,redirect
@@ -605,13 +656,14 @@ def register(app,owner):
    result_suppliers=[dict(id=id,name=BY_SOURCE.get(id,{}).get('name',id),count=count) for id,count in c.execute('SELECT p.provider,count(*)'+source_sql+' GROUP BY p.provider',args)]
    total=sum(s['count'] for s in result_suppliers);supplier_count=len(result_suppliers)
    total_pages=max(1,(total+per_page-1)//per_page);page=min(page,total_pages)
-   rows=c.execute(sql,args+rank_args+[per_page+1,(page-1)*per_page]).fetchall();states={r[0]:dict(zip(['state','checkedAt','lastSuccess'],r[1:])) for r in c.execute('SELECT * FROM competitor_sources')};job=c.execute('SELECT id,state,started,finished,phase,source FROM competitor_jobs ORDER BY started DESC LIMIT 1').fetchone()
+   rows=c.execute(sql,args+rank_args+[per_page+1,(page-1)*per_page]).fetchall();states={r[0]:dict(zip(['state','checkedAt','lastSuccess'],r[1:])) for r in c.execute('SELECT * FROM competitor_sources')}
+  job=current_job()
   products=[json.loads(r[0]) for r in rows[:per_page]]
   for p in products:
    p['searchMatches']=search.strict_highlights(p,pattern) if mode=='exact' else search.highlights(p,words,BY_SOURCE.get(p['provider'],{}).get('name','')) if words else []
    p['supplierPresence']=PRESENCE.get(p['provider'],{})
    p['prices']=date_product_prices(p)
-  return jsonify(products=products,hasNext=len(rows)>per_page,page=page,perPage=per_page,total=total,totalPages=total_pages,supplierCount=supplier_count,resultSuppliers=result_suppliers,sort=sort,match=mode,categories=CATEGORIES,regions=REGIONS,manufacturers=manufacturer_options,sources=[{**s,'presence':PRESENCE.get(s['id'],{}),'matchesRegion':source_in_region(s['id'],region),'status':states.get(s['id'])} for s in SOURCES],job=dict(zip(['id','state','started','finished','phase','source'],job)) if job else None,canRefresh=g.user.get('role')=='admin' and g.user.get('login')==owner)
+  return jsonify(products=products,hasNext=len(rows)>per_page,page=page,perPage=per_page,total=total,totalPages=total_pages,supplierCount=supplier_count,resultSuppliers=result_suppliers,sort=sort,match=mode,categories=CATEGORIES,regions=REGIONS,manufacturers=manufacturer_options,sources=[{**s,'presence':PRESENCE.get(s['id'],{}),'matchesRegion':source_in_region(s['id'],region),'status':states.get(s['id'])} for s in SOURCES],job=dict(zip(_JOB_FIELDS,job)) if job else None,canRefresh=g.user.get('role')=='admin' and g.user.get('login')==owner)
  @app.get('/competitors/api/product/<id>')
  def competitor_product(id):
   with crm_store.connect() as c:
@@ -649,6 +701,7 @@ def register(app,owner):
   if not isinstance(payload,dict):return jsonify(error='Некорректный запрос'),400
   try:job=start(g.user['login'],payload.get('sources'),True)
   except (ValueError,TypeError):return jsonify(error='Неизвестный источник'),400
+  if job is None:return jsonify(error='Обновление уже запускается'),409
   return jsonify(jobId=job),202
 
  @app.post('/competitors/api/import')
