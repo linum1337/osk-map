@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 import crm_store
 import competitor_search as search
 import competitor_manufacturers as makers
+import competitor_price_dates as dates
 from closure_prices import money,now,text,norm
 LANSET_PARSER='lanset-product-offers-v2'
 DETAIL_PRICES='scoped-catalogue-offers-v1'
@@ -87,30 +88,31 @@ def unit_from(raw):
 def prices_in(scope,source):
  if scope is None:return []
  result=[]
- def add(label,raw,**kwargs):
+ def add(label,raw,node=None,**kwargs):
   p=price(label,raw,**kwargs)
+  if p:dates.from_offer_node(p,node)
   if p and p not in result:result.append(p)
  for group in scope.select('.price_group'):
   label=text(group.select_one('.price_name'))
   for block in group.select('.price_matrix_wrapper .price'):
-   add(label,text(block.select_one('.price_value')) or block.get('data-value',''),currency=block.get('data-currency',''),unit=text(block.select_one('.price_measure')).lstrip('/'),condition=text(block.select_one('.price_interval')))
+   add(label,text(block.select_one('.price_value')) or block.get('data-value',''),node=block,currency=block.get('data-currency',''),unit=text(block.select_one('.price_measure')).lstrip('/'),condition=text(block.select_one('.price_interval')))
  if source=='nk':
   for block in scope.select('.price'):
    current=block.select_one('ins .amount') or block.select_one('.amount');raw=text(current)
-   add('Опт' if 'ced_cwsm_price' in block.get('class',[]) else 'Цена на странице',raw,unit=unit_from(text(block)))
+   add('Опт' if 'ced_cwsm_price' in block.get('class',[]) else 'Цена на странице',raw,node=block,unit=unit_from(text(block)))
  if source=='nag':
-  for block in scope.select('.our-price, .product-card-prices__price'):add('Цена на странице',text(block),unit=unit_from(text(block)))
+  for block in scope.select('.our-price, .product-card-prices__price'):add('Цена на странице',text(block),node=block,unit=unit_from(text(block)))
  if source=='lanset':
   # Listing cards only. Product-page recommendations are never price sources.
   for block in scope.select('.e-products-card__price'):
    if block.find_parent(class_=lambda c:c and ('old' in c or 'compare' in c)):continue
-   add('Цена на странице',text(block),unit=unit_from(text(block)))
+   add('Цена на странице',text(block),node=block,unit=unit_from(text(block)))
  if source=='yotta':
-  for block in scope.select('.views-field-field-price .field-content'):add('Цена на странице',text(block),unit=unit_from(text(block)))
+  for block in scope.select('.views-field-field-price .field-content'):add('Цена на странице',text(block),node=block,unit=unit_from(text(block)))
  if source=='pkk':
-  for block in scope.select('.price'):add('Цена на странице',text(block),unit=unit_from(text(block)))
+  for block in scope.select('.price'):add('Цена на странице',text(block),node=block,unit=unit_from(text(block)))
  if source=='optikkom':
-  for block in scope.select('[itemprop="price"], .price, .price__value'):add('Цена на странице',block.get('content') or text(block),unit=unit_from(text(block.parent)))
+  for block in scope.select('[itemprop="price"], .price, .price__value'):add('Цена на странице',block.get('content') or text(block),node=block,unit=unit_from(text(block.parent)))
  return result
 
 def lanset_stock(scope):
@@ -137,6 +139,7 @@ def lanset_prices(form):
   availability=lanset_stock(stocks if stocks is not None else offer)
   p=price('Исполнение: '+variant if variant else 'Цена на странице',amount.get('content') or text(amount),currency=currency.get('content') or text(currency))
   if not p:continue
+  dates.from_offer_node(p,offer)
   p.update(sku=sku_code,skuId=sku_id,availability=availability)
   if sku_code:p['condition']='Артикул: '+sku_code
   if p not in result:result.append(p)
@@ -147,7 +150,8 @@ def make(src,url,name,scope=None,category_path=''):
  if not url or not name.strip():return None
  sku=text(scope.select_one('.sku, .e-products-card__sku, .setout__article-sku, .article')) if scope else ''
  sku=re.sub(r'^(?:Артикул|Арт\.?|Код товара)\s*[:—-]?\s*','',sku,flags=re.I)
- return {'id':product_id(src,url),'provider':src['id'],'name':name.strip(),'sku':sku,'manufacturer':'','category':category(name,category_path),'categoryPath':category_path,'url':url,'properties':{},'prices':prices_in(scope,src['id']),'availability':text(scope.select_one('.availability, .e-products-card__stock, .setout__presence, .item-stock')) if scope else '', 'checkedAt':now(),'detailCheckedAt':None,**({'priceParser':LANSET_PARSER} if src['id']=='lanset' else {})}
+ checked=now()
+ return {'id':product_id(src,url),'provider':src['id'],'name':name.strip(),'sku':sku,'manufacturer':'','category':category(name,category_path),'categoryPath':category_path,'url':url,'properties':{},'prices':dates.stamped(prices_in(scope,src['id']),checked),'availability':text(scope.select_one('.availability, .e-products-card__stock, .setout__presence, .item-stock')) if scope else '', 'checkedAt':checked,'detailCheckedAt':None,**({'priceParser':LANSET_PARSER} if src['id']=='lanset' else {})}
 
 def listing(src,url,html):
  if src.get('adapter')=='closure-factory':
@@ -201,6 +205,17 @@ def listing(src,url,html):
  return products,list(dict.fromkeys(links))
 
 def details(src,record,html):
+ out=_details(src,record,html)
+ if out.get('prices') is record.get('prices'):
+  # Some detail adapters only update specifications. Do not re-date a catalogue offer.
+  out['checkedAt']=record.get('checkedAt')
+  out['prices']=date_product_prices(record)
+ else:
+  out['checkedAt']=now()
+  out['prices']=dates.stamped(out.get('prices',[]),out['checkedAt'])
+ return out
+
+def _details(src,record,html):
  if src['id']=='skp' and record.get('category') in ('Муфты','Кроссы и боксы'):
   from scoped_closure_prices import parse as scoped_prices
   return {**record,'prices':scoped_prices(src['id'],record['name'],html),'checkedAt':now(),'detailCheckedAt':now(),'detailPriceEvidence':'own-product-offer'}
@@ -243,7 +258,7 @@ def details(src,record,html):
   if main_sku:out['sku']=re.sub(r'^Артикул:\s*','',text(main_sku))
  if sid=='nag':
   from closure_prices import parse as nag_prices
-  out['prices']=nag_prices({**record,'supplier':'НАГ'},html)
+  out['prices']=nag_prices({**record,'supplier':'НАГ'},html,price_dates=True)
  # Product JSON-LD only when identity matches; never scrape recommendations as offers.
  for script in ([] if sid=='lanset' else s.select('script[type="application/ld+json"]')):
   try:payload=json.loads(script.string or script.get_text())
@@ -263,7 +278,7 @@ def details(src,record,html):
     for offer in offers:
      if isinstance(offer,dict):
       p=price(offer.get('name','Цена на странице'),offer.get('price',''),unit=offer.get('unitText',''))
-      if p:p['currency']=offer.get('priceCurrency','RUB');out['prices'].append(p)
+      if p:p['currency']=offer.get('priceCurrency','RUB');out['prices'].append(dates.from_mapping(p,offer))
  spec_root=s.select_one('#tab-additional_information') if sid=='nk' else scope
  if spec_root is None:spec_root=scope
  for tr in (s.select('[itemprop="additionalProperty"]') if sid=='nag' else spec_root.select('table tr, [itemprop="additionalProperty"]')):
@@ -327,9 +342,10 @@ def init():
      c.execute('INSERT INTO competitor_price_quarantine(product_id,kind,payload,reason,quarantined) VALUES(?,?,?,?,?)',(id,'history',json.dumps(dict(seq=seq,checked=checked,prices=json.loads(prices),fingerprint=fingerprint),ensure_ascii=False),reason,now()))
     c.execute('DELETE FROM competitor_price_history WHERE product_id=?',(id,))
     p['prices']=p.pop('listingPrices',[]);p['detailPriceParser']=DETAIL_PRICES
+    p['prices']=dates.historic(p['prices'],p.get('listingCheckedAt'))
     if p.get('listingCheckedAt'):p['checkedAt']=p['listingCheckedAt']
     c.execute('UPDATE competitor_products SET payload=?,has_price=? WHERE id=?',(json.dumps(p,ensure_ascii=False),int(bool(p['prices'])),id))
-    raw=json.dumps(p['prices'],ensure_ascii=False,sort_keys=True);fingerprint=hashlib.sha256(raw.encode()).hexdigest()
+    raw=json.dumps(p['prices'],ensure_ascii=False,sort_keys=True);fingerprint=hashlib.sha256(json.dumps(dates.fingerprint_tiers(p['prices']),ensure_ascii=False,sort_keys=True).encode()).hexdigest()
     c.execute('INSERT INTO competitor_price_history(product_id,checked,prices,fingerprint) VALUES(?,?,?,?)',(id,p.get('checkedAt'),raw,fingerprint))
    c.execute('INSERT INTO competitor_migrations VALUES(?,?)',(DETAIL_PRICES,now()))
  with crm_store.connect() as c:
@@ -370,15 +386,25 @@ def init():
    with crm_store.connect() as c:exists=c.execute('SELECT 1 FROM competitor_products WHERE id=?',(record['id'],)).fetchone()
    if not exists:save(record)
 
+def date_product_prices(record):
+ src=BY_SOURCE.get(record['provider'],{})
+ checked=record.get('checkedAt')
+ if record.get('provider')=='volsmart' and record.get('catalogueParser')=='network-scoped-v1' and record.get('detailCheckedAt'):
+  # This adapter always replaces its prices on a successful detail parse.
+  checked=record['detailCheckedAt']
+ ambiguous=record.get('provider')=='osk' and bool(record.get('detailCheckedAt'))
+ return dates.historic(record.get('prices',[]),checked,bool(src.get('documentPrices')),ambiguous)
+
 def save(record,connection=None):
  record={**record,'category':category(record['name'],record.get('categoryPath',''))}
  if record.get('provider')=='lanset' and record.get('priceParser')!=LANSET_PARSER:
   record={**record,'prices':[],'availability':'','detailCheckedAt':None}
+ record['prices']=dates.stamped(record.get('prices',[]),record.get('checkedAt'))
  listing_update=not record.get('detailCheckedAt')
  with (contextlib.nullcontext(connection) if connection is not None else crm_store.connect()) as c:
   old=c.execute('SELECT payload FROM competitor_products WHERE id=?',(record['id'],)).fetchone()
   if old:
-   previous=json.loads(old[0])
+   previous=json.loads(old[0]);previous['prices']=date_product_prices(previous)
    if BY_SOURCE.get(record['provider'],{}).get('documentPrices'):
     updates=set(record.get('documentUpdates',[]))
     kept=[p for p in previous.get('prices',[]) if p.get('origin')=='document' and p.get('documentId') not in updates]
@@ -386,7 +412,7 @@ def save(record,connection=None):
     if kept and not record['prices']:
      record['catalogueCheckedAt']=record.get('checkedAt');record['checkedAt']=previous.get('checkedAt')
     for offer in kept:
-     if offer not in record['prices']:record['prices'].append(offer)
+     if dates.fingerprint_tiers([offer])[0] not in dates.fingerprint_tiers(record['prices']):record['prices'].append(offer)
     record['properties']={**{k:v for k,v in previous.get('properties',{}).items() if k.startswith('Прайс:')},**record.get('properties',{})}
     for field in ['brandDeclaration','manufacturerDeclaration']:
      if not record.get(field) and previous.get(field):record[field]=previous[field]
@@ -410,7 +436,7 @@ def save(record,connection=None):
   c.execute('INSERT OR REPLACE INTO competitor_products VALUES(?,?,?,?,?,?,?,?)',(record['id'],record['provider'],record['category'],record['name'],record['sku'],serialized,int(bool(record['prices'])),record['checkedAt']))
   body,name,sku=search.document(record,BY_SOURCE.get(record['provider'],{}).get('name',''))
   c.execute('INSERT OR REPLACE INTO competitor_search VALUES(?,?,?,?)',(record['id'],body,name,sku))
-  raw=json.dumps(record['prices'],ensure_ascii=False,sort_keys=True);fingerprint=hashlib.sha256(raw.encode()).hexdigest();prior=c.execute('SELECT fingerprint FROM competitor_price_history WHERE product_id=? ORDER BY seq DESC LIMIT 1',(record['id'],)).fetchone()
+  raw=json.dumps(record['prices'],ensure_ascii=False,sort_keys=True);fingerprint=hashlib.sha256(json.dumps(dates.fingerprint_tiers(record['prices']),ensure_ascii=False,sort_keys=True).encode()).hexdigest();prior=c.execute('SELECT fingerprint FROM competitor_price_history WHERE product_id=? ORDER BY seq DESC LIMIT 1',(record['id'],)).fetchone()
   if record.get('checkedAt') and (not prior or prior[0]!=fingerprint):c.execute('INSERT INTO competitor_price_history(product_id,checked,prices,fingerprint) VALUES(?,?,?,?)',(record['id'],record['checkedAt'],raw,fingerprint))
 
 def save_many(records,add_only=False):
@@ -584,12 +610,17 @@ def register(app,owner):
   for p in products:
    p['searchMatches']=search.strict_highlights(p,pattern) if mode=='exact' else search.highlights(p,words,BY_SOURCE.get(p['provider'],{}).get('name','')) if words else []
    p['supplierPresence']=PRESENCE.get(p['provider'],{})
+   p['prices']=date_product_prices(p)
   return jsonify(products=products,hasNext=len(rows)>per_page,page=page,perPage=per_page,total=total,totalPages=total_pages,supplierCount=supplier_count,resultSuppliers=result_suppliers,sort=sort,match=mode,categories=CATEGORIES,regions=REGIONS,manufacturers=manufacturer_options,sources=[{**s,'presence':PRESENCE.get(s['id'],{}),'matchesRegion':source_in_region(s['id'],region),'status':states.get(s['id'])} for s in SOURCES],job=dict(zip(['id','state','started','finished','phase','source'],job)) if job else None,canRefresh=g.user.get('role')=='admin' and g.user.get('login')==owner)
  @app.get('/competitors/api/product/<id>')
  def competitor_product(id):
   with crm_store.connect() as c:
    row=c.execute('SELECT payload FROM competitor_products WHERE id=?',(id,)).fetchone();history=[dict(zip(['checkedAt','prices'],(r[0],json.loads(r[1])))) for r in c.execute('SELECT checked,prices FROM competitor_price_history WHERE product_id=? ORDER BY seq DESC LIMIT 100',(id,))]
-  return (jsonify(product=json.loads(row[0]),history=history) if row else (jsonify(error='Товар не найден'),404))
+  if not row:return jsonify(error='Товар не найден'),404
+  product=json.loads(row[0]);product['prices']=date_product_prices(product)
+  mixed=bool(BY_SOURCE.get(product['provider'],{}).get('documentPrices'))
+  for item in history:item['prices']=dates.historic(item['prices'],item['checkedAt'],mixed,product['provider'] in ('osk','volsmart'))
+  return jsonify(product=product,history=history)
  @app.post('/competitors/api/manufacturers')
  def competitor_manufacturer_metadata():
   if g.user.get('role')!='admin' or g.user.get('login')!=owner:return jsonify(error='Доступно только владельцу портала'),403
@@ -633,13 +664,13 @@ def register(app,owner):
    if src['id']=='etm':
     from competitor_sources_extended import scope_allowed
     if not scope_allowed(src,record.get('sourceCategoryUrl','')):return jsonify(error='Товар вне разрешённого раздела ЭТМ'),400
-   if not safe_url(src,record.get('url','')) or not isinstance(record.get('name'),str) or not record['name'].strip() or not record.get('checkedAt'):return jsonify(error='Некорректный товар'),400
+   if not safe_url(src,record.get('url','')) or not isinstance(record.get('name'),str) or not record['name'].strip() or not dates.valid_checked(record.get('checkedAt')):return jsonify(error='Некорректный товар'),400
    source_id=record.get('sourceProductId','') if src['id']=='mircable' or src.get('priceDocument') or src.get('documentPrices') else ''
    if (src['id']=='mircable' or src.get('priceDocument') or src.get('documentPrices')) and (not isinstance(source_id,str) or not source_id and not src.get('documentPrices') or source_id and not re.fullmatch(r'[a-zA-Z0-9_-]{1,160}',source_id)):return jsonify(error='Некорректный идентификатор'),400
    if record.get('id')!=product_id(src,canonical(src,record['url']),source_id):return jsonify(error='Некорректный идентификатор'),400
    if not isinstance(record.get('prices'),list) or len(record['prices'])>1000:return jsonify(error='Некорректные цены'),400
    for row in record['prices']:
-    if not isinstance(row,dict) or not money(row.get('amount','')) or row.get('currency','') not in ('','RUB','RUR','USD','EUR'):return jsonify(error='Некорректная цена'),400
+    if not isinstance(row,dict) or not money(row.get('amount','')) or row.get('currency','') not in ('','RUB','RUR','USD','EUR') or not dates.valid_import_price(row):return jsonify(error='Некорректная цена'),400
    records.append(record)
   imported=save_many(records,add_only=payload.get('addOnly') is True)
   return jsonify(imported=imported,skipped=len(records)-imported)

@@ -27,6 +27,7 @@ def volsmart_prices(root):
     m=re.search(r'(\d[\d\s\xa0]*(?:[.,]\d+)?)\s*(?:руб|₽)',raw)
     unit=re.search(r'/\s*([^\s]+)',raw)
     offer=c.price(label,m[1] if m else '',unit=unit[1] if unit else '',currency='RUB')
+    if offer:c.dates.from_offer_node(offer,node)
     if offer and offer not in offers:offers.append(offer)
     elif re.search('запрос|авторизац|войдите',raw,re.I):requests.append(label+': '+raw)
  return offers,'; '.join(dict.fromkeys(requests))

@@ -47,7 +47,7 @@ def fetch(entry):
   if len(raw)>MAX_BYTES:raise ValueError('Supplier response exceeds size limit')
   return raw.decode(r.headers.get_content_charset() or 'utf-8',errors='replace')
 
-def parse(entry,html):
+def parse(entry,html,*,price_dates=False):
  if entry.get('priceRefresh') is False:return []
  if entry.get('priceProvider'):
   import competitor_catalog as competitors
@@ -59,22 +59,26 @@ def parse(entry,html):
  h=s.select_one('h1');name=norm(entry['name']);heading=norm(text(h))
  if heading and not (name in heading or heading in name):
   raise ValueError('Product heading differs from catalogue')
- def add(label,amount,currency='RUB',unit='',tax='',condition=''):
+ def add(label,amount,currency='RUB',unit='',tax='',condition='',node=None):
   value=money(amount)
   if not value:return
   if str(amount).strip().lower().startswith('от '):condition='от '+value+(' · '+condition if condition else '')
   key=(label,value,currency,unit,tax,condition)
   if key in seen:return
-  seen.add(key);prices.append({'label':label or 'Цена на странице','amount':value,'currency':currency or 'RUB','unit':unit,'tax':tax,'condition':condition})
+  seen.add(key);tier={'label':label or 'Цена на странице','amount':value,'currency':currency or 'RUB','unit':unit,'tax':tax,'condition':condition}
+  if price_dates:
+   from competitor_price_dates import from_offer_node
+   from_offer_node(tier,node)
+  prices.append(tier)
  def tables(scope,tax=''):
   for row in scope.select('.data-table__body .data-table__row'):
    cells=row.select('.data-table__td');head=row.find_parent(class_='data-table');headers=[text(c) for c in head.select('.data-table__head .data-table__th')] if head else []
    if len(cells)>=2:
     for i,c in enumerate(cells[1:],1):
-     if '₽' in text(c):add(text(cells[0]),text(c),tax=headers[i] if i<len(headers) else tax)
+     if '₽' in text(c):add(text(cells[0]),text(c),tax=headers[i] if i<len(headers) else tax,node=c)
   for row in scope.select('.data-list__row'):
    label=row.select_one('.data-list__title');value=row.select_one('.data-list__value')
-   if label and value and re.search(r'₽|руб',text(value),re.I):add(text(label),text(value),tax=tax)
+   if label and value and re.search(r'₽|руб',text(value),re.I):add(text(label),text(value),tax=tax,node=row)
  if supplier=='Volsip':
   block=s.select_one('.prod_price #block_price');add('Цена на странице',text(block),unit='₽')
   scope=block.find_parent('form') or block.parent
@@ -101,7 +105,7 @@ def parse(entry,html):
   scope=s.select_one('.product-card__prices')
   if scope:
    value=scope.select_one('[itemprop="price"]');cur=scope.select_one('[itemprop="priceCurrency"]')
-   if value:add('Цена на странице',value.get('content') or text(value),cur.get('content') if cur else 'RUB',unit='шт')
+   if value:add('Цена на странице',value.get('content') or text(value),cur.get('content') if cur else 'RUB',unit='шт',node=value.find_parent(attrs={'itemtype':re.compile(r'/Offer$')}) or value)
    tables(scope)
  elif supplier=='Fibertool':
   scope=s.select_one('.item_main_info')

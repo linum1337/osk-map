@@ -55,6 +55,7 @@ def osk_details(src,record,html):
     label=variant.get('location') or ' · '.join(options) or variant.get('sku') or ''
     p=c.price('Исполнение: '+label,variant.get('price',''),currency='RUB',unit=unit)
     if not p:continue
+    c.dates.from_mapping(p,variant)
     p.update(sku=variant.get('sku',''),condition='Артикул: '+variant['sku'] if variant.get('sku') else '')
     prices.append(p)
  if prices:out['prices']=prices
