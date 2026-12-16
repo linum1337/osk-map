@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory() as tmp:
  with c.crm_store.connect() as db:db.execute('delete from competitor_migrations where id=?',(c.DETAIL_PRICES,))
  c.init()
  with c.crm_store.connect() as db:
-  restored=json.loads(db.execute('select payload from competitor_products where id=?',(p['id'],)).fetchone()[0]);assert restored['prices']==p['prices']
+  restored=json.loads(db.execute('select payload from competitor_products where id=?',(p['id'],)).fetchone()[0]);assert c.dates.fingerprint_tiers(restored['prices'])==p['prices'];assert restored['prices'][0]['priceCheckedAt'] is None
   assert db.execute('select count(*) from competitor_price_quarantine where product_id=?',(p['id'],)).fetchone()[0]>=2
   assert all('99999' not in row[0] for row in db.execute('select prices from competitor_price_history where product_id=?',(p['id'],)))
  next_listing={**p,'prices':[c.price('Цена','1300',currency='RUB')]};c.save(next_listing)

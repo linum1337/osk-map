@@ -67,6 +67,7 @@ def get_prices(card,selector):
   etm_legal=str(node.get('data-testid','')).startswith('catalog-list-item-price560-')
   label=('Для юрлиц' if etm_legal else row_label) or ('Без НДС' if 'price-tax' in node.get('class',[]) else 'Оптовая цена' if 'price-opt-value' in node.get('class',[]) else 'Розничная цена' if node.find_parent(class_='shop_price') else 'Цена на странице')
   value=c.price(label,raw,currency='RUB',unit=c.unit_from(c.text(node.parent)),condition=condition,tax='Без НДС' if label=='Без НДС' else '')
+  if value:c.dates.from_offer_node(value,row or node)
   if value and not any((p['amount'],p['label'])==(value['amount'],value['label']) for p in result):result.append(value)
  return result
 
@@ -136,7 +137,7 @@ def component_offer(record,soup):
    currency=currencies[0];code=currency.get('content') or c.text(currency)
    if code not in ('RUB','RUR','USD','EUR'):continue
    value=c.price('Цена на странице',nodes[0].get('content') or c.text(nodes[0]),currency=code)
-   if value and value not in values:values.append(value)
+   if value and value not in values:values.append(c.dates.from_offer_node(value,offer))
  return values if len(values)==1 else []
 
 def details(src,record,html):
@@ -161,7 +162,8 @@ def details(src,record,html):
  # Detail-only prices require a dedicated source adapter with verified product identity.
  if src['id']=='component':
   own=component_offer(record,soup)
-  if own:out.update(prices=own,checkedAt=c.now(),detailPriceEvidence='own-product-offer',priceText='')
+  if own:
+   checked=c.now();out.update(prices=c.dates.stamped(own,checked),checkedAt=checked,detailPriceEvidence='own-product-offer',priceText='')
  # Keep scoped catalogue offers when a detail page does not expose prices (e.g. dynamic pricing).
  for row in product.select('tr, [itemprop="additionalProperty"]'):
   if row.get('itemprop')=='additionalProperty':cells=[row.select_one('[itemprop="name"]'),row.select_one('[itemprop="value"]')]
@@ -208,6 +210,7 @@ def kabis_products(src,payload):
   url=src['url']+'?'+__import__('urllib.parse',fromlist=['urlencode']).urlencode({'view':'product','id':raw['id']});p=c.make(src,url,name,category_path=path)
   if p['category']=='Прочие комплектующие' and not re.search('оптич|волс|pon|sfp|витая|патч|муфт|кросс|кабел|зажим|коннектор|адаптер|коммутатор|маршрутизатор|терминал|трансивер|инструмент',name+' '+path,re.I):continue
   price=c.price('Цена на странице',str(raw.get('discount_price') or raw.get('price') or ''),currency='RUB',unit=str(raw.get('unit') or ''))
+  if price:c.dates.from_mapping(price,raw)
   p.update(sku=str(raw.get('article') or raw.get('sku') or ''),prices=[price] if price else [],availability=('В наличии: '+str(raw['stock'])+' '+str(raw.get('unit') or '')) if isinstance(raw.get('stock'),(int,float)) and raw['stock']>0 else 'Наличие уточняется',properties={str(k):str(v) for k,v in (raw.get('specifications') or {}).items()} if isinstance(raw.get('specifications'),dict) else {},description=BeautifulSoup(str(raw.get('description') or ''),'html.parser').get_text(' ',strip=True),detailCheckedAt=c.now(),catalogueParser='kabis-public-v1')
   # Only the public base/discount amount is used; old_price and private/accounting data are excluded.
   products.append(p)
