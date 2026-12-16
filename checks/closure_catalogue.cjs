@@ -39,3 +39,16 @@ const example=[{name:'GJS-7002R',article:'130101-00088'}];
 assert(C.queryMatcher('130101 00088')(C.index(example[0])));
 assert(!C.queryMatcher('00089')(C.index(example[0])));
 console.log('PASS search by model and brand in either order, dash variants, mixed lookalikes and article fragments');
+
+const verified=read('verified-catalogue.json');
+const merged=C.merge(base,extra,verified).entries;
+assert.equal(merged.length,all.length+verified.entries.length);
+const result=(term)=>merged.filter(e=>C.queryMatcher(term)(C.index(e)));
+assert.equal(result('130101-00088').length,1);
+assert(result('ВКМ10/13 МОГ-Т3 ССД').some(e=>e.article==='130101-00088'));
+assert.equal(result('130101-00077')[0].id,'57b74b7afd71db34');
+assert(result('10787').some(e=>e.article==='10787'));
+const vkm=result('130101-00088')[0];
+assert(A.matches(vkm,{portSeal:'mechanical',ports:4,capacity:96}));
+assert(!A.matches(vkm,{portSeal:'heat'}));
+console.log('PASS verified products combine with old rows, exact article search and separate mechanical variant');
