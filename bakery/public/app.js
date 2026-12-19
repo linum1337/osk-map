@@ -10,7 +10,14 @@ const make = (tag, cls, value) => {
 
 const newRecipes = new Set(["berry-galette", "vanilla-cheesecake", "oatmeal-raisin", "chocolate-truffles"]);
 const photoIds = new Set(["cookies", "brownie", "muffins", "vanilla-cupcakes", "apple-crumble", "cocoa-sponge", "shortbread", "meringue", "cinnamon-rolls", ...newRecipes]);
-const photoPath = id => photoIds.has(id) ? `/baking/photos/v1/${id}.webp` : "";
+const specialPhotoFiles = new Map([
+  ["cookies", "cookies-with-chocolate-chips"],
+  ["8effbfe0c849782443da2822", "burger-buns"],
+]);
+const photoPath = id => {
+  const file = specialPhotoFiles.get(id) || (photoIds.has(id) ? id : "");
+  return file ? `/baking/photos/v1/${file}.webp` : "";
+};
 const secrets = new Set(["secret-cold-dough", "secret-tray", "secret-ganache"]);
 const dialog = q("recipe");
 const qty = q("qty");
