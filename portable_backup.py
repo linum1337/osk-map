@@ -22,7 +22,15 @@ import tempfile
 
 ROOT=Path(__file__).resolve().parent
 FORMAT='osk-portable-v2'
-APP_DIRS=('app','modules','catalogues','templates')
+APP_DIRS=('app','modules','catalogues','templates','bakery/public')
+BAKERY_DB = "data/bakery/bakery.sqlite3"
+BAKERY_SOURCE_FILES = (
+    "bakery/__init__.py",
+    "bakery/engine.py",
+    "bakery/gateway.py",
+    "bakery/starter.json",
+    "bakery/starter-v2.json",
+)
 APP_FILES=(
     '.dockerignore','Dockerfile','requirements.txt','compose.restore.yaml','Caddyfile',
     'README.md','MAINTAINING.md','ВОССТАНОВЛЕНИЕ.txt',
@@ -150,6 +158,17 @@ def _snapshot_databases(db, workspace):
     copies = [(archived_crm, crm_copy)]
     attachments = []
 
+    # The bakery initializes its own database on first use. If that has
+    # already happened, copy the committed content and drafts, not the WAL.
+    bakery_dir = db.parent / "bakery"
+    if bakery_dir.is_symlink():
+        raise BackupUnavailable("Недопустимый каталог «Муки и магии».")
+    bakery_source = bakery_dir / "bakery.sqlite3"
+    if bakery_source.exists() or bakery_source.is_symlink():
+        bakery_copy = workspace / "bakery.sqlite3"
+        counts[BAKERY_DB] = snapshot(bakery_source, bakery_copy)
+        copies.append((BAKERY_DB, bakery_copy))
+
     feed_dir = db.parent / "private-industry-humor"
     if not feed_dir.exists():
         return counts, copies, attachments
@@ -201,7 +220,7 @@ def _write_bundle(target, workspace, root, db, admin):
         pack = _Tar(tar)
         for path in sorted(root.glob("*.py")):
             pack.file(path.name, path)
-        for name in APP_FILES:
+        for name in (*APP_FILES, *BAKERY_SOURCE_FILES):
             pack.file(name, root / name)
         for folder in APP_DIRS:
             for path in _walk(root / folder):
