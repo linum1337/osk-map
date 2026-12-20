@@ -70,58 +70,196 @@ TRAINING_COURSES=tuple(training_access.COURSES)
 TRAINING_PAGE_PATHS={'/training/'+slug+'/' for slug in TRAINING_COURSES}
 PORTAL_PAGES={'/competitors','/competitors/','/','/index.html','/transport','/transport/','/suppliers','/suppliers/','/companies','/companies/','/requests','/requests/','/warehouse','/warehouse/','/admin','/admin/','/training','/training/','/training/optical-cable/','/references','/references/'} | {manager_desk.PAGE, section_access.REFERENCE_VIDEO, section_access.REFERENCE_VIDEO.rstrip('/')} | TRAINING_PAGE_PATHS | {path.rstrip('/') for path in TRAINING_PAGE_PATHS}
 
+# Requests served before session lookup. The sync probe only bypasses the
+# generic page guard; its route still checks its own access rules.
+PUBLIC_ENTRY_PATHS = {
+    "/healthz", "/login", "/login.css", "/login.js", "/assets/osk-logo.png",
+}
+READ_METHODS = {"GET", "HEAD"}
+SAFE_METHODS = READ_METHODS | {"OPTIONS"}
+API_PREFIXES = ("/api/", "/warehouse/api/")
+WAREHOUSE_NO_REDIRECT_PREFIXES = API_PREFIXES + ("/references", "/training", "/admin")
+HOME_PATHS = {"/", "/index.html"}
+LARGE_REQUEST_LIMIT = 12_000_000
+IMPORT_ENDPOINTS = {
+    "/api/bitrix/preview", "/api/bitrix/preview-xlsx", "/api/bitrix/import",
+    "/api/contacts/preview", "/api/contacts/enrich",
+}
+
+
+def _is_document_request():
+    return request.headers.get("Sec-Fetch-Dest") == "document"
+
+
+def _accepts_html():
+    return request.accept_mimetypes.best == "text/html"
+
+
+def _ignore_document_revalidation():
+    # Let the portal adjust navigation and record each page opening.
+    if request.method == "GET" and (
+        request.path in PORTAL_PAGES
+        or request.path.endswith((".html", "/"))
+        or _is_document_request()
+    ):
+        request.environ.pop("HTTP_IF_MODIFIED_SINCE", None)
+        request.environ.pop("HTTP_IF_NONE_MATCH", None)
+
+
+def _current_request_user():
+    user = session_user()
+    auth = request.authorization
+    if not user and auth and auth.type.lower() == "basic":
+        user, _ = account(auth.username or "", auth.password or "")
+    return user
+
+
+def _login_required():
+    if (
+        request.method in READ_METHODS
+        and (request.path in PORTAL_PAGES or _accepts_html() or _is_document_request())
+        and not request.path.startswith(API_PREFIXES)
+    ):
+        return redirect("/login?next=" + request.path)
+    return jsonify(error="Требуется вход"), 401
+
+
+def _section_denied(user):
+    if (
+        user["role"] == "warehouse"
+        and section_access.landing(user) == "/warehouse/"
+        and request.method == "GET"
+        and (
+            request.path in HOME_PATHS
+            or request.headers.get("Sec-Fetch-Mode") == "navigate"
+            or _is_document_request()
+            or _accepts_html()
+        )
+        and not request.path.startswith(WAREHOUSE_NO_REDIRECT_PREFIXES)
+    ):
+        return redirect("/warehouse/")
+    return jsonify(error="У вас нет доступа к этому разделу"), 403
+
+
+def _apply_import_limits(user):
+    if section_access.canonical(request.path).startswith(("/admin", "/api/admin/")):
+        request.max_content_length = LARGE_REQUEST_LIMIT
+    if request.path in IMPORT_ENDPOINTS:
+        if not section_access.has(user, "administration"):
+            return jsonify(error="Импорт доступен только администратору"), 403
+        request.max_content_length = LARGE_REQUEST_LIMIT
+    return None
+
+
+def _export_denied(user):
+    is_allowed_price_download = (
+        request.path == "/warehouse/api/prices.xlsx" and section_access.has(user, "prices")
+    )
+    is_export = request.path.startswith("/api/export/") or request.path.lower().endswith(
+        (".csv", ".xlsx", ".xls", ".zip")
+    )
+    return not is_allowed_price_download and is_export and not user["canExport"]
+
+
+def _check_write_origin():
+    if request.method in SAFE_METHODS:
+        return None
+    if request.headers.get("X-Requested-With") != "OSK-Map":
+        return jsonify(error="Недопустимый запрос"), 403
+    origin = request.headers.get("Origin")
+    if origin and origin.rstrip("/") != request.host_url.rstrip("/"):
+        return jsonify(error="Недопустимый источник"), 403
+    return None
+
+
 @app.before_request
 def guard():
- # Portal documents must be served, instrumented and counted on each navigation.
- if request.method=='GET' and (request.path in PORTAL_PAGES or request.path.endswith(('.html','/')) or request.headers.get('Sec-Fetch-Dest')=='document'):
-  request.environ.pop('HTTP_IF_MODIFIED_SINCE',None);request.environ.pop('HTTP_IF_NONE_MATCH',None)
- if request.path in ('/healthz','/login','/login.css','/login.js','/assets/osk-logo.png'):return
- if request.path==manager_desk.SYNC and request.method in ('GET','HEAD'):return
- g.user=session_user()
- auth=request.authorization
- if not g.user and auth and auth.type.lower()=='basic':g.user,_=account(auth.username or '',auth.password or '')
- if not g.user:
-  if request.method in ('GET','HEAD') and (request.path in PORTAL_PAGES or request.accept_mimetypes.best=='text/html' or request.headers.get('Sec-Fetch-Dest')=='document') and not request.path.startswith(('/api/','/warehouse/api/')):
-   return redirect('/login?next='+request.path)
-  return jsonify(error='Требуется вход'),401
- g.user=section_access.decorate(g.user)
- if not section_access.allowed_path(g.user,request.path):
-  if g.user['role']=='warehouse' and section_access.landing(g.user)=='/warehouse/' and request.method=='GET' and (request.path in ('/','/index.html') or request.headers.get('Sec-Fetch-Mode')=='navigate' or request.headers.get('Sec-Fetch-Dest')=='document' or request.accept_mimetypes.best=='text/html') and not request.path.startswith(('/api/','/warehouse/api/','/references','/training','/admin')):return redirect('/warehouse/')
-  return jsonify(error='У вас нет доступа к этому разделу'),403
- if request.path in ('/','/index.html') and section_access.landing(g.user)!='/':return redirect(section_access.landing(g.user))
- if section_access.canonical(request.path).startswith(('/admin','/api/admin/')):request.max_content_length=12_000_000
- if request.path in ('/api/bitrix/preview','/api/bitrix/preview-xlsx','/api/bitrix/import','/api/contacts/preview','/api/contacts/enrich'):
-  if not section_access.has(g.user,'administration'):return jsonify(error='Импорт доступен только администратору'),403
-  request.max_content_length=12_000_000
- price_download=request.path=='/warehouse/api/prices.xlsx' and section_access.has(g.user,'prices')
- if not price_download and (request.path.startswith('/api/export/') or request.path.lower().endswith(('.csv','.xlsx','.xls','.zip'))) and not g.user['canExport']:
-  return jsonify(error='Выгрузка доступна только администратору'),403
- if request.method not in ('GET','HEAD','OPTIONS'):
-  if request.headers.get('X-Requested-With')!='OSK-Map':return jsonify(error='Недопустимый запрос'),403
-  origin=request.headers.get('Origin')
-  if origin and origin.rstrip('/')!=request.host_url.rstrip('/'):return jsonify(error='Недопустимый источник'),403
+    """Проверяем вход, доступ к разделу и ограничения действия в этом порядке."""
+    _ignore_document_revalidation()
+    if request.path in PUBLIC_ENTRY_PATHS:
+        return None
+    if request.path == manager_desk.SYNC and request.method in READ_METHODS:
+        return None
+
+    g.user = _current_request_user()
+    if not g.user:
+        return _login_required()
+    g.user = section_access.decorate(g.user)
+    if not section_access.allowed_path(g.user, request.path):
+        return _section_denied(g.user)
+
+    if request.path in HOME_PATHS:
+        landing = section_access.landing(g.user)
+        if landing != "/":
+            return redirect(landing)
+    import_denial = _apply_import_limits(g.user)
+    if import_denial is not None:
+        return import_denial
+    if _export_denied(g.user):
+        return jsonify(error="Выгрузка доступна только администратору"), 403
+    return _check_write_origin()
+
+
+PRIVATE_PAGE_PREFIXES = (
+    "/warehouse", "/admin/", "/api/admin/", "/training/", "/companies/training/",
+    "/references", "/companies/references/", "/competitors", "/companies/competitors/",
+)
+ACTIVITY_SCRIPT = '<script src="/activity.js" defer></script>'
+
+
+def _render_portal_html(response, user):
+    """Добавляем меню доступных разделов и счётчик только в страницы портала."""
+    import portal_visibility
+
+    response.direct_passthrough = False
+    html = response.get_data(as_text=True)
+    if request.path == "/admin/" and user.get("role") == "admin" and user.get("login") == USERNAME:
+        html = html.replace(
+            "<!-- OWNER_BAKERY_ADMIN -->",
+            '<a class="button" href="/baking/admin/">Админка «Мука и магия»</a>',
+            1,
+        )
+    if section_access.canonical(request.path).startswith("/training") and user["role"] != "admin":
+        html = html.replace(
+            "Доступно только администратору. Материалы готовятся к обучению менеджеров.",
+            "Здесь доступны назначенные вам материалы.",
+        ).replace("Только администратор", "Учебный курс ОСК")
+
+    html = portal_visibility.render(html, user, request.path, request.host)
+    if "/activity.js" not in html:
+        marker = next((tag for tag in ("</body>", "</html>") if tag in html), None)
+        html = html.replace(marker, ACTIVITY_SCRIPT + marker, 1) if marker else html + ACTIVITY_SCRIPT
+    response.set_data(html)
+    response.headers.pop("ETag", None)
+    response.headers.pop("Last-Modified", None)
+
+
+def _cache_policy(response):
+    if (
+        response.mimetype == "text/html"
+        or request.path in {"/admin", "/training", manager_desk.SYNC}
+        or request.path.startswith(PRIVATE_PAGE_PREFIXES)
+    ):
+        return "private, no-store"
+    if request.path.startswith("/tiles/") and response.status_code == 200:
+        return "private, max-age=604800"
+    return "private, no-cache"
+
+
 @app.after_request
 def headers(response):
- if response.status_code==200 and response.mimetype=='text/html' and getattr(g,'user',None):
-  response.direct_passthrough=False
-  html=response.get_data(as_text=True)
-  import portal_visibility
-  if request.path=='/admin/' and g.user.get('role')=='admin' and g.user.get('login')==USERNAME:
-   html=html.replace('<!-- OWNER_BAKERY_ADMIN -->','<a class="button" href="/baking/admin/">Админка «Мука и магия»</a>',1)
-  if section_access.canonical(request.path).startswith('/training') and g.user['role']!='admin':
-   html=html.replace('Доступно только администратору. Материалы готовятся к обучению менеджеров.','Здесь доступны назначенные вам материалы.').replace('Только администратор','Учебный курс ОСК')
-  html=portal_visibility.render(html,g.user,request.path,request.host)
-  if '/activity.js' not in html:
-   marker='</body>' if '</body>' in html else '</html>' if '</html>' in html else ''
-   script='<script src="/activity.js" defer></script>'
-   response.set_data(html.replace(marker,script+marker,1) if marker else html+script)
-  response.headers.pop('ETag',None);response.headers.pop('Last-Modified',None)
- response.headers['X-Content-Type-Options']='nosniff'
- response.headers['X-Frame-Options']='DENY'
- response.headers['Referrer-Policy']='strict-origin-when-cross-origin'
- response.headers['Cache-Control']='private, no-store' if response.mimetype=='text/html' or request.path.startswith('/warehouse') or request.path=='/admin' or request.path.startswith(('/admin/','/api/admin/','/training/','/companies/training/','/references','/companies/references/','/competitors','/companies/competitors/')) or request.path=='/training' else 'private, max-age=604800' if request.path.startswith('/tiles/') and response.status_code==200 else 'private, no-cache'
- if request.path==manager_desk.SYNC:response.headers['Cache-Control']='private, no-store'
- return response
+    user = getattr(g, "user", None)
+    if response.status_code == 200 and response.mimetype == "text/html" and user:
+        _render_portal_html(response, user)
+    response.headers.update({
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Cache-Control": _cache_policy(response),
+    })
+    return response
+
+
 @app.route('/login',methods=['GET','POST'])
 def login_page():
  error=''
