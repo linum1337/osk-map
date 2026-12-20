@@ -101,8 +101,8 @@ def _target(day, kind, row):
                       ensure_ascii=False, separators=(',', ':'))
 
 
-def parse_upload(kind, day, file):
-    title, mapping, required = FIELDS[kind]
+def _read_xlsx_upload(day, file):
+    """Проверяем имя и размер книги до того, как открывать её листы."""
     name = Path(file.filename or '').name
     if not name.lower().endswith('.xlsx') or DATE_RE.findall(name) != [day]:
         raise ValueError('Выберите Excel с датой выбранного выпуска в названии.')
@@ -111,66 +111,182 @@ def parse_upload(kind, day, file):
         raise ValueError('Файл больше 8 МБ.')
     with ZipFile(io.BytesIO(raw)) as archive:
         entries = archive.infolist()
-        if (len(entries) > 400 or sum(e.file_size for e in entries) > MAX_EXPANDED
-                or any(e.flag_bits & 1 for e in entries)
-                or any('vbaproject' in e.filename.lower() for e in entries)):
+        if (
+            len(entries) > 400
+            or sum(entry.file_size for entry in entries) > MAX_EXPANDED
+            or any(entry.flag_bits & 1 for entry in entries)
+            or any('vbaproject' in entry.filename.lower() for entry in entries)
+        ):
             raise ValueError('Файл слишком большой после распаковки или содержит неподдерживаемые данные.')
-    wb = load_workbook(io.BytesIO(raw), read_only=True, data_only=False, keep_links=False)
-    try:
-        if title not in wb.sheetnames:
-            raise ValueError(f'В книге нет листа «{title}».')
-        ws = wb[title]
-        if ws.max_row and ws.max_row > MAX_ROWS + 15:
+    return raw
+
+
+def _find_upload_columns(kind, title, mapping, required, rows):
+    """Находим шапку и оставляем итератор на первой строке данных."""
+    for _, line in zip(range(15), rows):
+        headers = [_cell(cell.value) for cell in line]
+        positions = {}
+        repeated = set()
+        for index, label in enumerate(headers):
+            if label in positions:
+                repeated.add(label)
+            else:
+                positions[label] = index
+
+        columns = {key: positions[label] for key, label in mapping.items() if label in positions}
+        if not required <= columns.keys():
+            continue
+        if repeated.intersection(mapping[key] for key in columns):
+            raise ValueError('В заголовке повторяются названия колонок.')
+        link = 'Карточка Битрикс24'
+        link_column = positions.get(link) if kind == 'plan' and link not in repeated else None
+        return columns, link_column
+
+    raise ValueError(f'На листе «{title}» не найдены обязательные колонки.')
+
+
+def _check_import_fields(kind, line, columns, values):
+    if any(line[index].data_type == 'f' for index in columns.values()):
+        raise ValueError('Поля импорта должны содержать значения, а не формулы.')
+    if any(len(value) > 8000 for value in values.values()):
+        raise ValueError('Одно из текстовых полей длиннее 8000 символов.')
+
+    crm = values['crm']
+    needs_crm_id = kind == 'analysis' or bool(crm)
+    if not values['company'] or (needs_crm_id and not re.fullmatch(r'[1-9][0-9]{0,15}', crm)):
+        raise ValueError('Укажите название компании и корректный ID CRM, если он необходим.')
+    if kind == 'plan':
+        if not all(values[key] for key in ('manager', 'detail', 'rank')):
+            raise ValueError('В строке плана нет ответственного, номера или задачи.')
+        if len(values['company']) > 280 or len(values['manager']) > 140:
+            raise ValueError('Слишком длинное название компании или имя ответственного.')
+
+
+def _tender_link(cell):
+    # Extract the literal address of a public tender without evaluating Excel.
+    source = re.fullmatch(
+        r'(?:=HYPERLINK\(")?(https://www\.b2b-center\.ru/[A-Za-z0-9_./%-]+)(?:","[^"\r\n]*"\))?',
+        _cell(cell.value),
+        flags=re.IGNORECASE,
+    )
+    return source[1] if source and len(source[1]) <= 1000 else None
+
+
+def _collect_upload_rows(kind, day, lines, columns, link_column):
+    result, targets = [], set()
+    for line in lines:
+        values = {key: _cell(line[index].value) for key, index in columns.items()}
+        if not any(values.values()):
+            continue
+        if len(result) >= MAX_ROWS:
             raise ValueError('В книге больше 5000 строк.')
-        rows = ws.iter_rows(max_col=64, max_row=min(ws.max_row or MAX_ROWS+16, MAX_ROWS+16))
-        found = {}
-        source_column = None
-        for _, line in zip(range(15), rows):
-            headers = [_cell(c.value) for c in line]
-            found = {key: headers.index(label) for key, label in mapping.items() if label in headers}
-            if required <= found.keys():
-                if any(headers.count(mapping[key]) != 1 for key in found):
-                    raise ValueError('В заголовке повторяются названия колонок.')
-                if kind == 'plan' and headers.count('Карточка Битрикс24') == 1:
-                    source_column = headers.index('Карточка Битрикс24')
-                break
-        else:
-            raise ValueError(f'На листе «{title}» не найдены обязательные колонки.')
-        result, seen = [], set()
-        for line in rows:
-            values = {key: _cell(line[i].value) for key, i in found.items()}
-            if not any(values.values()):
-                continue
-            if len(result) >= MAX_ROWS:
-                raise ValueError('В книге больше 5000 строк.')
-            if any(line[i].data_type == 'f' for i in found.values()):
-                raise ValueError('Поля импорта должны содержать значения, а не формулы.')
-            if any(len(v) > 8000 for v in values.values()):
-                raise ValueError('Одно из текстовых полей длиннее 8000 символов.')
-            crm = values['crm']
-            if not values['company'] or ((kind == 'analysis' or crm) and not re.fullmatch(r'[1-9][0-9]{0,15}', crm)):
-                raise ValueError('Укажите название компании и корректный ID CRM, если он необходим.')
-            if kind == 'plan' and not all(values[k] for k in ('manager', 'detail', 'rank')):
-                raise ValueError('В строке плана нет ответственного, номера или задачи.')
-            if kind == 'plan' and (len(values['company']) > 280 or len(values['manager']) > 140):
-                raise ValueError('Слишком длинное название компании или имя ответственного.')
-            if kind == 'plan' and not crm and source_column is not None:
-                # Extract only a literal public tender URL; never evaluate formulas.
-                source = re.fullmatch(
-                    r'(?:=HYPERLINK\(")?(https://www\.b2b-center\.ru/[A-Za-z0-9_./%-]+)(?:","[^"\r\n]*"\))?',
-                    _cell(line[source_column].value), flags=re.IGNORECASE)
-                if source and len(source[1]) <= 1000:
-                    values['source_url'] = source[1]
-            values['target'] = _target(day, kind, values)
-            if values['target'] in seen:
-                raise ValueError('В файле повторяется компания для одного ответственного.')
-            seen.add(values['target'])
-            result.append(values)
-        if not result:
-            raise ValueError('В файле нет строк для импорта.')
-        return result
-    finally:
-        wb.close()
+        _check_import_fields(kind, line, columns, values)
+        if kind == 'plan' and not values['crm'] and link_column is not None:
+            link = _tender_link(line[link_column])
+            if link:
+                values['source_url'] = link
+        target = _target(day, kind, values)
+        if target in targets:
+            raise ValueError('В файле повторяется компания для одного ответственного.')
+        targets.add(target)
+        values['target'] = target
+        result.append(values)
+
+    if not result:
+        raise ValueError('В файле нет строк для импорта.')
+    return result
+
+
+def parse_upload(kind, day, file):
+    """Читаем отдельную проекцию для импорта. Рабочую базу здесь не меняем."""
+    title, mapping, required = FIELDS[kind]
+    raw = _read_xlsx_upload(day, file)
+    workbook = load_workbook(io.BytesIO(raw), read_only=True, data_only=False, keep_links=False)
+
+    with closing(workbook):
+        if title not in workbook.sheetnames:
+            raise ValueError(f'В книге нет листа «{title}».')
+        sheet = workbook[title]
+        if sheet.max_row and sheet.max_row > MAX_ROWS + 15:
+            raise ValueError('В книге больше 5000 строк.')
+        rows = sheet.iter_rows(
+            max_col=64, max_row=min(sheet.max_row or MAX_ROWS + 16, MAX_ROWS + 16)
+        )
+        columns, link_column = _find_upload_columns(kind, title, mapping, required, rows)
+        return _collect_upload_rows(kind, day, rows, columns, link_column)
+
+
+PLAN_HEADERS = ('№', 'Блок', 'Компания', 'Что сделать', 'Результат', 'Ссылка', 'Итог / следующий шаг')
+PLAN_COLUMN_WIDTHS = (2, 6, 16, 29, 55, 43, 14, 37)
+PLAN_HEADER_ROW = 6
+
+
+def _format_plan_title(sheet, manager, day):
+    shown_date = date.fromisoformat(day).strftime('%d.%m.%Y')
+    for row_number, text in (
+        (2, f'{manager.split()[0]}, план на {shown_date}.'),
+        (3, 'Цены и условия поставки: сначала согласование со мной. Без моего одобрения КП клиенту не отправляем.'),
+        (4, 'Сначала приоритеты. Итог, следующий шаг и дату фиксируем в Битрикс24.'),
+    ):
+        is_title = row_number == 2
+        sheet.merge_cells(start_row=row_number, start_column=2, end_row=row_number, end_column=8)
+        cell = sheet.cell(row_number, 2, text)
+        cell.alignment = Alignment(vertical='center', wrap_text=True)
+        cell.font = Font(name='Helvetica Neue', size=14 if is_title else 10,
+                         color='FFFFFF' if is_title else '123049', bold=is_title)
+        if is_title:
+            cell.fill = PatternFill('solid', fgColor='123049')
+        sheet.row_dimensions[row_number].height = 30 if is_title else 22
+
+
+def _format_plan_header(sheet):
+    font = Font(name='Helvetica Neue', size=10, color='123049', bold=True)
+    fill = PatternFill('solid', fgColor='DCE9F3')
+    for column, header in enumerate(PLAN_HEADERS, 2):
+        cell = sheet.cell(PLAN_HEADER_ROW, column, header)
+        cell.fill = fill
+        cell.font = font
+    sheet.row_dimensions[PLAN_HEADER_ROW].height = 23
+
+
+def _plan_row_values(index, row):
+    url = (f"https://optik-sk.bitrix24.ru/crm/company/details/{row['crm']}/"
+           if row['crm'] else row.get('source_url'))
+    block = row.get('priority') or ''
+    if block.startswith(('1.', '2.')):
+        block = 'Приоритет' if block.startswith('1.') else 'Дальше'
+    return (
+        (index, block, row['company'], row['detail'], row.get('expected'),
+         'Открыть' if url else None, None),
+        url,
+    )
+
+
+def _write_plan_rows(sheet, rows):
+    # Reuse the same styles for the entire sheet instead of allocating them per cell.
+    body_font = Font(name='Helvetica Neue', size=10, color='123049')
+    link_font = Font(name='Helvetica Neue', size=10, color='14589D', underline='single')
+    alignment = Alignment(vertical='center', wrap_text=True)
+    feedback_fill = PatternFill('solid', fgColor='FFF5D5')
+    striped_fill = PatternFill('solid', fgColor='F0F5F9')
+    for index, row in enumerate(rows, 1):
+        row_number = PLAN_HEADER_ROW + index
+        values, url = _plan_row_values(index, row)
+        for column, value in enumerate(values, 2):
+            cell = sheet.cell(row_number, column, value)
+            if isinstance(value, str):
+                cell.data_type = 's'  # Imported text must never become an Excel formula.
+            cell.font = body_font
+            cell.alignment = alignment
+            if column == 8:
+                cell.fill = feedback_fill
+            elif row_number % 2 == 0:
+                cell.fill = striped_fill
+        if url:
+            link_cell = sheet.cell(row_number, 7)
+            link_cell.hyperlink = url
+            link_cell.font = link_font
+        sheet.row_dimensions[row_number].height = 84
 
 
 def _plan_workbook(day, manager, rows):
@@ -179,52 +295,13 @@ def _plan_workbook(day, manager, rows):
     sheet = workbook.active
     sheet.title = 'План'
     sheet.sheet_view.showGridLines = False
-    shown_date = date.fromisoformat(day).strftime('%d.%m.%Y')
-    for row_number, text in (
-        (2, f'{manager.split()[0]}, план на {shown_date}.'),
-        (3, 'Цены и условия поставки: сначала согласование со мной. Без моего одобрения КП клиенту не отправляем.'),
-        (4, 'Сначала приоритеты. Итог, следующий шаг и дату фиксируем в Битрикс24.'),
-    ):
-        sheet.merge_cells(start_row=row_number, start_column=2, end_row=row_number, end_column=8)
-        cell = sheet.cell(row_number, 2, text)
-        cell.alignment = Alignment(vertical='center', wrap_text=True)
-        cell.font = Font(name='Helvetica Neue', size=14 if row_number == 2 else 10,
-                         color='FFFFFF' if row_number == 2 else '123049', bold=row_number == 2)
-        if row_number == 2:
-            cell.fill = PatternFill('solid', fgColor='123049')
-        sheet.row_dimensions[row_number].height = 30 if row_number == 2 else 22
-    headers = ('№', 'Блок', 'Компания', 'Что сделать', 'Результат', 'Ссылка', 'Итог / следующий шаг')
-    for col, header in enumerate(headers, 2):
-        cell = sheet.cell(6, col, header)
-        cell.fill = PatternFill('solid', fgColor='DCE9F3')
-        cell.font = Font(name='Helvetica Neue', size=10, color='123049', bold=True)
-    sheet.row_dimensions[6].height = 23
-    for i, row in enumerate(rows, 1):
-        number = i + 6
-        url = (f"https://optik-sk.bitrix24.ru/crm/company/details/{row['crm']}/"
-               if row['crm'] else row.get('source_url'))
-        block = row.get('priority') or ''
-        if block.startswith(('1.', '2.')):
-            block = 'Приоритет' if block.startswith('1.') else 'Дальше'
-        values = (i, block, row['company'], row['detail'], row.get('expected'),
-                  'Открыть' if url else None, None)
-        for col, value in enumerate(values, 2):
-            cell = sheet.cell(number, col, value)
-            if isinstance(value, str):
-                cell.data_type = 's'  # Imported text must never become an Excel formula.
-            cell.font = Font(name='Helvetica Neue', size=10, color='123049')
-            cell.alignment = Alignment(vertical='center', wrap_text=True)
-            if col == 8 or number % 2 == 0:
-                cell.fill = PatternFill('solid', fgColor='FFF5D5' if col == 8 else 'F0F5F9')
-        if url:
-            sheet.cell(number, 7).hyperlink = url
-            sheet.cell(number, 7).font = Font(name='Helvetica Neue', size=10, color='14589D',
-                                              underline='single')
-        sheet.row_dimensions[number].height = 84
-    for col, width in zip('ABCDEFGH', (2, 6, 16, 29, 55, 43, 14, 37)):
-        sheet.column_dimensions[col].width = width
-    sheet.freeze_panes = 'A7'
-    sheet.auto_filter.ref = f'B6:H{6+len(rows)}'
+    _format_plan_title(sheet, manager, day)
+    _format_plan_header(sheet)
+    _write_plan_rows(sheet, rows)
+    for column, width in zip('ABCDEFGH', PLAN_COLUMN_WIDTHS):
+        sheet.column_dimensions[column].width = width
+    sheet.freeze_panes = f'A{PLAN_HEADER_ROW + 1}'
+    sheet.auto_filter.ref = f'B{PLAN_HEADER_ROW}:H{PLAN_HEADER_ROW + len(rows)}'
     stream = io.BytesIO()
     workbook.save(stream)
     stream.seek(0)
