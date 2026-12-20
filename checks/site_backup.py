@@ -1,20 +1,36 @@
 """End-to-end private backup, access control and restore into a new directory."""
-import os,sys,tempfile,base64,json,tarfile,io,subprocess,copy
+import os,sys,tempfile,base64,json,tarfile,io,subprocess,copy,secrets
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 with tempfile.TemporaryDirectory() as tmp:
  data=Path(tmp)/'live';data.mkdir()
- password='fixture-Secret-$\\\"-пароль-123!'
+ password=secrets.token_urlsafe(24)
  os.environ.update(DATA_DIR=str(data),APP_USER='admin',APP_PASSWORD=password)
  import server,crm_store,auth_store,warehouse_store as stock,warehouse_prices
+ from bakery import engine as bakery
  from portable_restore import verify,setup
  c=server.app.test_client();endpoint='/api/admin/backup/portable'
- passphrase='t9!QZ2vg'
- new_password='restored-fixture-password-42'
+ passphrase=secrets.token_hex(4)
+ new_password=secrets.token_urlsafe(24)
+ staff_password=secrets.token_urlsafe(24)
+ warehouse_password=secrets.token_urlsafe(24)
  def auth(name,pw):return {'Authorization':'Basic '+base64.b64encode((name+':'+pw).encode()).decode(),'X-Requested-With':'OSK-Map'}
  admin=auth('admin',password)
- assert auth_store.provision({'login':'Тест Новый','password':'fixturepw08'},'admin')[0]==201
- assert stock.provision({'login':'Тест Склад','password':'fixturepw09'})[0]==201
+ # Include a recipe created after deployment, not just the starter files.
+ from contextlib import closing
+ assert c.get('/baking/api/catalog').status_code==200
+ with closing(bakery.connect()) as bakery_db, bakery_db:
+  bakery_db.execute('INSERT INTO items VALUES(?,?,?,?,?,?)',(
+   'backup-recipe', 'recipe', json.dumps({'title':'Restored recipe fixture'}),
+   'published', 1000, 1,
+  ))
+  bakery_db.execute('INSERT INTO items VALUES(?,?,?,?,?,?)',(
+   'backup-draft', 'recipe', json.dumps({'title':'Private draft fixture'}),
+   'draft', 1001, 1,
+  ))
+ (data/'bakery'/'session.key').write_text('omit bakery session canary')
+ assert auth_store.provision({'login':'Тест Новый','password':staff_password},'admin')[0]==201
+ assert stock.provision({'login':'Тест Склад','password':warehouse_password})[0]==201
  with crm_store.connect() as db:
   db.execute('INSERT INTO records VALUES(?,?,1)',('backup-client',json.dumps({'officeId':'backup-client','name':'Fixture company','notes':'Manager note retained','status':'В работе'})))
   db.execute('INSERT INTO history(record_id,changes,actor) VALUES(?,?,?)',('backup-client',json.dumps({'notes':'Manager note retained'}),'Тест Новый'))
@@ -28,7 +44,7 @@ with tempfile.TemporaryDirectory() as tmp:
  (data/'tiles').mkdir(exist_ok=True);(data/'tiles/cache-canary').write_text('omit cache')
  (data/'backups').mkdir(exist_ok=True);(data/'backups/old-canary').write_text('omit old backup')
  assert c.post(endpoint,json={}).status_code==401
- for user,pw in [('Тест Новый','fixturepw08'),('Тест Склад','fixturepw09')]:assert c.post(endpoint,headers=auth(user,pw),json={}).status_code==403
+ for user,pw in [('Тест Новый',staff_password),('Тест Склад',warehouse_password)]:assert c.post(endpoint,headers=auth(user,pw),json={}).status_code==403
  assert c.post(endpoint,headers={'Authorization':admin['Authorization']},json={}).status_code==403
  assert c.post(endpoint,headers=admin|{'Origin':'https://other.invalid'},json={}).status_code==403
  assert c.post('/api/admin/backup',headers=admin,json={}).status_code==403
@@ -39,12 +55,16 @@ with tempfile.TemporaryDirectory() as tmp:
  keyring=Path(tmp)/'gpg';keyring.mkdir(mode=0o700)
  encrypted=Path(tmp)/'archive.gpg';encrypted.write_bytes(response.data)
  command=['gpg','--homedir',str(keyring),'--batch','--no-tty','--pinentry-mode','loopback','--no-symkey-cache','--passphrase-fd','0','--decrypt',str(encrypted)]
- assert subprocess.run(command,input=b'wrong-passphrase\n',capture_output=True).returncode!=0
+ assert subprocess.run(command,input=(secrets.token_urlsafe(24)+'\n').encode(),capture_output=True).returncode!=0
  plain=subprocess.run(command,input=(passphrase+'\n').encode(),capture_output=True,check=True).stdout
  with tarfile.open(fileobj=io.BytesIO(plain),mode='r:gz') as archive:
   names=archive.getnames();assert len(names)==len(set(names))
   assert 'osk-portal/catalogues/tsap-terminals.json' in names
   assert 'osk-portal/database_dump.py' in names
+  assert 'osk-portal/bakery/gateway.py' in names
+  assert 'osk-portal/bakery/public/index.html' in names
+  assert 'osk-portal/data/bakery/bakery.sqlite3' in names
+  assert 'osk-portal/data/bakery/session.key' not in names
   # Проверяем не только наличие, но и точное содержимое инструкций в архиве.
   source_root=Path(__file__).resolve().parents[1]
   for guide in ('ВОССТАНОВЛЕНИЕ.txt','MAINTAINING.md'):
@@ -58,6 +78,20 @@ with tempfile.TemporaryDirectory() as tmp:
   archive.extractall(restore,filter='data')
  root=restore/'osk-portal';result=verify(root)
  assert {'ВОССТАНОВЛЕНИЕ.txt','MAINTAINING.md'}<=set(result['files'])
+ assert result['databases']['data/bakery/bakery.sqlite3']['items'] >= 2
+ # Older exports could be internally consistent yet omit the entire bakery package.
+ manifest_path=root/'BACKUP-MANIFEST.json'
+ original_manifest=manifest_path.read_bytes()
+ incomplete=copy.deepcopy(result)
+ for name in tuple(incomplete['files']):
+  if name.startswith(('bakery/', 'data/bakery/')):
+   del incomplete['files'][name]
+ del incomplete['databases']['data/bakery/bakery.sqlite3']
+ manifest_path.write_text(json.dumps(incomplete))
+ try:verify(root)
+ except ValueError as error:assert 'Муки и магии' in str(error)
+ else:raise AssertionError('Backup missing required bakery package accepted')
+ finally:manifest_path.write_bytes(original_manifest)
  tables=result['databases']['data/crm.sqlite3']
  assert tables['accounts']==1 and tables['warehouse_accounts']==1 and tables['warehouse_items']==1 and tables['warehouse_history']==2
  assert not (root/'data/runtime-settings.json').exists()
@@ -83,20 +117,38 @@ def auth(name,pw):return {'Authorization':'Basic '+base64.b64encode((name+':'+pw
 assert c.get('/healthz',base_url=base).status_code==200
 admin=auth(os.environ['APP_USER'],os.environ['APP_PASSWORD'])
 assert c.get('/api/me',base_url=base,headers=admin).json['role']=='admin'
-user=auth('Тест Новый','fixturepw08');warehouse=auth('Тест Склад','fixturepw09')
+catalog=c.get('/baking/api/catalog',base_url=base).json['items']
+assert any(item.get('id')=='backup-recipe' and item.get('title')=='Restored recipe fixture' for item in catalog)
+assert all(item.get('id')!='backup-draft' for item in catalog)
+from contextlib import closing
+from bakery import engine as bakery
+with closing(bakery.connect()) as bakery_db:
+ assert bakery_db.execute("SELECT status FROM items WHERE id='backup-draft'").fetchone()[0]=='draft'
+def logged_in_client(name, password):
+ client=server.app.test_client()
+ login_html=client.get('/login',base_url=base).get_data(as_text=True)
+ csrf=re.search('name="csrf" value="([^"]+)"',login_html)[1]
+ reply=client.post('/login',base_url=base,data={'login':name,'password':password,'csrf':csrf})
+ assert reply.status_code==303
+ return client
+owner=logged_in_client(os.environ['APP_USER'],os.environ['APP_PASSWORD'])
+assert owner.get('/baking/admin/backup.sqlite3',base_url=base).status_code==200
+user=auth('Тест Новый',os.environ['TEST_STAFF_PASSWORD']);warehouse=auth('Тест Склад',os.environ['TEST_WAREHOUSE_PASSWORD'])
 for path in ['/','/transport/','/suppliers/','/companies/','/requests/','/warehouse/']:assert c.get(path,base_url=base,headers=user).status_code==200,path
 assert c.get('/api/records',base_url=base,headers=user).json[0]['notes']=='Manager note retained'
 assert c.get('/api/records',base_url=base,headers=warehouse).status_code==403
+staff=logged_in_client('Тест Новый',os.environ['TEST_STAFF_PASSWORD'])
+assert staff.get('/baking/admin/backup.sqlite3',base_url=base).status_code==403
 snap=warehouse_store.snapshot(True);assert snap['items'][0]['status']=='sold' and snap['items'][0]['orderNumber']=='BACKUP-ORDER-42'
 assert len(warehouse_store.history())==2
 assert warehouse_prices.catalogue()['rows'][0]['prices']['base']=='10.00'
 text=c.get('/login',base_url=base).get_data(as_text=True);token=re.search('name="csrf" value="([^"]+)"',text)[1]
-response=c.post('/login',base_url=base,data={'login':'Тест Новый','password':'fixturepw08','csrf':token})
+response=c.post('/login',base_url=base,data={'login':'Тест Новый','password':os.environ['TEST_STAFF_PASSWORD'],'csrf':token})
 assert response.status_code==303 and c.get('/api/me',base_url=base).json['role']=='manager'
 assert Path(os.environ['DATA_DIR'],'modules/suppliers/fixture.json').read_text()=='{"data":"Supplier data retained"}'
 print('Restored app verified')
 '''
- env=dict(os.environ,DATA_DIR=str(root/'data'));check=subprocess.run([sys.executable,'-c',code],cwd=root,env=env,capture_output=True,text=True)
+ env=dict(os.environ,DATA_DIR=str(root/'data'),TEST_STAFF_PASSWORD=staff_password,TEST_WAREHOUSE_PASSWORD=warehouse_password);check=subprocess.run([sys.executable,'-c',code],cwd=root,env=env,capture_output=True,text=True)
  assert check.returncode==0,check.stderr
  assert check.stdout.strip()=='Restored app verified'
  assert (root/'data/session.key').read_bytes()!=(data/'session.key').read_bytes()
