@@ -1,0 +1,45 @@
+.osk-contact-page{margin:0;background:#f1f5fa;color:#122b45;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.osk-contact-main,.osk-contact-main *{box-sizing:border-box}
+.osk-contact-main{width:min(1100px,100%);margin:auto;padding:28px 20px max(35px,env(safe-area-inset-bottom))}
+.osk-contact-hero{padding:clamp(20px,4vw,36px);margin-bottom:20px;border-radius:20px;color:#fff;background:linear-gradient(130deg,#062653,#123b70);box-shadow:0 12px 25px #0e2d5524}
+.osk-contact-hero p{margin:0;font-size:12px;font-weight:800;letter-spacing:.13em;color:#e3edff}
+.osk-contact-hero p::before{content:"";display:inline-block;width:19px;height:4px;margin-right:8px;vertical-align:3px;background:#ff575e;border-radius:5px}
+.osk-contact-hero h1{margin:5px 0 3px;color:#fff;font-size:clamp(30px,5vw,47px);line-height:1.13}
+.osk-contact-hero div{max-width:60ch;color:#ecf3ff}
+.osk-contact-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.osk-contact-panel{border:1px solid #d5e0ec;border-radius:18px;background:#fff;padding:clamp(16px,3vw,26px)}
+.osk-contact-panel h2{color:#102d55;font-size:21px;line-height:1.3;margin:0 0 5px}
+.osk-contact-muted,.osk-contact-privacy{color:#43586d;margin:0;font-size:14px}
+.osk-contact-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:17px 0}
+.osk-contact-fields label{min-width:0;display:grid;gap:4px;font-size:14px;font-weight:650}
+.osk-contact-fields input{width:100%;min-width:0;font:inherit;font-weight:400;font-size:16px;color:#142d46;border:1px solid #aebfd0;border-radius:10px;padding:8px 10px;min-height:44px;background:white}
+.osk-contact-fields input::placeholder{color:#5d7186}
+.osk-contact-wide{grid-column:1/-1}
+.osk-contact-actions{display:flex;flex-wrap:wrap;gap:8px}
+.osk-contact-actions button{border:1px solid #aebfd0;border-radius:10px;padding:8px 14px;min-height:44px;background:#fff;color:#0d315e;font:700 15px/1.2 system-ui,sans-serif;cursor:pointer}
+.osk-contact-actions button:hover{background:#edf4ff}
+.osk-contact-actions .osk-contact-primary{color:#fff;background:#123f74;border-color:#123f74}
+.osk-contact-actions .osk-contact-primary:hover{background:#0b2d56}
+.osk-contact-actions button:disabled{opacity:.55}
+.osk-contact-main :focus-visible{outline:2px solid #215e9e;outline-offset:3px}
+.osk-contact-privacy{margin-top:15px}
+.osk-contact-preview{text-align:center}
+.osk-contact-empty{margin:17px 0 0;padding:40px 12px;border-radius:14px;border:1px dashed #b6c8dd;background:#f5f8fc;color:#43586d}
+.osk-contact-frame{width:min(100%,290px);margin:14px auto 10px;border:1px solid #dce5ef;border-radius:18px;padding:4px;background:white}
+#osk-contact-canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.osk-contact-person{margin:7px 0 3px;font-size:17px;font-weight:750;overflow-wrap:anywhere}
+.osk-contact-downloads{justify-content:center;margin-top:12px}
+#osk-contact-status:not(:empty){margin-top:8px}
+#osk-contact-error{padding:8px 10px;border-radius:8px;background:#fff1f1;color:#922626;font-size:14px}
+@media(max-width:800px){.osk-contact-main{padding:12px 12px calc(88px + env(safe-area-inset-bottom))}.osk-contact-grid{grid-template-columns:1fr;gap:12px}.osk-contact-hero{margin-bottom:12px}.osk-contact-panel{scroll-margin-top:68px}}
+@media(max-width:360px){.osk-contact-fields{grid-template-columns:1fr}}
+#osk-contact-storage-status:not(:empty){margin-top:8px}
+.osk-contact-clear-saved{border:0;background:transparent;color:#9e292d;cursor:pointer;padding:8px 0 0;font:650 14px/1.3 system-ui,sans-serif;text-decoration:underline;text-underline-offset:2px;min-height:44px}
+.osk-contact-company{margin:0;padding:8px 10px;border-radius:8px;background:#edf4fc;color:#213b58;font-size:14px;overflow-wrap:anywhere}
+.osk-contact-page .portal-skip{position:fixed;top:50px;left:8px;z-index:20001;transform:translateY(-200px);padding:8px 12px;border-radius:8px;background:#fff;color:#123f74}
+.osk-contact-page .portal-skip:focus{transform:none}
+@media(min-width:361px) and (max-width:800px){
+ .osk-contact-panel form .osk-contact-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .osk-contact-panel form .osk-contact-actions button{font-size:14px;padding-inline:5px}
+ .osk-contact-panel form .osk-contact-actions button[type=reset]{justify-self:start;border-color:transparent;text-decoration:underline;text-underline-offset:2px}
+}

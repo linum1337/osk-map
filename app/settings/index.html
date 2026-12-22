@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ОСК · Контактные данные</title>
+  <link rel="stylesheet" href="/portal-nav.css">
+  <link rel="stylesheet" href="/settings/contact-card.css">
+</head>
+<body class="osk-contact-page">
+<a class="portal-skip" href="#contact-settings">К настройкам</a>
+<main id="contact-settings" class="osk-contact-main">
+  <header class="osk-contact-hero">
+    <p>НАСТРОЙКИ</p>
+    <h1>Контактные данные</h1>
+    <div>Покажите свою QR-визитку клиенту: камера распознает контакт, а клиент подтвердит его сохранение.</div>
+  </header>
+  <div class="osk-contact-grid">
+    <section class="osk-contact-panel" aria-labelledby="contact-edit-title">
+      <h2 id="contact-edit-title">Рабочие контакты</h2>
+      <p class="osk-contact-muted">Укажите фамилию, имя и хотя бы один способ связи.</p>
+      <form id="osk-contact-form" method="post">
+        <div class="osk-contact-fields">
+          <label>Фамилия<input data-field="family" maxlength="60" required placeholder="Иванов"></label>
+          <label>Имя<input data-field="given" maxlength="50" required placeholder="Иван"></label>
+          <label>Отчество<input data-field="patronymic" maxlength="60" placeholder="Петрович"></label>
+          <label>Телефон<input data-field="phone" type="tel" maxlength="30" placeholder="+7 900 000-00-00"></label>
+          <label class="osk-contact-wide">Почта<input data-field="email" type="email" maxlength="100" placeholder="name@example.com"></label>
+          <p class="osk-contact-company osk-contact-wide">Компания: <strong id="osk-contact-company">Оптикстройкомплект (ОСК)</strong></p>
+        </div>
+        <p id="osk-contact-error" role="alert" hidden></p>
+        <div class="osk-contact-actions">
+          <button type="submit" class="osk-contact-primary" id="osk-contact-generate" disabled>Создать QR-код</button>
+          <button type="button" id="osk-contact-save" disabled>Сохранить данные</button>
+          <button type="reset">Очистить форму</button>
+        </div>
+      </form>
+      <p class="osk-contact-privacy">По кнопке «Сохранить данные» контакты остаются в этом браузере для вашей учётной записи. На сервер они не отправляются. Не сохраняйте их на чужом устройстве.</p>
+      <p id="osk-contact-storage-status" class="osk-contact-muted" aria-live="polite"></p>
+      <button type="button" class="osk-contact-clear-saved" id="osk-contact-clear-saved" hidden>Удалить сохранённые данные</button>
+      <noscript>Для создания визитки включите JavaScript в браузере.</noscript>
+    </section>
+    <section class="osk-contact-panel osk-contact-preview" aria-labelledby="contact-preview-title">
+      <h2 id="contact-preview-title" tabindex="-1">QR-визитка</h2>
+      <p id="osk-contact-empty" class="osk-contact-empty">Заполните рабочие контакты и нажмите «Создать QR-код».</p>
+      <div id="osk-contact-output" hidden>
+        <div class="osk-contact-frame">
+          <canvas id="osk-contact-canvas" role="img" aria-label="QR-код рабочей визитки"></canvas>
+        </div>
+        <p class="osk-contact-person" id="osk-contact-person"></p>
+        <p class="osk-contact-muted">Наведите камеру телефона и выберите добавление контакта.</p>
+        <div class="osk-contact-actions osk-contact-downloads">
+          <button type="button" id="osk-contact-png">Скачать PNG</button>
+          <button type="button" id="osk-contact-vcf">Скачать контакт (.vcf)</button>
+        </div>
+      </div>
+      <p id="osk-contact-status" class="osk-contact-muted" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+<script src="/portal-nav.js" defer></script>
+<script src="/vendor/qrcode-generator-2.0.4.js" defer></script>
+<script src="/settings/contact-card.js" defer></script>
+</body>
+</html>

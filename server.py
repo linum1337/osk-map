@@ -68,7 +68,7 @@ for module in ('transport','suppliers'):
 
 TRAINING_COURSES=tuple(training_access.COURSES)
 TRAINING_PAGE_PATHS={'/training/'+slug+'/' for slug in TRAINING_COURSES}
-PORTAL_PAGES={'/competitors','/competitors/','/','/index.html','/transport','/transport/','/suppliers','/suppliers/','/companies','/companies/','/requests','/requests/','/warehouse','/warehouse/','/admin','/admin/','/training','/training/','/training/optical-cable/','/references','/references/'} | {manager_desk.PAGE, section_access.REFERENCE_VIDEO, section_access.REFERENCE_VIDEO.rstrip('/')} | TRAINING_PAGE_PATHS | {path.rstrip('/') for path in TRAINING_PAGE_PATHS}
+PORTAL_PAGES={'/settings/','/competitors','/competitors/','/','/index.html','/transport','/transport/','/suppliers','/suppliers/','/companies','/companies/','/requests','/requests/','/warehouse','/warehouse/','/admin','/admin/','/training','/training/','/training/optical-cable/','/references','/references/'} | {manager_desk.PAGE, section_access.REFERENCE_VIDEO, section_access.REFERENCE_VIDEO.rstrip('/')} | TRAINING_PAGE_PATHS | {path.rstrip('/') for path in TRAINING_PAGE_PATHS}
 
 # Requests served before session lookup. The sync probe only bypasses the
 # generic page guard; its route still checks its own access rules.
@@ -226,7 +226,7 @@ def _render_portal_html(response, user):
         ).replace("Только администратор", "Учебный курс ОСК")
 
     html = portal_visibility.render(html, user, request.path, request.host)
-    if "/activity.js" not in html:
+    if not request.path.startswith("/settings/") and "/activity.js" not in html:
         marker = next((tag for tag in ("</body>", "</html>") if tag in html), None)
         html = html.replace(marker, ACTIVITY_SCRIPT + marker, 1) if marker else html + ACTIVITY_SCRIPT
     if request.path in PORTAL_PAGES:
@@ -446,6 +446,11 @@ def index():
  return Response(html.replace('<!-- OWNER_DESK -->',card,1),mimetype='text/html')
 @app.get('/index.html')
 def legacy_index():return redirect('/')
+@app.get('/settings', strict_slashes=False)
+def contact_settings():
+ if not request.path.endswith('/'):return redirect('/settings/')
+ return send_from_directory(ROOT/'app'/'settings','index.html')
+
 @app.get('/references')
 def references_redirect():return redirect('/references/')
 @app.get('/references/')

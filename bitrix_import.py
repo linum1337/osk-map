@@ -200,10 +200,123 @@ def plan(c,payload,app_dir):
  summary['recordsAfter']=len(records);summary['managerChangesCount']=len(summary['managerChanges']);summary['excludedCount']=len(summary['excluded']);summary['reviewCount']=len(summary['review']);summary['visibleAfter']=sum((scope is None or id in scope) and visible(r,centres) for id,r in records.items())
  return records,changes,scope,centres,summary
 
+CLIENT_DETAILS_MODE='client-details-only'
+CLIENT_COMPANY_FIELDS={'address','website','phone','email'}
+
+def details_plan(c,payload,app_dir):
+ """Refresh only client information and CRM links; protect workflow fields and ambiguous matches."""
+ before={id:dict(json.loads(data),version=version) for id,data,version in c.execute('SELECT id,data,version FROM records')}
+ records=copy.deepcopy(before);scope,centres=initial_workspace(c,app_dir)
+ by_id=collections.defaultdict(list);by_alias=collections.defaultdict(set);by_phone=collections.defaultdict(set);by_host=collections.defaultdict(set);by_email=collections.defaultdict(set)
+ edited=collections.defaultdict(set)
+ for oid,value in c.execute('SELECT record_id,changes FROM history'):
+  try:edited[oid].update(set(json.loads(value))&EDITABLE)
+  except (ValueError,TypeError):continue
+ def index(oid,r):
+  owners=r.get('crmMatches') or []
+  for m in owners:
+   if str(m.get('id','')).isdigit():by_id[str(m['id'])].append((oid,m))
+  for tok in set().union(*(aliases(x) for x in [r.get('name'),r.get('brandName'),*(m.get('name') for m in owners)])):by_alias[tok].add(oid)
+  for tok in phone_set(joined(r.get('generalPhone'),r.get('officePhone'),r.get('phone'),*(m.get('phone') for m in owners))):by_phone[tok].add(oid)
+  if (tok:=host(r.get('website'))):by_host[tok].add(oid)
+  for tok in contacts.values(r.get('email'),email=True):by_email[tok].add(oid)
+ for oid,r in records.items():index(oid,r)
+ raw_allowed=payload.get('allowedNewIds',[])
+ ids={x['crmId'] for x in payload['companies']}
+ if not isinstance(raw_allowed,list) or any(not isinstance(i,str) or i not in ids for i in raw_allowed) or len(raw_allowed)!=len(set(raw_allowed)):
+  raise ValueError('Некорректный список согласованных новых ID')
+ allow=set(raw_allowed)
+ validated=[];hosts=set();incoming_alias=collections.defaultdict(set);incoming_phone=collections.defaultdict(set);incoming_host=collections.defaultdict(set);incoming_email=collections.defaultdict(set)
+ for x in payload['companies']:
+  i=x['crmId'];name=x.get('name');owner=x.get('owner');raw=x.get('companyFields');cf=x.get('contactFields')
+  if not re.fullmatch(r'[1-9]\d{0,19}',i) or not isinstance(name,str) or not 1<=len(name.strip())<=10000 or not isinstance(owner,str) or not 1<=len(owner.strip())<=200 or type(x.get('row')) is not int or x['row']<2:
+   raise ValueError('Некорректные данные карточки компании')
+  for fields,keys in [(raw,CLIENT_COMPANY_FIELDS),(cf,set(contacts.FIELDS))]:
+   if not isinstance(fields,dict) or set(fields)-keys or any(not isinstance(v,str) or len(v)>100000 for v in fields.values()):
+    raise ValueError('Файл содержит неподдерживаемые поля клиента')
+  u=urlsplit(x.get('url',''));h=u.hostname or ''
+  if u.scheme!='https' or not h.endswith('.bitrix24.ru') or u.netloc!=h or u.path.rstrip('/')!='/crm/company/details/'+i or u.query or u.fragment:
+   raise ValueError('Некорректная ссылка на карточку Битрикс24')
+  hosts.add(h);validated.append((x,raw,cf,h));an=aliases(name)
+  p=phone_set(joined(raw.get('phone'),cf.get('Телефоны контактов'),cf.get('Телефон основного контакта')));wh=host(raw.get('website'))
+  for v in an:incoming_alias[v].add(i)
+  for v in p:incoming_phone[v].add(i)
+  if wh:incoming_host[wh].add(i)
+  for v in contacts.values(raw.get('email'),email=True):incoming_email[v].add(i)
+ if len(hosts)>1:raise ValueError('В одном файле разрешён один портал Битрикс24')
+ summary={'source':payload['sourceFile'],'date':payload['date'],'reportCompanies':len(ids),'matchedById':0,'matchedByEvidence':0,'managerChangesCount':0,'managerChanges':[],'addedCompanies':0,'addedRecords':0,'updatedRecords':0,'newVisibleRecords':0,'review':[],'excluded':[],'eligibleNewCompanies':[],'unchangedNewerRecords':[],'updatedLinks':0,'contactCompaniesCount':0}
+ for x,raw,cf,h in validated:
+  i=x['crmId'];name=x['name'];owner=x['owner'];ex=excluded(x);ref=by_id.get(i,[])
+  if ref:summary['matchedById']+=1
+  if not ref and not ex:
+   # New CRM links require at least two unique, independent pieces of evidence on both sides.
+   name_ids=set().union(*(by_alias[v] for v in aliases(name)))
+   name_peers=set().union(*(incoming_alias[v] for v in aliases(name)))
+   wh=host(raw.get('website'))
+   direct_phones=phone_set(raw.get('phone'))
+   mail=contacts.values(raw.get('email'),email=True)
+   ph_ids=set().union(*(by_phone[v] for v in direct_phones if incoming_phone[v]=={i} and len(by_phone[v])==1))
+   em_ids=set().union(*(by_email[v] for v in mail if incoming_email[v]=={i} and len(by_email[v])==1))
+   web_ids=by_host[wh] if wh and incoming_host[wh]=={i} and len(by_host[wh])==1 else set()
+   evidence=name_ids&(web_ids|(ph_ids&em_ids))
+   conflicting=(web_ids|ph_ids|em_ids)-evidence
+   if len(evidence)==1 and len(name_ids)==1 and name_peers=={i} and not conflicting:
+    oid=next(iter(evidence));r=records[oid]
+    if not r.get('crmMatches') and not r.get('hiddenReason') and (scope is None or oid in scope) and visible(r,centres) and (r.get('bitrixReportDate') or '')<=payload['date']:
+     m={'id':i,'owner':owner,'matchReason':'Уникальные название и сайт или название, телефон и почта'}
+     r['crmMatches']=[m];ref=[(oid,m)];summary['matchedByEvidence']+=1
+  if not ref:
+   # Require positive review for creating a new record; a plausible pre-existing match is never silently linked or duplicated.
+   an=aliases(name);p=phone_set(joined(raw.get('phone'),cf.get('Телефоны контактов'),cf.get('Телефон основного контакта')));wh=host(raw.get('website'))
+   mail=contacts.values(raw.get('email'),email=True)
+   candidates=set().union(*(by_alias[v] for v in an),*(by_phone[v] for v in p),*(by_email[v] for v in mail),by_host[wh] if wh else set())
+   peers=set().union(*(incoming_alias[v] for v in an),*(incoming_phone[v] for v in p),*(incoming_email[v] for v in mail),incoming_host[wh] if wh else set())-{i}
+   if ex or owner not in MANAGERS:
+    summary['excluded'].append({'id':i,'name':name,'reason':ex or 'Новый клиент вне четырёх менеджеров'});continue
+   if candidates or peers:
+    summary['review'].append({'id':i,'name':name,'reason':'Возможный дубль по названию, телефону, почте или сайту: нужно проверить вручную','candidates':sorted(candidates),'crmIds':sorted(peers)});continue
+   if len(an)==0:
+    summary['review'].append({'id':i,'name':name,'reason':'Короткое название: не удалось проверить дубли'});continue
+   oid='office-'+str(2_000_000+int(i))
+   if oid in records:
+    summary['review'].append({'id':i,'name':name,'reason':'Внутренний ID уже занят'});continue
+   summary['eligibleNewCompanies'].append({'id':i,'name':name,'owner':owner,'url':x['url']})
+   if i not in allow:continue
+   match={'id':i,'owner':owner}
+   r={'id':'bitrix-'+i,'officeId':oid,'name':name,'city':'Город не указан','region':'Требует уточнения','district':'Не определён','lat':None,'lon':None,'address':'','office':False,'officeType':'Компания из Битрикс24','addressStatus':'Адрес не указан','website':'','group':'Компании из Битрикс24','services':['Профиль требует уточнения'],'key':'bitrix:'+i,'manager':owner,'officePhone':'','generalPhone':'','phone':'','email':'','status':'Не обработан','notes':'','contactSources':[],'crmMatches':[match],'fromBitrix':True,'version':1}
+   records[oid]=r;ref=[(oid,match)];summary['addedCompanies']+=1;summary['addedRecords']+=1
+   if scope is not None and visible(r,centres):scope.add(oid)
+   if visible(r,centres):summary['newVisibleRecords']+=1
+  obs=contacts.observation(cf,contacts.source(payload,x['row']))
+  if obs:summary['contactCompaniesCount']+=1
+  for oid,m in ref:
+   r=records[oid]; prior=m.get('clientDetailsSource') or {};old_url=urlsplit(m.get('url') or '')
+   old_host=old_url.hostname or ''
+   if old_host and old_host!=h:
+    summary['review'].append({'id':i,'name':name,'reason':'Связь указывает на другой портал Битрикс24','candidates':[oid]});continue
+   if max(prior.get('date',''),r.get('bitrixReportDate','') or '')>payload['date']:
+    summary['unchangedNewerRecords'].append(oid);continue
+   if m.get('url')!=x['url']:summary['updatedLinks']+=1
+   m.update(name=name,url=x['url'],clientDetailsSource=contacts.source(payload,x['row']))
+   m['phone']=contacts.merge(m.get('phone'),raw.get('phone'))
+   m['email']=contacts.merge(m.get('email'),raw.get('email'),email=True)
+   if not m.get('sourceFile'):
+    m.update(sourceFile=payload['sourceFile'],sheet=payload['sheet'],row=x['row'],period=datetime.date.fromisoformat(payload['date']).strftime('%d.%m.%Y'))
+   idx=next(j for j,v in enumerate(r['crmMatches']) if v is m)
+   r['crmMatches'][idx]=m=contacts.attach(m,obs)
+   for field,value in [('website',website(raw.get('website'))),('generalPhone',clean(raw.get('phone'))),('email',clean(raw.get('email')))]:
+    if value and not r.get(field) and field not in edited[oid]:r[field]=value
+   if raw.get('address') and not r.get('address'):
+    r.update(address=raw['address'],addressStatus='Адрес из CRM — не проверен',office=True)
+  if ref and (ref[0][0] not in before or not before[ref[0][0]].get('crmMatches')):index(ref[0][0],records[ref[0][0]])
+ changes={id:{k:v for k,v in r.items() if k!='version' and (id not in before or before[id].get(k)!=v)} for id,r in records.items() if id not in before or r!=before[id]}
+ summary.update(updatedRecords=sum(id in before for id in changes),recordsAfter=len(records),reviewCount=len(summary['review']),excludedCount=len(summary['excluded']),eligibleNewCompaniesCount=len(summary['eligibleNewCompanies']))
+ return records,changes,scope,centres,summary
+
 def run(payload,db,app_dir,apply=False):
  if payload.get('format')!='osk-bitrix-company-import-v1':raise ValueError('Unsupported report format')
  mode=payload.get('mode');limited=mode is not None
- if mode not in (None,'responsibles-only','linked-contacts-only','responsibles-and-contacts'):raise ValueError('Unsupported import mode')
+ if mode not in (None,'responsibles-only','linked-contacts-only','responsibles-and-contacts',CLIENT_DETAILS_MODE):raise ValueError('Unsupported import mode')
  try:report_date=datetime.date.fromisoformat(payload['date'])
  except (ValueError,TypeError,KeyError):raise ValueError('Invalid report date')
  if payload['date']!=report_date.isoformat():raise ValueError('Use an ISO report date')
@@ -231,6 +344,7 @@ def run(payload,db,app_dir,apply=False):
   if prior:c.rollback();c.close();return dict(json.loads(prior[0]),alreadyImported=True)
   if mode=='responsibles-only':records,changes,scope,centres,summary=owners_plan(c,payload)
   elif mode in ('linked-contacts-only','responsibles-and-contacts'):records,changes,scope,centres,summary=contacts_plan(c,payload,mode=='responsibles-and-contacts')
+  elif mode==CLIENT_DETAILS_MODE:records,changes,scope,centres,summary=details_plan(c,payload,Path(app_dir))
   else:records,changes,scope,centres,summary=plan(c,payload,Path(app_dir))
   if apply:
    actor=('Ответственные Битрикс24 ' if mode=='responsibles-only' else 'Контакты Битрикс24 ' if mode=='linked-contacts-only' else 'Импорт Битрикс24 ')+payload['date'];has_actor='actor' in {r[1] for r in c.execute('PRAGMA table_info(history)')}
@@ -240,6 +354,8 @@ def run(payload,db,app_dir,apply=False):
     else:c.execute('INSERT INTO records(id,data,version) VALUES(?,?,1)',(id,json.dumps(r,ensure_ascii=False)))
     if has_actor:c.execute('INSERT INTO history(record_id,changes,actor) VALUES(?,?,?)',(id,json.dumps(fields,ensure_ascii=False),actor))
     else:c.execute('INSERT INTO history(record_id,changes) VALUES(?,?)',(id,json.dumps(fields,ensure_ascii=False)))
+   if mode==CLIENT_DETAILS_MODE and summary['addedRecords'] and scope is not None:
+    c.execute('INSERT OR REPLACE INTO workspace_settings VALUES(?,?)',('visibleIds',json.dumps(sorted(scope),ensure_ascii=False)))
    if not limited:
     for key,value in [('visibleIds',sorted(scope) if scope is not None else None),('cityCentres',centres)]:c.execute('INSERT OR REPLACE INTO workspace_settings VALUES(?,?)',(key,json.dumps(value,ensure_ascii=False)))
    c.execute('INSERT INTO bitrix_import_runs(digest,report_date,summary) VALUES(?,?,?)',(digest,payload['date'],json.dumps(summary,ensure_ascii=False)));c.commit();summary['backup']=str(backup)
