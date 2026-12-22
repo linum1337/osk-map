@@ -66,6 +66,8 @@ def allowed_path(user,path):
  # This preview is not a grantable reference category, even for delegated admins.
  if p==REFERENCE_VIDEO.rstrip('/') or p.startswith(REFERENCE_VIDEO):
   return is_owner(user)
+ if p=='/settings' or p.startswith(('/settings/','/vendor/qrcode-generator-')):
+  return user.get('role') in ('manager','admin')
  if p=='/training' or p.startswith('/training/'):
   return training_access.allowed(p,user)
  if p in ('/baking/admin','/baking/admin/'):

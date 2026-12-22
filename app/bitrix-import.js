@@ -9,11 +9,22 @@
  function clear(){payload=null;apply.disabled=true;download.hidden=true;status.textContent='';review.replaceChildren()}
  function summary(s){
   if(s.alreadyImported)return 'Этот файл уже импортирован.';
+  if(payload?.mode==='client-details-only')return `Компаний в файле: ${s.reportCompanies}. Найдены по ID: ${s.matchedById}. Однозначная новая связь: ${s.matchedByEvidence}. Будут обновлены существующие записи: ${s.updatedRecords}. Ссылки Битрикс24: ${s.updatedLinks}. Новых по подтверждённому списку: ${s.addedRecords}. Кандидаты на добавление: ${s.eligibleNewCompaniesCount}. Требуют ручной сверки: ${s.reviewCount}. Исключено: ${s.excludedCount}. Ответственные, статусы и комментарии не изменяются.`;
   if(['responsibles-only','linked-contacts-only','responsibles-and-contacts'].includes(payload?.mode))return `Компаний в файле: ${s.reportCompanies}. Найдены по ID: ${s.matchedById}. Смена менеджера: ${s.managerChangesCount}. Не найдены по ID: ${s.unmatchedCompaniesCount||0}. Разные ответственные: ${s.reviewCount}. Более свежие назначения: ${(s.unchangedNewerRecords||[]).length}. Компаний с контактами: ${s.contactCompaniesCount||0}.`;
   return `Новых компаний: ${s.addedCompanies}. Обновляемых записей: ${s.updatedRecords}. Смена ответственного: ${s.managerChangesCount}. Исключённых карточек: ${s.excludedCount}. Требуют сверки: ${s.reviewCount}.`;
  }
  function showChanges(s){
-  review.replaceChildren();if(!s.managerChanges?.length)return;
+  review.replaceChildren();
+  if(payload?.mode==='client-details-only'){
+   for(const [heading,rows] of [['Возможные новые клиенты: не добавляются без списка ID',s.eligibleNewCompanies],['Требуют ручной сверки',s.review],['Исключены',s.excluded]]){
+    if(!rows?.length)continue;
+    const details=document.createElement('details'),label=document.createElement('summary'),list=document.createElement('ul');
+    label.textContent=heading+' ('+rows.length+')';details.append(label,list);
+    for(const row of rows){const item=document.createElement('li');item.textContent='№'+row.id+' '+row.name+(row.reason?' · '+row.reason:'');list.append(item)}
+    review.append(details);
+   }
+  }
+  if(!s.managerChanges?.length)return;
   const details=document.createElement('details'),heading=document.createElement('summary');heading.textContent='Смены назначенного менеджера ('+s.managerChanges.length+')';details.append(heading);details.open=true;
   const list=document.createElement('ul');for(const change of s.managerChanges){const item=document.createElement('li');item.textContent=change.name+': '+(change.before||'Не назначен')+' → '+change.after;list.append(item)}details.append(list);review.append(details);
  }

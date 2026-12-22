@@ -74,7 +74,8 @@
       ['humor','/humor/','Отраслевой юмор']
     ]],
     ['Управление', [
-      ['administration','/admin/','Администрирование']
+      ['administration','/admin/','Администрирование'],
+      ['settings','/settings/','Настройки']
     ]]
   ];
   const entries = sections.flatMap(([,items]) => items);
@@ -92,6 +93,7 @@
   function allowed(user,key) {
     if (key === 'home') return true;
     if (key === 'humor') return !!user;
+    if (key === 'settings') return ['manager','admin'].includes(user?.role);
     if (key === 'manager-desk') return user?.role === 'admin' && !!user?.permissions?.administration;
     return !!user?.permissions?.[key];
   }
