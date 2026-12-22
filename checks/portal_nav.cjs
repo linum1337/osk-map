@@ -17,4 +17,16 @@ assert.equal(allowed({role:'manager',permissions:{administration:true}},'manager
 assert.equal(allowed({role:'admin',permissions:{administration:true}},'manager-desk'),true);
 const warehouse={role:'warehouse',permissions:{warehouse:true}};
 assert.deepEqual(routes.filter(([key])=>allowed(warehouse,key)).map(([key])=>key),['warehouse','humor']);
+assert.equal(allowed(warehouse,'settings'),false);
+assert.equal(allowed({...warehouse,permissions:{warehouse:true,contactCard:true}},'settings'),true);
+assert.equal(allowed({role:'manager',permissions:{contactCard:true}},'settings'),true);
+assert.equal(allowed({role:'manager',permissions:{contactCard:false}},'settings'),false);
+assert.equal(allowed(null,'settings'),false);
 console.log('PASS: navigation paths, known sections, manager-desk and warehouse scopes');
+const {required, canVisit} = require('../app/section-visibility.js').PortalVisibility;
+for (const path of ['/settings', '/settings/', '/settings/contact-card.js','/vendor/qrcode-generator-2.0.4.js']) {
+  assert.deepEqual(required(path), ['contactCard']);
+  assert.equal(canVisit(warehouse,path),false);
+  assert.equal(canVisit({...warehouse,permissions:{warehouse:true,contactCard:true}},path),true);
+}
+console.log('PASS: QR route visibility is individually scoped');
