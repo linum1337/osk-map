@@ -141,13 +141,48 @@
     const account=document.createElement('span');account.className='portal-user';account.textContent=user.login;nav.append(account);
     const skip = document.querySelector(".portal-skip");
     if (skip) skip.after(nav); else document.body.prepend(nav);
+    const mobile = document.createElement('nav');
+    mobile.id = 'osk-mobile-nav';
+    mobile.hidden = true;
+    mobile.setAttribute('aria-label','Быстрые разделы');
+    const choices = [
+      ['home','/','Главная','M3 10.5 12 3l9 7.5v10H15v-7H9v7H3z'],
+      ['companies','/companies/?view=clients','Клиенты','M4 20v-2a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v2M9.5 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M17 11a3 3 0 0 0 0-6M17 14a4 4 0 0 1 4 4v2'],
+      ['manager-desk','/admin/manager-desk/','Планы','M8 4h12v17H4V4h4m0-2v4h8V2M8 11l1.5 1.5 2.5-3M14 11h3M8 16l1.5 1.5L12 14M14 16h3'],
+      ['references','/references/','Справочник','M12 5c-3-3-6-3-10-2v16c4-1 7-1 10 2 3-3 6-3 10-2V3c-4-1-7-1-10 2zM12 5v16']
+    ];
+    for (const [key, href, label, iconPath] of choices) {
+      if (!allowed(user,key)) continue;
+      const link = makeLink([key,href,label]);
+      const icon = document.createElement('span');
+      icon.className = 'osk-mobile-nav-icon';
+      icon.setAttribute('aria-hidden','true');
+      const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 24 24');
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',iconPath); svg.append(path); icon.append(svg);
+      link.prepend(icon);
+      mobile.append(link);
+    }
+    const mobileScreen = window.matchMedia('(max-width: 800px)');
+    const mobileAssets = document.querySelector('link[href="/osk.webmanifest"]');
+    if (mobileAssets && mobile.childElementCount > 1) {
+      document.body.append(mobile);
+      const syncMobile = () => {
+        mobile.hidden = !mobileScreen.matches;
+        document.body.classList.toggle('has-osk-mobile-nav',mobileScreen.matches);
+      };
+      syncMobile();
+      if (mobileScreen.addEventListener) mobileScreen.addEventListener('change',syncMobile);
+      else if (mobileScreen.addListener) mobileScreen.addListener(syncMobile);
+    }
     const paint=()=>{
       const key=sectionKey(location.pathname,location.hash);
       const topLevel=key==='administration'||key==='manager-desk'?'admin':key==='news'?'home':key;
       document.documentElement.dataset.section=topLevel;
       const current=entries.find(([k])=>k===key);
       context.textContent=current?.[2]||'Главная';
-      for(const a of nav.querySelectorAll('[data-nav-key]')){
+      for(const a of [...nav.querySelectorAll('[data-nav-key]'),...mobile.querySelectorAll('[data-nav-key]')]){
         if(a.dataset.navKey===key)a.setAttribute('aria-current','page');
         else a.removeAttribute('aria-current');
       }

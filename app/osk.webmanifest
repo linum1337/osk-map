@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "ОСК · Рабочий портал",
+  "short_name": "ОСК",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f5fa",
+  "theme_color": "#062653",
+  "icons": [
+    {
+      "src": "/assets/osk-app-192.png",
+      "sizes": "192x192",
+      "purpose": "any",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/osk-app-512.png",
+      "sizes": "512x512",
+      "purpose": "any",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/osk-maskable-512.png",
+      "sizes": "512x512",
+      "purpose": "maskable",
+      "type": "image/png"
+    }
+  ]
+}

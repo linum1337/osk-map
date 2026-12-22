@@ -6,7 +6,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 # Minimal container images may not include WebP in the system MIME database.
 mimetypes.add_type("image/webp", ".webp")
 import activity_store,site_backup,database_dump,admin_store,admin_routes,section_access,closure_prices,competitor_catalog
-import news_store,news_routes,manager_desk,training_access
+import news_store,news_routes,manager_desk,training_access,mobile_portal
 import crm_store,auth_store,table_export,head_office,workspace_store,bitrix_import,supplier_catalog,contact_enrichment,warehouse_store,warehouse_routes
 ROOT=Path(__file__).resolve().parent
 USERNAME=os.environ.get('APP_USER','osk')
@@ -74,7 +74,7 @@ PORTAL_PAGES={'/competitors','/competitors/','/','/index.html','/transport','/tr
 # generic page guard; its route still checks its own access rules.
 PUBLIC_ENTRY_PATHS = {
     "/healthz", "/login", "/login.css", "/login.js", "/assets/osk-logo.png",
-}
+} | mobile_portal.ASSETS.keys()
 READ_METHODS = {"GET", "HEAD"}
 SAFE_METHODS = READ_METHODS | {"OPTIONS"}
 API_PREFIXES = ("/api/", "/warehouse/api/")
@@ -229,6 +229,8 @@ def _render_portal_html(response, user):
     if "/activity.js" not in html:
         marker = next((tag for tag in ("</body>", "</html>") if tag in html), None)
         html = html.replace(marker, ACTIVITY_SCRIPT + marker, 1) if marker else html + ACTIVITY_SCRIPT
+    if request.path in PORTAL_PAGES:
+        html = mobile_portal.add_mobile_head(html)
     response.set_data(html)
     response.headers.pop("ETag", None)
     response.headers.pop("Last-Modified", None)
@@ -251,6 +253,8 @@ def headers(response):
     user = getattr(g, "user", None)
     if response.status_code == 200 and response.mimetype == "text/html" and user:
         _render_portal_html(response, user)
+    elif response.mimetype == "text/html" and request.path == "/login":
+        response.set_data(mobile_portal.add_mobile_head(response.get_data(as_text=True)))
     response.headers.update({
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "DENY",
@@ -541,7 +545,12 @@ def transport_index():
    html=re.sub(pattern,lambda m:m[1]+payload+m[3],html,count=1)
  return Response(html,mimetype='text/html')
 @app.get('/<path:name>')
-def static_file(name):return send_from_directory(ROOT/'app',name)
+def static_file(name):
+ asset=mobile_portal.ASSETS.get('/'+name)
+ if asset:
+  filename,mime=asset
+  return send_from_directory(ROOT/'app',filename,mimetype=mime)
+ return send_from_directory(ROOT/'app',name)
 
 competitor_catalog.register(app,USERNAME)
 closure_prices.register(app,USERNAME)
