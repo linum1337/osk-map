@@ -1,12 +1,12 @@
 """Per-user section policy; defaults preserve existing access."""
 import json,os,posixpath
 import auth_store,crm_store,training_access
-SECTIONS=[('news','Новости отрасли'),('transport','Транспортные компании'),('suppliers','Поставщики'),('companies','Компании и таблица'),('requests','Запрос в головной офис'),('warehouse','Склад Краснодар'),('prices','Прайс и цены склада'),('references','Справочные материалы'),('referenceCable','Оптический кабель'),('referenceClosures','Муфты оптические'),('referenceHardware','Арматура'),*training_access.SECTIONS,('administration','Администрирование'),('exports','Выгрузки данных'),('competitors','Продукция и цены конкурентов')]
+SECTIONS=[('news','Новости отрасли'),('transport','Транспортные компании'),('suppliers','Поставщики'),('companies','Компании и таблица'),('requests','Запрос в головной офис'),('warehouse','Склад Краснодар'),('prices','Прайс и цены склада'),('references','Справочные материалы'),('referenceCable','Оптический кабель'),('referenceClosures','Муфты оптические'),('referenceHardware','Арматура'),*training_access.SECTIONS,('administration','Администрирование'),('contactCard','QR-визитка'),('exports','Выгрузки данных'),('competitors','Продукция и цены конкурентов')]
 KEYS={k for k,_ in SECTIONS}
 def init():
  with crm_store.connect() as c:c.execute('CREATE TABLE IF NOT EXISTS user_section_access(login TEXT PRIMARY KEY,permissions TEXT NOT NULL)')
 def defaults(role):
- enabled=KEYS if role=='admin' else {'transport','suppliers','companies','requests','warehouse','prices','references','referenceCable','news'} if role=='manager' else {'warehouse','news'}
+ enabled=KEYS if role=='admin' else {'transport','suppliers','companies','requests','warehouse','prices','references','referenceCable','news','contactCard'} if role=='manager' else {'warehouse','news'}
  return {k:k in enabled for k in KEYS}
 def permissions(login,role,connection=None):
  if role=='admin':return defaults(role)
@@ -34,6 +34,7 @@ def canonical(path):
 def required(path):
  p=canonical(path)
  if p=='/api/industry-news':return ['news']
+ if p=='/settings' or p.startswith(('/settings/','/vendor/qrcode-generator-')):return ['contactCard']
  if p=='/admin' or p.startswith(('/admin/','/api/admin/')):return ['administration']
  if p=='/warehouse' or p.startswith('/warehouse/'):
   if p.startswith('/warehouse/api/admin/'):return ['warehouse','administration']
@@ -66,8 +67,6 @@ def allowed_path(user,path):
  # This preview is not a grantable reference category, even for delegated admins.
  if p==REFERENCE_VIDEO.rstrip('/') or p.startswith(REFERENCE_VIDEO):
   return is_owner(user)
- if p=='/settings' or p.startswith(('/settings/','/vendor/qrcode-generator-')):
-  return user.get('role') in ('manager','admin')
  if p=='/training' or p.startswith('/training/'):
   return training_access.allowed(p,user)
  if p in ('/baking/admin','/baking/admin/'):
