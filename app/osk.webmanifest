@@ -10,19 +10,19 @@
   "theme_color": "#062653",
   "icons": [
     {
-      "src": "/assets/osk-app-192.png",
+      "src": "/assets/osk-app-192.png?v=2",
       "sizes": "192x192",
       "purpose": "any",
       "type": "image/png"
     },
     {
-      "src": "/assets/osk-app-512.png",
+      "src": "/assets/osk-app-512.png?v=2",
       "sizes": "512x512",
       "purpose": "any",
       "type": "image/png"
     },
     {
-      "src": "/assets/osk-maskable-512.png",
+      "src": "/assets/osk-maskable-512.png?v=2",
       "sizes": "512x512",
       "purpose": "maskable",
       "type": "image/png"

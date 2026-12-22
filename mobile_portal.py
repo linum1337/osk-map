@@ -14,7 +14,7 @@ HEAD = (
     '<meta name="apple-mobile-web-app-capable" content="yes">'
     '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
     '<meta name="apple-mobile-web-app-title" content="ОСК">'
-    '<link rel="apple-touch-icon" sizes="180x180" href="/assets/osk-touch-180.png">'
+    '<link rel="apple-touch-icon" sizes="180x180" href="/assets/osk-touch-180.png?v=2">'
     '<link rel="manifest" href="/osk.webmanifest">'
     '<link rel="stylesheet" href="/osk-mobile.css">'
 )
