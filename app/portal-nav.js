@@ -123,6 +123,7 @@
       const visible=links.filter(([key])=>allowed(user,key));
       if(!visible.length)continue;
       const group=document.createElement('div');group.className='portal-nav-group';
+      if (visible.length === 1 && visible[0][0] === 'settings') group.classList.add('portal-nav-settings-only');
       const title=document.createElement('p');title.textContent=label;group.append(title);
       for(const entry of visible)group.append(makeLink(entry));
       panel.append(group);
@@ -162,6 +163,20 @@
     const context=document.createElement('span');context.className='portal-page-indicator';
     nav.append(context);
     const account=document.createElement('span');account.className='portal-user';account.textContent=user.login;nav.append(account);
+    if (allowed(user,'settings')) {
+      const settings = makeLink(entries.find(([key]) => key === 'settings'),'portal-settings-quick');
+      settings.setAttribute('aria-label','Настройки');
+      settings.title='Настройки';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 24 24');
+      svg.setAttribute('aria-hidden','true');
+      svg.setAttribute('focusable','false');
+      const wheel = document.createElementNS('http://www.w3.org/2000/svg','path');
+      wheel.setAttribute('d','M10 3h4l.5 2.4 1.4.8 2.3-.8 2 3.5-1.8 1.6v1.7l1.8 1.6-2 3.5-2.3-.8-1.4.8-.5 2.7h-4l-.5-2.7-1.4-.8-2.3.8-2-3.5 1.8-1.6v-1.7L3.8 8.9l2-3.5 2.3.8 1.4-.8z');
+      const hub = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      hub.setAttribute('cx','12');hub.setAttribute('cy','11.7');hub.setAttribute('r','3');
+      svg.append(wheel,hub);settings.replaceChildren(svg);nav.append(settings);
+    }
     const skip = document.querySelector(".portal-skip");
     if (skip) skip.after(nav); else document.body.prepend(nav);
     const mobile = document.createElement('nav');

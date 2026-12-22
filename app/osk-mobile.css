@@ -306,3 +306,35 @@
   html[data-section=companies] .osk-companies #manager-chips legend {font-size:11px;padding-bottom:5px}
   html[data-section=companies] .osk-companies .manager-actions button {min-height:36px}
 }
+
+/* Keep the header controls balanced without changing the desktop navigation. */
+@media(max-width:800px) {
+  #portal-nav {
+    display:grid;
+    grid-template-columns:minmax(76px,1fr) minmax(0,2fr) minmax(76px,1fr);
+    gap:8px;
+  }
+  #portal-nav .portal-brand {justify-self:start;max-width:100%;padding-inline:5px}
+  #portal-nav .portal-brand img {width:min(78px,100%);height:26px}
+  #portal-nav :is(.portal-page-indicator,.portal-nav-quick,.portal-user) {display:none}
+  #portal-nav .portal-menu {position:static;min-width:0}
+  #portal-nav .portal-menu summary {
+    width:100%;justify-content:center;min-height:36px;
+    background:#ffffff19;color:#fff;font-size:14px;letter-spacing:.01em;
+  }
+  #portal-nav .portal-menu[open] summary {background:#ffffff2b}
+  #portal-nav .portal-menu-panel {
+    position:fixed;top:48px;left:50%;right:auto;transform:translateX(-50%);
+    width:min(560px,calc(100vw - 20px));max-width:none;
+  }
+  #portal-nav .portal-menu-panel :is(.portal-nav-settings-only,a[data-nav-key=settings]) {display:none}
+  #portal-nav .portal-settings-quick {
+    grid-column:3;justify-self:end;display:grid;place-items:center;
+    width:44px;height:40px;border:1px solid transparent;border-radius:9px;color:#f5f8ff;
+  }
+  #portal-nav .portal-settings-quick:is(:hover,[aria-current=page]) {background:#ffffff19;border-color:#ffffff30}
+  #portal-nav .portal-settings-quick svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+}
+@media(max-width:360px) {
+  #portal-nav .portal-brand img {width:min(70px,100%)}
+}
