@@ -9,5 +9,11 @@ function refresh(){window.activeManagers=new Set([...chips.querySelectorAll('inp
 chips.querySelectorAll('input').forEach(x=>x.onchange=refresh);$('managers-all').onclick=()=>{chips.querySelectorAll('input').forEach(x=>x.checked=true);refresh()};$('managers-none').onclick=()=>{chips.querySelectorAll('input').forEach(x=>x.checked=false);refresh()};
 const oldList=list;list=function(){oldList();$('list').querySelectorAll('.card').forEach((card,i)=>{const x=filtered[i];if(!x?.manager)return;const tag=document.createElement('div');tag.className='manager-tag';tag.innerHTML=`<i class="manager-dot" style="background:${colors[x.manager]||'#64748b'}"></i>${esc(x.manager)}`;card.append(tag)});chips.querySelectorAll('[data-owner-count]').forEach(e=>e.textContent=D.filter(x=>x.manager===e.dataset.ownerCount).length)};
 $('reset').addEventListener('click',()=>{chips.querySelectorAll('input').forEach(x=>x.checked=true);$('crm-manager').value='';refresh()});
+// Mobile-only collapsed explanatory note keeps the map unobstructed. Desktop retains its original note.
+const mapWrap=document.querySelector('.mapwrap'),mapNote=mapWrap?.querySelector('.note');
+if(mapWrap&&mapNote){
+  mapNote.id='osk-map-note';const toggle=document.createElement('button');toggle.type='button';toggle.className='osk-mobile-map-note-toggle';toggle.textContent='О карте и источниках';toggle.setAttribute('aria-controls',mapNote.id);toggle.setAttribute('aria-expanded','false');
+  toggle.addEventListener('click',()=>{const opened=mapWrap.classList.toggle('mobile-map-note-open');toggle.setAttribute('aria-expanded',String(opened));});mapNote.before(toggle);
+}
 update();map.invalidateSize();
 })();

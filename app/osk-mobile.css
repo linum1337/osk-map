@@ -241,3 +241,68 @@
   .osk-references .closure-price-controls > button {min-width:0;width:100%;margin:0;padding:8px 7px;min-height:44px;font-size:13px;font-weight:650;line-height:1.2;white-space:normal;overflow-wrap:anywhere;border-radius:9px;color:var(--osk-blue);border-color:#c4d3e4}
   .osk-references .closure-price-controls > [role=status] {display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;padding:6px 3px;color:var(--osk-muted);font-size:12px;line-height:1.3;overflow-wrap:anywhere}
 }
+
+/* Companies map: keep controls within the phone screen; desktop is unchanged. */
+.osk-map .osk-mobile-map-note-toggle {display:none}
+@media (max-width:800px) {
+  html[data-section=companies] .osk-companies {background:#f2f5fa}
+  html[data-section=companies] .osk-companies > header {height:auto;min-height:0;width:100%;max-width:100%;min-width:0;padding:13px 12px 12px;gap:12px;align-items:stretch;background:#fff;border-bottom:1px solid #d5e0ed}
+  html[data-section=companies] .osk-companies .header-top {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;max-width:100%}
+  html[data-section=companies] .osk-companies .header-top .brand {display:block;min-width:0;max-width:100%}
+  html[data-section=companies] .osk-companies .header-top .brand > a {display:none}
+  html[data-section=companies] .osk-companies .header-top .brand h1 {font-size:20px;line-height:1.2;color:var(--osk-ink);white-space:normal;overflow-wrap:anywhere;margin:0;letter-spacing:-.02em}
+  html[data-section=companies] .osk-companies .header-top > div:last-child {display:flex;flex-wrap:wrap;width:100%;min-width:0;margin:0;gap:6px}
+  html[data-section=companies] .osk-companies #crm-open {min-width:0;max-width:100%;width:100%;min-height:44px;background:var(--osk-blue);border:1px solid var(--osk-blue);color:#fff;font-size:14px;font-weight:650;text-align:center;border-radius:10px;padding:8px 10px}
+  html[data-section=companies] .osk-companies > header .export {display:inline-flex;align-items:center;justify-content:center;min-height:38px;flex:1 1 100%;max-width:100%;white-space:normal;border-color:#c4d3e4;color:var(--osk-blue);font-size:12px;font-weight:650}
+  html[data-section=companies] .osk-companies #manager-chips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:100%;min-width:0;padding:0;overflow:visible;white-space:normal;margin:0}
+  html[data-section=companies] .osk-companies #manager-chips legend {position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;padding:0 0 6px;font-size:12px;color:var(--osk-muted);font-weight:700}
+  html[data-section=companies] .osk-companies #manager-chips .manager-choice {display:grid;grid-template-columns:17px 24px minmax(0,1fr) auto;align-content:center;align-items:center;min-width:0;gap:4px;padding:6px 5px;min-height:44px;background:#f8faff;border:1px solid #d5e0ed;border-radius:9px;white-space:normal}
+  html[data-section=companies] .osk-companies .manager-choice input {width:16px;height:16px;margin:0;accent-color:var(--osk-blue)}
+  html[data-section=companies] .osk-companies .manager-choice .manager-swatch {width:24px;height:24px;font-size:10px;display:grid;place-items:center;line-height:1.05}
+  html[data-section=companies] .osk-companies .manager-choice span {font-size:11px;line-height:1.2;overflow-wrap:anywhere;color:var(--osk-ink);font-weight:620}
+  html[data-section=companies] .osk-companies .manager-choice small {font-size:10px;margin:0;min-width:0;color:var(--osk-muted)}
+  html[data-section=companies] .osk-companies .manager-actions {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+  html[data-section=companies] .osk-companies .manager-actions button {display:block;min-height:36px;font-size:12px;font-weight:650;padding:5px 8px;white-space:normal;min-width:0;border-color:#c4d3e4;color:var(--osk-blue);background:#eff4fb;border-radius:8px}
+  html[data-section=companies] .osk-companies > main {display:flex;flex-direction:column-reverse;height:auto;min-width:0;width:100%;max-width:100%;gap:12px;padding:12px 12px 16px;box-sizing:border-box}
+  html[data-section=companies] .osk-companies .mapwrap {display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0;max-width:100%;padding:0;background:#fff;border:1px solid #d5e0ed;border-radius:14px;overflow:hidden;isolation:isolate}
+  html[data-section=companies] .osk-companies #map {grid-row:2;height:clamp(255px,40vh,365px);min-height:0;width:100%;min-width:0}
+  html[data-section=companies] .osk-companies .mapwrap .stats {display:grid;grid-row:1;grid-template-columns:repeat(3,minmax(0,1fr));position:static;inset:auto;gap:0;min-width:0;width:100%;margin:0;border:0;border-bottom:1px solid #d5e0ed;border-radius:0;box-shadow:none;background:#fff}
+  html[data-section=companies] .osk-companies .mapwrap .stat {display:flex;flex-direction:column;justify-content:center;text-align:center;gap:2px;min-width:0;padding:9px 5px;background:#fff}
+  html[data-section=companies] .osk-companies .mapwrap .stat + .stat {border-left:1px solid #e0e8f2}
+  html[data-section=companies] .osk-companies .mapwrap .stat b {font-size:21px;line-height:1.15;color:var(--osk-blue);letter-spacing:-.03em}
+  html[data-section=companies] .osk-companies .mapwrap .stat span {font-size:10px;line-height:1.2;color:var(--osk-muted);overflow-wrap:anywhere}
+  html[data-section=companies] .osk-companies .mapwrap:has(.leaflet-popup) .stats {display:grid}
+  html[data-section=companies] .osk-companies .osk-mobile-map-note-toggle {grid-row:3;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;border-top:1px solid #d5e0ed;min-height:40px;padding:9px 12px;background:#f8faff;color:var(--osk-blue);font-size:12px;font-weight:650;border-radius:0;text-align:left}
+  html[data-section=companies] .osk-companies .osk-mobile-map-note-toggle::after {content:'⌄';font-size:17px;line-height:1}
+  html[data-section=companies] .osk-companies .osk-mobile-map-note-toggle[aria-expanded=true]::after {content:'⌃'}
+  html[data-section=companies] .osk-companies .mapwrap .note {display:none;grid-row:4;position:static;max-width:none;width:100%;padding:10px 12px;margin:0;background:white;box-shadow:none;border:0;border-top:1px solid #e0e8f2;border-radius:0;font-size:11px;line-height:1.45;color:var(--osk-muted)}
+  html[data-section=companies] .osk-companies .mapwrap.mobile-map-note-open .note {display:block}
+  html[data-section=companies] .osk-companies .mapwrap .leaflet-popup-content {max-width:75vw;max-height:36vh;overflow:auto;font-size:12px}
+  html[data-section=companies] .osk-companies .mapwrap .leaflet-popup-content h3 {font-size:15px;line-height:1.25}
+  html[data-section=companies] .osk-companies .mapwrap .leaflet-control-attribution {font-size:9px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+  html[data-section=companies] .osk-companies > main > aside {height:auto;min-height:0;max-width:100%;min-width:0;overflow:visible;border:1px solid #d5e0ed;border-radius:14px;background:white}
+  html[data-section=companies] .osk-companies .filters {padding:13px;min-width:0;max-width:100%;border-bottom:1px solid #d5e0ed}
+  html[data-section=companies] .osk-companies .filters h2 {font-size:17px;margin:0 0 10px;color:var(--osk-ink)}
+  html[data-section=companies] .osk-companies .filters > .portal-query {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:7px;min-width:0;max-width:100%;margin-bottom:8px}
+  html[data-section=companies] .osk-companies .filters .portal-query #q {grid-column:1/-1;width:100%;min-width:0;max-width:100%;margin:0}
+  html[data-section=companies] .osk-companies .filters .portal-query #crm-manager {grid-column:1;min-width:0;width:100%;max-width:100%;margin:0}
+  html[data-section=companies] .osk-companies .filters .portal-query button {min-width:0;margin:0;min-height:44px;padding:8px 12px;border-radius:9px;font-size:14px;font-weight:650}
+  html[data-section=companies] .osk-companies .filters .row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+  html[data-section=companies] .osk-companies .filters select {width:100%;min-width:0;max-width:100%;font-size:14px;margin-bottom:8px}
+  html[data-section=companies] .osk-companies .filters .toggle {font-size:12px;line-height:1.3;color:var(--osk-muted);min-width:0;white-space:normal}
+  html[data-section=companies] .osk-companies .filters #reset {width:100%;min-height:44px;color:var(--osk-blue);font-weight:650;border-color:#c4d3e4;background:#eff4fb;border-radius:9px}
+  html[data-section=companies] .osk-companies #list {min-height:60px;max-height:65vh;overflow:auto;flex:auto;width:100%;min-width:0}
+  html[data-section=companies] .osk-companies .legend {padding:10px 13px;color:var(--osk-muted);font-size:11px;line-height:1.4}
+}
+
+@media (max-width:800px) {
+  html[data-section=companies] #portal-nav {background:#062653;color:#f0f7fa}
+  html[data-section=companies] .osk-companies > header {padding-block:11px 10px;gap:8px}
+  html[data-section=companies] .osk-companies .header-top .brand h1 {font-size:18px}
+  html[data-section=companies] .osk-companies .header-top > div:last-child {align-items:stretch}
+  html[data-section=companies] .osk-companies .header-top .account-badge {display:none}
+  html[data-section=companies] .osk-companies #crm-open {flex:1 1 175px;width:auto;min-width:0;font-size:13px}
+  html[data-section=companies] .osk-companies > header .export {flex:1 1 110px;min-height:44px;font-size:12px;padding:8px 7px}
+  html[data-section=companies] .osk-companies #manager-chips legend {font-size:11px;padding-bottom:5px}
+  html[data-section=companies] .osk-companies .manager-actions button {min-height:36px}
+}
