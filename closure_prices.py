@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor,as_completed
 from bs4 import BeautifulSoup
 import crm_store
 ROOT=Path(__file__).resolve().parent
-HOSTS={'volsip.ru','ssd.ru','componentltd.ru','shop.nag.ru','fibertool.ru','install-ltd.ru','lanset.ru','www.kdds.ru','www.lenservice.ru','skp-krasnodar.ru','www.optik-sk.ru','c-a-v.ru','tktdf.ru','linesv.ru','www.huatel.net'}
+HOSTS={'volsip.ru','ssd.ru','componentltd.ru','shop.nag.ru','fibertool.ru','install-ltd.ru','lanset.ru','www.kdds.ru','www.lenservice.ru','skp-krasnodar.ru','www.optik-sk.ru','c-a-v.ru','tktdf.ru','linesv.ru','www.huatel.net','kabco.ru'}
 MAX_BYTES=8_000_000
 
 def now():return datetime.now(timezone.utc).isoformat(timespec='seconds')
@@ -56,7 +56,8 @@ def parse(entry,html,*,price_dates=False):
  s=BeautifulSoup(html,'html.parser');supplier=entry['supplier'];prices=[];seen=set()
  # Category cards do not identify a specific purchasable modification.
  if supplier=='Volsip' and not s.select_one('.prod_price #block_price'):return []
- h=s.select_one('h1');name=norm(entry['name']);heading=norm(text(h))
+ h=s.select_one('h1');name=norm(entry.get('sourceHeading') if supplier=='КАБКО' else entry['name']);heading=norm(text(h))
+ if supplier=='КАБКО' and (not heading or heading!=name):raise ValueError('Different current KABCO product')
  if heading and not (name in heading or heading in name):
   raise ValueError('Product heading differs from catalogue')
  def add(label,amount,currency='RUB',unit='',tax='',condition='',node=None):
@@ -107,6 +108,26 @@ def parse(entry,html,*,price_dates=False):
    value=scope.select_one('[itemprop="price"]');cur=scope.select_one('[itemprop="priceCurrency"]')
    if value:add('Цена на странице',value.get('content') or text(value),cur.get('content') if cur else 'RUB',unit='шт',node=value.find_parent(attrs={'itemtype':re.compile(r'/Offer$')}) or value)
    tables(scope)
+ elif supplier=='КАБКО':
+  # Only the main, current product action block. The sticky duplicate and
+  # recommended products are not a price source.
+  scope=s.select_one('.main_item_wrapper.product-action')
+  if scope:
+   vat=re.search(r'Цена указана с учетом НДС\s+(\d+%)',text(scope),re.I)
+   tax='С НДС '+vat.group(1) if vat else ''
+   payment=text(s.select_one('#payment'))
+   conditions={}
+   if re.search(r'Минимальная сумма заказа\s*[-–—]?\s*10[\s\u00a0]*000 рублей',payment,re.I):conditions['Розничная цена']='Минимальный заказ 10 000 ₽'
+   if re.search(r'всем операторам связи и монтажным организациям',payment,re.I) and re.search(r'30\s*тыс',payment,re.I):conditions['Оптовая']='Операторам и монтажным организациям; либо заказ свыше 30 000 ₽'
+   if re.search(r'от\s*250\s*тыс',payment,re.I):conditions['Проектная']='Заказ от 250 000 ₽'
+   for group in scope.select('.cost.detail.prices_block .price_group'):
+    label=text(group.select_one('.price_name'))
+    if label not in ('Розничная цена','Оптовая','Проектная'):continue
+    for offer in group.select('.price[data-value]'):
+     value=offer.select_one('.price_value')
+     unit=text(offer.select_one('.price_measure')).lstrip('/')
+     if value and unit=='шт' and offer.get('data-currency')=='RUB':
+      add(label,text(value),unit=unit,tax=tax,condition=conditions.get(label,''),node=offer)
  elif supplier=='Fibertool':
   scope=s.select_one('.item_main_info')
   if scope:

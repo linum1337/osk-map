@@ -1,0 +1,2465 @@
+{
+  "entries": [
+    {
+      "id": "e4a8f17ec705e19e",
+      "name": "Муфта оптическая GJS-2-D (GJS-7005)",
+      "supplier": "КАБКО",
+      "article": "GJS-2-D",
+      "sku": "GJS-2-D",
+      "url": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_2_d_gjs_7005/",
+      "sourceHeading": "Муфта оптическая тупиковая серии GJS-2-D GJS-7005",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru",
+        "GJS-7005"
+      ],
+      "fields": {
+        "layout": "Тупиковая",
+        "capacity": "48",
+        "declaredConnections": "48",
+        "ports": "3 круглых, 1 овальный",
+        "cableDiameter": "4 кабеля до Ø16 мм",
+        "cableDiameterMax": "16",
+        "cassettesIncluded": "4",
+        "dimensions": "300 × Ø178 мм",
+        "temperature": "-50…+65",
+        "purposeTags": [
+          "Соединение и защита волокон",
+          "Кабельная канализация",
+          "Воздушные линии"
+        ],
+        "purpose": "Соединение и защита ОВ",
+        "article": "GJS-2-D",
+        "description": "Тупиковая вертикальная муфта для защиты соединений ОК на стенах, опорах и в кабельной канализации. 48 сварок, четыре кассеты. В поставку входят ТУТ."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_2_d_gjs_7005/",
+        "article": "GJS-2-D",
+        "propertyRows": [
+          [
+            "Артикул",
+            "GJS-2-D"
+          ],
+          [
+            "Исполнение",
+            "Тупиковая вертикальная"
+          ],
+          [
+            "Макс. соединяемых волокон",
+            "48"
+          ],
+          [
+            "Количество вводов",
+            "3 круглых, 1 овальный"
+          ],
+          [
+            "Диаметр кабельных вводов, мм",
+            "3 × Ø16; 1 × Ø44"
+          ],
+          [
+            "Допустимые диаметры кабеля, мм",
+            "4 кабеля до Ø16 мм"
+          ],
+          [
+            "Кассет в комплекте",
+            "4"
+          ],
+          [
+            "Габариты",
+            "300 × Ø178 мм"
+          ],
+          [
+            "Температура эксплуатации, °C",
+            "-50…+65"
+          ],
+          [
+            "Масса не более, кг",
+            "1,8"
+          ],
+          [
+            "Термоусадочные трубки",
+            "В комплекте"
+          ]
+        ],
+        "sourceHeading": "Муфта оптическая тупиковая серии GJS-2-D GJS-7005",
+        "verifiedOn": "2026-12-22"
+      },
+      "specifications": {
+        "Артикул": [
+          "GJS-2-D"
+        ],
+        "Исполнение": [
+          "Тупиковая вертикальная"
+        ],
+        "Макс. соединяемых волокон": [
+          "48"
+        ],
+        "Количество вводов": [
+          "3 круглых, 1 овальный"
+        ],
+        "Диаметр кабельных вводов, мм": [
+          "3 × Ø16; 1 × Ø44"
+        ],
+        "Допустимые диаметры кабеля, мм": [
+          "4 кабеля до Ø16 мм"
+        ],
+        "Кассет в комплекте": [
+          "4"
+        ],
+        "Габариты": [
+          "300 × Ø178 мм"
+        ],
+        "Температура эксплуатации, °C": [
+          "-50…+65"
+        ],
+        "Масса не более, кг": [
+          "1,8"
+        ],
+        "Термоусадочные трубки": [
+          "В комплекте"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/d91496c50e52ff2a565c8665.svg",
+        "source": "https://kabco.ru/upload/iblock/c18/l3u518yuxh565rgzq75p965j1cb0kcw0/mufta-opticheskaya-tupikovaya-serii-gjs-2-d-gjs-7005.jpg",
+        "sourcePage": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_2_d_gjs_7005/",
+        "label": "Муфта оптическая GJS-2-D (GJS-7005) — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/d91496c50e52ff2a565c8665.svg",
+          "source": "https://kabco.ru/upload/iblock/c18/l3u518yuxh565rgzq75p965j1cb0kcw0/mufta-opticheskaya-tupikovaya-serii-gjs-2-d-gjs-7005.jpg",
+          "sourcePage": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_2_d_gjs_7005/",
+          "label": "Муфта оптическая GJS-2-D (GJS-7005) — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Тупиковая вертикальная муфта для защиты соединений ОК на стенах, опорах и в кабельной канализации. 48 сварок, четыре кассеты. В поставку входят ТУТ."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_2_d_gjs_7005/",
+      "cassettes": [],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "Корпус",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Уплотнительная прокладка",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Механизм герметизации",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Крепление ОК",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Сплайс-кассеты",
+            "4 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Болт заземления",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Расходные материалы",
+            "1 комплект"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Паспорт",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Термоусадочные трубки",
+            "1 комплект"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Фиксатор кабелей",
+            "1 шт."
+          ]
+        }
+      ],
+      "optionalEquipment": [
+        {
+          "type": "row",
+          "cells": [
+            "Кронштейн на опору",
+            "Поставляется отдельно"
+          ]
+        }
+      ],
+      "conditionalEquipment": [],
+      "documents": [],
+      "equipmentSource": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_2_d_gjs_7005/",
+      "equipmentEvidence": {
+        "id": "e4a8f17ec705e19e",
+        "name": "Муфта оптическая GJS-2-D (GJS-7005)",
+        "supplier": "КАБКО",
+        "source": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_2_d_gjs_7005/",
+        "sourceHeading": "Комплект поставки",
+        "included": [
+          {
+            "name": "Корпус",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Уплотнительная прокладка",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Механизм герметизации",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Крепление ОК",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Сплайс-кассеты",
+            "quantity": "4 шт."
+          },
+          {
+            "name": "Болт заземления",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Расходные материалы",
+            "quantity": "1 комплект"
+          },
+          {
+            "name": "Паспорт",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Термоусадочные трубки",
+            "quantity": "1 комплект"
+          },
+          {
+            "name": "Фиксатор кабелей",
+            "quantity": "1 шт."
+          }
+        ],
+        "confirmedForExactModification": true
+      }
+    },
+    {
+      "id": "9b8a24acd036c1a9",
+      "name": "Муфта оптическая GJS-1-D (GJS-8004)",
+      "supplier": "КАБКО",
+      "article": "GJS-1-D",
+      "sku": "GJS-1-D",
+      "url": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_1_d_gjs_8004/",
+      "sourceHeading": "Муфта оптическая тупиковая серии GJS-1-D GJS-8004",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru",
+        "GJS-8004"
+      ],
+      "fields": {
+        "layout": "Тупиковая",
+        "capacity": "48",
+        "declaredConnections": "48",
+        "ports": "4 круглых",
+        "cableDiameter": "4 кабеля до Ø16 мм",
+        "cableDiameterMax": "16",
+        "cassettesIncluded": "4",
+        "dimensions": "300 × Ø178 мм",
+        "temperature": "-50…+65",
+        "purposeTags": [
+          "Соединение и защита волокон",
+          "Кабельная канализация",
+          "Воздушные линии"
+        ],
+        "purpose": "Соединение и защита ОВ",
+        "article": "GJS-1-D",
+        "description": "Тупиковая вертикальная муфта для защиты соединений ОК на стенах, опорах и в кабельной канализации. 48 сварок, четыре кассеты."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_1_d_gjs_8004/",
+        "article": "GJS-1-D",
+        "propertyRows": [
+          [
+            "Артикул",
+            "GJS-1-D"
+          ],
+          [
+            "Исполнение",
+            "Тупиковая вертикальная"
+          ],
+          [
+            "Макс. соединяемых волокон",
+            "48"
+          ],
+          [
+            "Количество вводов",
+            "4 круглых"
+          ],
+          [
+            "Диаметр кабельных вводов, мм",
+            "Ø16"
+          ],
+          [
+            "Допустимые диаметры кабеля, мм",
+            "4 кабеля до Ø16 мм"
+          ],
+          [
+            "Кассет в комплекте",
+            "4"
+          ],
+          [
+            "Габариты",
+            "300 × Ø178 мм"
+          ],
+          [
+            "Температура эксплуатации, °C",
+            "-50…+65"
+          ],
+          [
+            "Масса не более, кг",
+            "1,8"
+          ]
+        ],
+        "sourceHeading": "Муфта оптическая тупиковая серии GJS-1-D GJS-8004",
+        "verifiedOn": "2026-12-22"
+      },
+      "specifications": {
+        "Артикул": [
+          "GJS-1-D"
+        ],
+        "Исполнение": [
+          "Тупиковая вертикальная"
+        ],
+        "Макс. соединяемых волокон": [
+          "48"
+        ],
+        "Количество вводов": [
+          "4 круглых"
+        ],
+        "Диаметр кабельных вводов, мм": [
+          "Ø16"
+        ],
+        "Допустимые диаметры кабеля, мм": [
+          "4 кабеля до Ø16 мм"
+        ],
+        "Кассет в комплекте": [
+          "4"
+        ],
+        "Габариты": [
+          "300 × Ø178 мм"
+        ],
+        "Температура эксплуатации, °C": [
+          "-50…+65"
+        ],
+        "Масса не более, кг": [
+          "1,8"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/a158074cf79e65a8303892ee.svg",
+        "source": "https://kabco.ru/upload/iblock/c68/umhwbf1sz5fb6husk3rlduf192obzgw2/mufta-opticheskaya-tupikovaya-serii-gjs-1-d-gjs-8004.jpg",
+        "sourcePage": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_1_d_gjs_8004/",
+        "label": "Муфта оптическая GJS-1-D (GJS-8004) — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/a158074cf79e65a8303892ee.svg",
+          "source": "https://kabco.ru/upload/iblock/c68/umhwbf1sz5fb6husk3rlduf192obzgw2/mufta-opticheskaya-tupikovaya-serii-gjs-1-d-gjs-8004.jpg",
+          "sourcePage": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_1_d_gjs_8004/",
+          "label": "Муфта оптическая GJS-1-D (GJS-8004) — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Тупиковая вертикальная муфта для защиты соединений ОК на стенах, опорах и в кабельной канализации. 48 сварок, четыре кассеты."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_1_d_gjs_8004/",
+      "cassettes": [],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "Корпус",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Уплотнительная прокладка",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Механизм герметизации",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Крепление ОК",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Сплайс-кассеты",
+            "4 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Болт заземления",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Расходные материалы",
+            "1 комплект"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Паспорт",
+            "1 шт."
+          ]
+        }
+      ],
+      "optionalEquipment": [
+        {
+          "type": "row",
+          "cells": [
+            "Кронштейн на опору",
+            "Поставляется отдельно"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Рожковый ключ для гермовводов",
+            "Поставляется отдельно"
+          ]
+        }
+      ],
+      "conditionalEquipment": [],
+      "documents": [
+        {
+          "title": "Паспорт GJS-8004",
+          "url": "https://kabco.ru/upload/iblock/458/imxfzfvcmkfwe3tyyhupo8u330p649u0/%D0%9F%D0%B0%D1%81%D0%BF%D0%BE%D1%80%D1%82%20%D0%BD%D0%B0%20GJS-1-D%20(GJS-8004)%20.pdf"
+        }
+      ],
+      "equipmentSource": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_1_d_gjs_8004/",
+      "equipmentEvidence": {
+        "id": "9b8a24acd036c1a9",
+        "name": "Муфта оптическая GJS-1-D (GJS-8004)",
+        "supplier": "КАБКО",
+        "source": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_1_d_gjs_8004/",
+        "sourceHeading": "Комплект поставки",
+        "included": [
+          {
+            "name": "Корпус",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Уплотнительная прокладка",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Механизм герметизации",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Крепление ОК",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Сплайс-кассеты",
+            "quantity": "4 шт."
+          },
+          {
+            "name": "Болт заземления",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Расходные материалы",
+            "quantity": "1 комплект"
+          },
+          {
+            "name": "Паспорт",
+            "quantity": "1 шт."
+          }
+        ],
+        "confirmedForExactModification": true
+      }
+    },
+    {
+      "id": "06b252673a9d7c69",
+      "name": "Муфта оптическая GJS-Q 96 (GJS-7001-4/96)",
+      "supplier": "КАБКО",
+      "article": "GJS-Q 96",
+      "sku": "GJS-Q 96",
+      "url": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_q_96_gjs_7001_4_96/",
+      "sourceHeading": "Муфта оптическая тупиковая серии GJS-Q 96 GJS-7001-4\\96",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru",
+        "GJS-7001",
+        "GJS-Q96",
+        "GJS-7001-4/96"
+      ],
+      "fields": {
+        "layout": "Тупиковая",
+        "capacity": "96",
+        "declaredConnections": "96",
+        "ports": "4 круглых, 1 овальный",
+        "cableDiameter": "4 кабеля до Ø16; 1 до Ø25 мм",
+        "cableDiameterMax": "25",
+        "cassettesIncluded": "4",
+        "dimensions": "435 × Ø190 мм",
+        "temperature": "-50…+65",
+        "purposeTags": [
+          "Соединение и защита волокон",
+          "Кабельная канализация",
+          "Воздушные линии"
+        ],
+        "purpose": "Соединение и защита ОВ",
+        "article": "GJS-Q 96",
+        "description": "Тупиковая вертикальная муфта для защиты соединений ОК на стенах, опорах и в кабельной канализации. 96 сварок, четыре кассеты. В комплекте ТУТ."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_q_96_gjs_7001_4_96/",
+        "article": "GJS-Q 96",
+        "propertyRows": [
+          [
+            "Артикул",
+            "GJS-Q 96"
+          ],
+          [
+            "Исполнение",
+            "Тупиковая вертикальная"
+          ],
+          [
+            "Макс. соединяемых волокон",
+            "96"
+          ],
+          [
+            "Количество вводов",
+            "4 круглых, 1 овальный"
+          ],
+          [
+            "Диаметр кабельных вводов, мм",
+            "4 × Ø18; 1 × Ø44"
+          ],
+          [
+            "Допустимые диаметры кабеля, мм",
+            "4 кабеля до Ø16; 1 до Ø25 мм"
+          ],
+          [
+            "Кассет в комплекте",
+            "4"
+          ],
+          [
+            "Габариты",
+            "435 × Ø190 мм"
+          ],
+          [
+            "Температура эксплуатации, °C",
+            "-50…+65"
+          ],
+          [
+            "Масса не более, кг",
+            "2,5"
+          ],
+          [
+            "Термоусадочные трубки",
+            "В комплекте"
+          ]
+        ],
+        "sourceHeading": "Муфта оптическая тупиковая серии GJS-Q 96 GJS-7001-4\\96",
+        "verifiedOn": "2026-12-22"
+      },
+      "specifications": {
+        "Артикул": [
+          "GJS-Q 96"
+        ],
+        "Исполнение": [
+          "Тупиковая вертикальная"
+        ],
+        "Макс. соединяемых волокон": [
+          "96"
+        ],
+        "Количество вводов": [
+          "4 круглых, 1 овальный"
+        ],
+        "Диаметр кабельных вводов, мм": [
+          "4 × Ø18; 1 × Ø44"
+        ],
+        "Допустимые диаметры кабеля, мм": [
+          "4 кабеля до Ø16; 1 до Ø25 мм"
+        ],
+        "Кассет в комплекте": [
+          "4"
+        ],
+        "Габариты": [
+          "435 × Ø190 мм"
+        ],
+        "Температура эксплуатации, °C": [
+          "-50…+65"
+        ],
+        "Масса не более, кг": [
+          "2,5"
+        ],
+        "Термоусадочные трубки": [
+          "В комплекте"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/29badb90a00dc733e022b132.svg",
+        "source": "https://kabco.ru/upload/iblock/eff/ou005lj3ut5ry8qfgzz6hshp5sfgd9d3/mufta-opticheskaya-tupikovaya-serii-gjs-q-96-gjs-7001-4-96.jpg",
+        "sourcePage": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_q_96_gjs_7001_4_96/",
+        "label": "Муфта оптическая GJS-Q 96 (GJS-7001-4/96) — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/29badb90a00dc733e022b132.svg",
+          "source": "https://kabco.ru/upload/iblock/eff/ou005lj3ut5ry8qfgzz6hshp5sfgd9d3/mufta-opticheskaya-tupikovaya-serii-gjs-q-96-gjs-7001-4-96.jpg",
+          "sourcePage": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_q_96_gjs_7001_4_96/",
+          "label": "Муфта оптическая GJS-Q 96 (GJS-7001-4/96) — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Тупиковая вертикальная муфта для защиты соединений ОК на стенах, опорах и в кабельной канализации. 96 сварок, четыре кассеты. В комплекте ТУТ."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_q_96_gjs_7001_4_96/",
+      "cassettes": [],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "Корпус",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Уплотнительная прокладка",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Механизм герметизации",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Крепление ОК",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Сплайс-кассеты",
+            "4 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Болт заземления",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Расходные материалы",
+            "1 комплект"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Паспорт",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Термоусадочные трубки",
+            "1 комплект"
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Фиксатор кабелей",
+            "1 шт."
+          ]
+        }
+      ],
+      "optionalEquipment": [
+        {
+          "type": "row",
+          "cells": [
+            "Кронштейн на опору",
+            "Поставляется отдельно"
+          ]
+        }
+      ],
+      "conditionalEquipment": [],
+      "documents": [
+        {
+          "title": "Паспорт GJS-7001",
+          "url": "https://kabco.ru/upload/iblock/9f9/k4tnthscenbyw62x0keqbpjqosni0zof/%D0%9F%D0%B0%D1%81%D0%BF%D0%BE%D1%80%D1%82%20%D0%BD%D0%B0%20GJS-Q%2096%20(GJS-7001).pdf"
+        }
+      ],
+      "equipmentSource": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_q_96_gjs_7001_4_96/",
+      "equipmentEvidence": {
+        "id": "06b252673a9d7c69",
+        "name": "Муфта оптическая GJS-Q 96 (GJS-7001-4/96)",
+        "supplier": "КАБКО",
+        "source": "https://kabco.ru/catalog/mufta_opticheskaya_tupikovaya_serii_gjs_q_96_gjs_7001_4_96/",
+        "sourceHeading": "Комплект поставки",
+        "included": [
+          {
+            "name": "Корпус",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Уплотнительная прокладка",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Механизм герметизации",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Крепление ОК",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Сплайс-кассеты",
+            "quantity": "4 шт."
+          },
+          {
+            "name": "Болт заземления",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Расходные материалы",
+            "quantity": "1 комплект"
+          },
+          {
+            "name": "Паспорт",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Термоусадочные трубки",
+            "quantity": "1 комплект"
+          },
+          {
+            "name": "Фиксатор кабелей",
+            "quantity": "1 шт."
+          }
+        ],
+        "confirmedForExactModification": true
+      }
+    },
+    {
+      "id": "e82497ef5eb68db4",
+      "name": "Муфта ремонтная РМ-01",
+      "supplier": "КАБКО",
+      "article": "РМ-01",
+      "sku": "РМ-01",
+      "url": "https://kabco.ru/catalog/mufta_remontnaya_rm_01/",
+      "sourceHeading": "Муфта ремонтная РМ-01",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru"
+      ],
+      "fields": {
+        "cablesMax": "2",
+        "ports": "2",
+        "cableDiameter": "до 6 мм",
+        "cableDiameterMax": "6",
+        "dimensions": "137 × 150 × 30",
+        "temperature": "от -40 до +50",
+        "purposeTags": [
+          "Соединение и защита волокон"
+        ],
+        "purpose": "Монтаж внутри и снаружи помещений",
+        "ip": "IP68",
+        "layout": "Ремонтная",
+        "capacity": "8",
+        "declaredConnections": "8",
+        "article": "РМ-01",
+        "description": "Герметичная муфта для ремонта линейного или абонентского ОК, до 8 волокон."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/mufta_remontnaya_rm_01/",
+        "article": "РМ-01",
+        "propertyRows": [
+          [
+            "Артикул",
+            "РМ-01"
+          ],
+          [
+            "Место установки",
+            "Внутри/снаружи помещений"
+          ],
+          [
+            "Материал",
+            "Пластик"
+          ],
+          [
+            "Линейные вводы",
+            "2"
+          ],
+          [
+            "Допустимый диаметр оптического кабеля, мм",
+            "до 6"
+          ],
+          [
+            "Температура эксплуатации, °C",
+            "от -40 до +50"
+          ],
+          [
+            "Габариты, мм",
+            "137 × 150 × 30"
+          ],
+          [
+            "Масса, кг",
+            "0,12"
+          ],
+          [
+            "Степень защиты",
+            "IP68"
+          ],
+          [
+            "Соединяемых волокон",
+            "до 8"
+          ]
+        ],
+        "sourceHeading": "Муфта ремонтная РМ-01",
+        "verifiedOn": "2026-12-22"
+      },
+      "specifications": {
+        "Артикул": [
+          "РМ-01"
+        ],
+        "Место установки": [
+          "Внутри/снаружи помещений"
+        ],
+        "Материал": [
+          "Пластик"
+        ],
+        "Линейные вводы": [
+          "2"
+        ],
+        "Допустимый диаметр оптического кабеля, мм": [
+          "до 6"
+        ],
+        "Температура эксплуатации, °C": [
+          "от -40 до +50"
+        ],
+        "Габариты, мм": [
+          "137 × 150 × 30"
+        ],
+        "Масса, кг": [
+          "0,12"
+        ],
+        "Степень защиты": [
+          "IP68"
+        ],
+        "Соединяемых волокон": [
+          "до 8"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/0644a86ce71af4435431142c.svg",
+        "source": "https://kabco.ru/upload/iblock/64b/nph82sug4ukdxt8gwfc7t2z58czm08zk/mufta-remontnaya-rm-01.jpg",
+        "sourcePage": "https://kabco.ru/catalog/mufta_remontnaya_rm_01/",
+        "label": "Муфта ремонтная РМ-01 — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/0644a86ce71af4435431142c.svg",
+          "source": "https://kabco.ru/upload/iblock/64b/nph82sug4ukdxt8gwfc7t2z58czm08zk/mufta-remontnaya-rm-01.jpg",
+          "sourcePage": "https://kabco.ru/catalog/mufta_remontnaya_rm_01/",
+          "label": "Муфта ремонтная РМ-01 — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Герметичная муфта для ремонта линейного или абонентского ОК, до 8 волокон."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/mufta_remontnaya_rm_01/",
+      "cassettes": [],
+      "equipment": [],
+      "optionalEquipment": [],
+      "conditionalEquipment": [],
+      "documents": []
+    },
+    {
+      "id": "db606ebb11952028",
+      "name": "Муфта GP-A",
+      "supplier": "КАБКО",
+      "article": "GP-A",
+      "sku": "GP-A",
+      "url": "https://kabco.ru/catalog/mufta_gp_a/",
+      "sourceHeading": "Муфта GP-A",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru"
+      ],
+      "fields": {
+        "cablesMax": "4",
+        "ports": "4",
+        "cableDiameter": "до 10 мм",
+        "cableDiameterMax": "10",
+        "dimensions": "165 × 300 × 55",
+        "temperature": "от -40 до +50",
+        "purposeTags": [
+          "Соединение и защита волокон"
+        ],
+        "purpose": "Коммутация магистрального и абонентского кабеля",
+        "dropOutputs": "16",
+        "ip": "IP68",
+        "cassettesMax": "2",
+        "layout": "Абонентская",
+        "article": "GP-A",
+        "description": "Герметичный корпус с четырьмя линейными вводами, до 16 отводов; допускается размещение двух сплайс-кассет."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/mufta_gp_a/",
+        "article": "GP-A",
+        "propertyRows": [
+          [
+            "Артикул",
+            "GP-A"
+          ],
+          [
+            "Место установки",
+            "Внутри/снаружи помещений"
+          ],
+          [
+            "Материал",
+            "Пластик"
+          ],
+          [
+            "Линейные вводы",
+            "4"
+          ],
+          [
+            "Допустимый диаметр оптического кабеля, мм",
+            "до 10"
+          ],
+          [
+            "Температура эксплуатации, °C",
+            "от -40 до +50"
+          ],
+          [
+            "Габариты, мм",
+            "165 × 300 × 55"
+          ],
+          [
+            "Масса, кг",
+            "0,55"
+          ],
+          [
+            "Абонентские отводы",
+            "до 16"
+          ],
+          [
+            "Степень защиты",
+            "IP68"
+          ],
+          [
+            "Максимум кассет",
+            "2"
+          ]
+        ],
+        "sourceHeading": "Муфта GP-A",
+        "verifiedOn": "2026-12-22"
+      },
+      "specifications": {
+        "Артикул": [
+          "GP-A"
+        ],
+        "Место установки": [
+          "Внутри/снаружи помещений"
+        ],
+        "Материал": [
+          "Пластик"
+        ],
+        "Линейные вводы": [
+          "4"
+        ],
+        "Допустимый диаметр оптического кабеля, мм": [
+          "до 10"
+        ],
+        "Температура эксплуатации, °C": [
+          "от -40 до +50"
+        ],
+        "Габариты, мм": [
+          "165 × 300 × 55"
+        ],
+        "Масса, кг": [
+          "0,55"
+        ],
+        "Абонентские отводы": [
+          "до 16"
+        ],
+        "Степень защиты": [
+          "IP68"
+        ],
+        "Максимум кассет": [
+          "2"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/d20868267733f1ea3acb4538.svg",
+        "source": "https://kabco.ru/upload/iblock/40d/dtwzbbprnuok3pixofu6cwmop8b5p34r/mufta-gp-a.jpg",
+        "sourcePage": "https://kabco.ru/catalog/mufta_gp_a/",
+        "label": "Муфта GP-A — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/d20868267733f1ea3acb4538.svg",
+          "source": "https://kabco.ru/upload/iblock/40d/dtwzbbprnuok3pixofu6cwmop8b5p34r/mufta-gp-a.jpg",
+          "sourcePage": "https://kabco.ru/catalog/mufta_gp_a/",
+          "label": "Муфта GP-A — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Герметичный корпус с четырьмя линейными вводами, до 16 отводов; допускается размещение двух сплайс-кассет."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/mufta_gp_a/",
+      "cassettes": [],
+      "equipment": [],
+      "optionalEquipment": [],
+      "conditionalEquipment": [],
+      "documents": []
+    },
+    {
+      "id": "340e737df674fa9c",
+      "name": "Муфта НМ-01/1",
+      "supplier": "КАБКО",
+      "article": "НМ-01/1",
+      "sku": "НМ-01/1",
+      "url": "https://kabco.ru/catalog/mufta_nm_01_1_/",
+      "sourceHeading": "Муфта НМ-01/1",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru"
+      ],
+      "fields": {
+        "cablesMax": "6",
+        "ports": "6",
+        "cableDiameter": "до 10 мм",
+        "cableDiameterMax": "10",
+        "dimensions": "210 × 350 × 55",
+        "temperature": "от -40 до +50",
+        "purposeTags": [
+          "Соединение и защита волокон"
+        ],
+        "purpose": "Монтаж внутри и снаружи помещений",
+        "dropOutputs": "16",
+        "layout": "Кросс-муфта",
+        "adapters": "18",
+        "adapterType": "SC/LC Duplex",
+        "ip": "IP68",
+        "cassettesIncluded": "1",
+        "bodySeal": "Периметральный уплотнитель",
+        "article": "НМ-01/1",
+        "description": "Распределительная муфта с периметральным уплотнителем и креплением DROP. Одна сплайс-кассета и органайзер адаптеров."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/mufta_nm_01_1_/",
+        "article": "НМ-01/1",
+        "propertyRows": [
+          [
+            "Артикул",
+            "НМ-01/1"
+          ],
+          [
+            "Место установки",
+            "Внутри/снаружи помещений"
+          ],
+          [
+            "Материал",
+            "Пластик"
+          ],
+          [
+            "Линейные вводы",
+            "6"
+          ],
+          [
+            "Допустимый диаметр оптического кабеля, мм",
+            "до 10"
+          ],
+          [
+            "Температура эксплуатации, °C",
+            "от -40 до +50"
+          ],
+          [
+            "Габариты, мм",
+            "210 × 350 × 55"
+          ],
+          [
+            "Масса, кг",
+            "0,55"
+          ],
+          [
+            "Абонентские отводы",
+            "до 16"
+          ],
+          [
+            "Мест для адаптеров",
+            "18"
+          ],
+          [
+            "Тип адаптеров",
+            "SC/LC Duplex"
+          ],
+          [
+            "Степень защиты",
+            "IP68"
+          ],
+          [
+            "Кассет в комплекте",
+            "1"
+          ]
+        ],
+        "sourceHeading": "Муфта НМ-01/1",
+        "verifiedOn": "2026-12-22"
+      },
+      "specifications": {
+        "Артикул": [
+          "НМ-01/1"
+        ],
+        "Место установки": [
+          "Внутри/снаружи помещений"
+        ],
+        "Материал": [
+          "Пластик"
+        ],
+        "Линейные вводы": [
+          "6"
+        ],
+        "Допустимый диаметр оптического кабеля, мм": [
+          "до 10"
+        ],
+        "Температура эксплуатации, °C": [
+          "от -40 до +50"
+        ],
+        "Габариты, мм": [
+          "210 × 350 × 55"
+        ],
+        "Масса, кг": [
+          "0,55"
+        ],
+        "Абонентские отводы": [
+          "до 16"
+        ],
+        "Мест для адаптеров": [
+          "18"
+        ],
+        "Тип адаптеров": [
+          "SC/LC Duplex"
+        ],
+        "Степень защиты": [
+          "IP68"
+        ],
+        "Кассет в комплекте": [
+          "1"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/e6c7ca19b2d37302a25f30c5.svg",
+        "source": "https://kabco.ru/upload/iblock/376/d9fy43u283waacc5fxtek21n0wx4owsh/mufta-nm-01-1-.jpg",
+        "sourcePage": "https://kabco.ru/catalog/mufta_nm_01_1_/",
+        "label": "Муфта НМ-01/1 — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/e6c7ca19b2d37302a25f30c5.svg",
+          "source": "https://kabco.ru/upload/iblock/376/d9fy43u283waacc5fxtek21n0wx4owsh/mufta-nm-01-1-.jpg",
+          "sourcePage": "https://kabco.ru/catalog/mufta_nm_01_1_/",
+          "label": "Муфта НМ-01/1 — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Распределительная муфта с периметральным уплотнителем и креплением DROP. Одна сплайс-кассета и органайзер адаптеров."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/mufta_nm_01_1_/",
+      "cassettes": [],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "Сплайс-кассета",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Органайзер под адаптеры",
+            "1 шт."
+          ]
+        }
+      ],
+      "optionalEquipment": [],
+      "conditionalEquipment": [],
+      "documents": [],
+      "equipmentSource": "https://kabco.ru/catalog/mufta_nm_01_1_/",
+      "equipmentEvidence": {
+        "id": "340e737df674fa9c",
+        "name": "Муфта НМ-01/1",
+        "supplier": "КАБКО",
+        "source": "https://kabco.ru/catalog/mufta_nm_01_1_/",
+        "sourceHeading": "Комплект поставки",
+        "included": [
+          {
+            "name": "Сплайс-кассета",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Органайзер под адаптеры",
+            "quantity": "1 шт."
+          }
+        ],
+        "confirmedForExactModification": true
+      }
+    },
+    {
+      "id": "c3350964ecfe00d2",
+      "name": "Муфта НМ-01/2",
+      "supplier": "КАБКО",
+      "article": "НМ-01/2",
+      "sku": "НМ-01/2",
+      "url": "https://kabco.ru/catalog/mufta_nm_01_2/",
+      "sourceHeading": "Муфта НМ-01/2",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru"
+      ],
+      "fields": {
+        "cablesMax": "6",
+        "ports": "6",
+        "cableDiameter": "до 10 мм",
+        "cableDiameterMax": "10",
+        "dimensions": "210 × 350 × 55",
+        "temperature": "от -40 до +50",
+        "purposeTags": [
+          "Соединение и защита волокон"
+        ],
+        "purpose": "Монтаж внутри и снаружи помещений",
+        "dropOutputs": "16",
+        "layout": "Кросс-муфта",
+        "adapters": "18",
+        "adapterType": "SC/LC Duplex",
+        "ip": "IP68",
+        "cassettesIncluded": "2",
+        "bodySeal": "Периметральный уплотнитель",
+        "article": "НМ-01/2",
+        "description": "Распределительная муфта с периметральным уплотнителем и креплением DROP. Две сплайс-кассеты; планка под адаптеры отсутствует."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/mufta_nm_01_2/",
+        "article": "НМ-01/2",
+        "propertyRows": [
+          [
+            "Артикул",
+            "НМ-01/2"
+          ],
+          [
+            "Место установки",
+            "Внутри/снаружи помещений"
+          ],
+          [
+            "Материал",
+            "Пластик"
+          ],
+          [
+            "Линейные вводы",
+            "6"
+          ],
+          [
+            "Допустимый диаметр оптического кабеля, мм",
+            "до 10"
+          ],
+          [
+            "Температура эксплуатации, °C",
+            "от -40 до +50"
+          ],
+          [
+            "Габариты, мм",
+            "210 × 350 × 55"
+          ],
+          [
+            "Масса, кг",
+            "0,55"
+          ],
+          [
+            "Абонентские отводы",
+            "до 16"
+          ],
+          [
+            "Мест для адаптеров",
+            "18"
+          ],
+          [
+            "Тип адаптеров",
+            "SC/LC Duplex"
+          ],
+          [
+            "Степень защиты",
+            "IP68"
+          ],
+          [
+            "Кассет в комплекте",
+            "2"
+          ],
+          [
+            "Планка под адаптеры",
+            "В комплект не входит"
+          ]
+        ],
+        "sourceHeading": "Муфта НМ-01/2",
+        "verifiedOn": "2026-12-22"
+      },
+      "specifications": {
+        "Артикул": [
+          "НМ-01/2"
+        ],
+        "Место установки": [
+          "Внутри/снаружи помещений"
+        ],
+        "Материал": [
+          "Пластик"
+        ],
+        "Линейные вводы": [
+          "6"
+        ],
+        "Допустимый диаметр оптического кабеля, мм": [
+          "до 10"
+        ],
+        "Температура эксплуатации, °C": [
+          "от -40 до +50"
+        ],
+        "Габариты, мм": [
+          "210 × 350 × 55"
+        ],
+        "Масса, кг": [
+          "0,55"
+        ],
+        "Абонентские отводы": [
+          "до 16"
+        ],
+        "Мест для адаптеров": [
+          "18"
+        ],
+        "Тип адаптеров": [
+          "SC/LC Duplex"
+        ],
+        "Степень защиты": [
+          "IP68"
+        ],
+        "Кассет в комплекте": [
+          "2"
+        ],
+        "Планка под адаптеры": [
+          "В комплект не входит"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/8aa9b3f9b1455fb407b1567a.svg",
+        "source": "https://kabco.ru/upload/iblock/29a/opr4ib98tg9t9ztfzcn3b2c9qp2q5xbv/mufta-nm-01-2.jpg",
+        "sourcePage": "https://kabco.ru/catalog/mufta_nm_01_2/",
+        "label": "Муфта НМ-01/2 — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/8aa9b3f9b1455fb407b1567a.svg",
+          "source": "https://kabco.ru/upload/iblock/29a/opr4ib98tg9t9ztfzcn3b2c9qp2q5xbv/mufta-nm-01-2.jpg",
+          "sourcePage": "https://kabco.ru/catalog/mufta_nm_01_2/",
+          "label": "Муфта НМ-01/2 — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Распределительная муфта с периметральным уплотнителем и креплением DROP. Две сплайс-кассеты; планка под адаптеры отсутствует."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/mufta_nm_01_2/",
+      "cassettes": [],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "Сплайс-кассета",
+            "2 шт."
+          ]
+        }
+      ],
+      "optionalEquipment": [],
+      "conditionalEquipment": [],
+      "documents": [],
+      "equipmentSource": "https://kabco.ru/catalog/mufta_nm_01_2/",
+      "equipmentEvidence": {
+        "id": "c3350964ecfe00d2",
+        "name": "Муфта НМ-01/2",
+        "supplier": "КАБКО",
+        "source": "https://kabco.ru/catalog/mufta_nm_01_2/",
+        "sourceHeading": "Комплект поставки",
+        "included": [
+          {
+            "name": "Сплайс-кассета",
+            "quantity": "2 шт."
+          }
+        ],
+        "confirmedForExactModification": true
+      }
+    },
+    {
+      "id": "dadc5923294499ff",
+      "name": "Муфта оптическая МКД",
+      "supplier": "КАБКО",
+      "article": "МКД",
+      "sku": "МКД",
+      "url": "https://kabco.ru/catalog/mufta_opticheskaya_mkd/",
+      "sourceHeading": "Муфта оптическая МКД",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru"
+      ],
+      "fields": {
+        "cablesMax": "4",
+        "ports": "4",
+        "cableDiameter": "до 8 мм",
+        "cableDiameterMax": "8",
+        "dimensions": "210 × 170 × 37",
+        "temperature": "от -40 до +50",
+        "purposeTags": [
+          "Соединение и защита волокон"
+        ],
+        "purpose": "Монтаж внутри и снаружи помещений",
+        "dropOutputs": "8",
+        "layout": "Кросс-муфта",
+        "adapters": "9",
+        "adapterType": "SC/LC Duplex",
+        "article": "МКД",
+        "description": "Абонентская муфта для разветвлений PON. Предусмотрена установка периметрального уплотнителя."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/mufta_opticheskaya_mkd/",
+        "article": "МКД",
+        "propertyRows": [
+          [
+            "Артикул",
+            "МКД"
+          ],
+          [
+            "Место установки",
+            "Внутри/снаружи помещений"
+          ],
+          [
+            "Материал",
+            "Пластик"
+          ],
+          [
+            "Линейные вводы",
+            "4"
+          ],
+          [
+            "Допустимый диаметр оптического кабеля, мм",
+            "до 8"
+          ],
+          [
+            "Температура эксплуатации, °C",
+            "от -40 до +50"
+          ],
+          [
+            "Габариты, мм",
+            "210 × 170 × 37"
+          ],
+          [
+            "Масса, кг",
+            "0,25"
+          ],
+          [
+            "Абонентские отводы",
+            "до 8"
+          ],
+          [
+            "Мест для адаптеров",
+            "9"
+          ],
+          [
+            "Тип адаптеров",
+            "SC/LC Duplex"
+          ],
+          [
+            "Периметральный уплотнитель",
+            "Предусмотрена возможность установки"
+          ]
+        ],
+        "sourceHeading": "Муфта оптическая МКД",
+        "verifiedOn": "2026-12-22"
+      },
+      "specifications": {
+        "Артикул": [
+          "МКД"
+        ],
+        "Место установки": [
+          "Внутри/снаружи помещений"
+        ],
+        "Материал": [
+          "Пластик"
+        ],
+        "Линейные вводы": [
+          "4"
+        ],
+        "Допустимый диаметр оптического кабеля, мм": [
+          "до 8"
+        ],
+        "Температура эксплуатации, °C": [
+          "от -40 до +50"
+        ],
+        "Габариты, мм": [
+          "210 × 170 × 37"
+        ],
+        "Масса, кг": [
+          "0,25"
+        ],
+        "Абонентские отводы": [
+          "до 8"
+        ],
+        "Мест для адаптеров": [
+          "9"
+        ],
+        "Тип адаптеров": [
+          "SC/LC Duplex"
+        ],
+        "Периметральный уплотнитель": [
+          "Предусмотрена возможность установки"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/507170436518c869c8c75147.svg",
+        "source": "https://kabco.ru/upload/iblock/893/jpeq3ok0zdbvl8se9uwnf2f0cq11crbz/mufta-opticheskaya-mkd.jpg",
+        "sourcePage": "https://kabco.ru/catalog/mufta_opticheskaya_mkd/",
+        "label": "Муфта оптическая МКД — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/507170436518c869c8c75147.svg",
+          "source": "https://kabco.ru/upload/iblock/893/jpeq3ok0zdbvl8se9uwnf2f0cq11crbz/mufta-opticheskaya-mkd.jpg",
+          "sourcePage": "https://kabco.ru/catalog/mufta_opticheskaya_mkd/",
+          "label": "Муфта оптическая МКД — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Абонентская муфта для разветвлений PON. Предусмотрена установка периметрального уплотнителя."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/mufta_opticheskaya_mkd/",
+      "cassettes": [],
+      "equipment": [],
+      "optionalEquipment": [],
+      "conditionalEquipment": [],
+      "documents": []
+    },
+    {
+      "id": "548ece18f3ddd57f",
+      "name": "Проходная муфта FOSC-X-48",
+      "supplier": "КАБКО",
+      "article": "FOSC-X-48",
+      "sku": "FOSC-X-48",
+      "url": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_48/",
+      "sourceHeading": "Коробка распределительная оптическая FOSC-X-48",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru"
+      ],
+      "fields": {
+        "layout": "Проходная",
+        "ports": "4",
+        "cablesMax": "4",
+        "cableDiameter": "2 ввода Ø12 мм; 2 ввода Ø15 мм",
+        "portSeal": "Механическая, резиновые уплотнители и герметизирующая лента",
+        "ip": "IP68",
+        "dimensions": "205 × 210 × 45 мм",
+        "temperature": "от -40 до +65",
+        "purposeTags": [
+          "Соединение и защита волокон",
+          "Воздушные линии"
+        ],
+        "cassettesIncluded": "1",
+        "article": "FOSC-X-48",
+        "description": "Плоская проходная муфта с механической герметизацией, пригодная для размещения на тросе или стене. На кассете предусмотрено 8 мест КДЗС, 16 при двухъярусной укладке."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_48/",
+        "article": "FOSC-X-48",
+        "propertyRows": [
+          [
+            "Артикул",
+            "FOSC-X-48"
+          ],
+          [
+            "Тип",
+            "Проходная"
+          ],
+          [
+            "Герметизация вводов",
+            "Резиновые уплотнители и лента"
+          ],
+          [
+            "Число соединяемых волокон в таблице",
+            "32"
+          ],
+          [
+            "Число волокон в подписи к фото",
+            "48"
+          ],
+          [
+            "Кассет в таблице",
+            "2"
+          ],
+          [
+            "Кассет в списке комплектации",
+            "1"
+          ],
+          [
+            "Кабельные вводы",
+            "4"
+          ],
+          [
+            "Диаметр вводов, мм",
+            "2 × 12; 2 × 15"
+          ],
+          [
+            "Защита",
+            "IP68"
+          ],
+          [
+            "Температура эксплуатации, °C",
+            "от -40 до +65"
+          ],
+          [
+            "Габариты",
+            "205 × 210 × 45 мм"
+          ],
+          [
+            "Масса, кг",
+            "1,0"
+          ]
+        ],
+        "sourceHeading": "Коробка распределительная оптическая FOSC-X-48",
+        "verifiedOn": "2026-12-22",
+        "reviewFlags": [
+          "Ёмкость в таблице и подписи фото расходится; в фильтре ёмкости не участвует. Для FOSC-X-48 число кассет в таблице и комплекте различается."
+        ]
+      },
+      "specifications": {
+        "Артикул": [
+          "FOSC-X-48"
+        ],
+        "Тип": [
+          "Проходная"
+        ],
+        "Герметизация вводов": [
+          "Резиновые уплотнители и лента"
+        ],
+        "Число соединяемых волокон в таблице": [
+          "32"
+        ],
+        "Число волокон в подписи к фото": [
+          "48"
+        ],
+        "Кассет в таблице": [
+          "2"
+        ],
+        "Кассет в списке комплектации": [
+          "1"
+        ],
+        "Кабельные вводы": [
+          "4"
+        ],
+        "Диаметр вводов, мм": [
+          "2 × 12; 2 × 15"
+        ],
+        "Защита": [
+          "IP68"
+        ],
+        "Температура эксплуатации, °C": [
+          "от -40 до +65"
+        ],
+        "Габариты": [
+          "205 × 210 × 45 мм"
+        ],
+        "Масса, кг": [
+          "1,0"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/354ecba09b190012cc3c4317.svg",
+        "source": "https://kabco.ru/upload/iblock/ffd/oota1qquwbruyt4hkqqhimc00nhdg0ha/korobka-raspredelitelnaya-opticheskaya-fosc-x-48.png",
+        "sourcePage": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_48/",
+        "label": "Проходная муфта FOSC-X-48 — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/354ecba09b190012cc3c4317.svg",
+          "source": "https://kabco.ru/upload/iblock/ffd/oota1qquwbruyt4hkqqhimc00nhdg0ha/korobka-raspredelitelnaya-opticheskaya-fosc-x-48.png",
+          "sourcePage": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_48/",
+          "label": "Проходная муфта FOSC-X-48 — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Плоская проходная муфта с механической герметизацией, пригодная для размещения на тросе или стене. На кассете предусмотрено 8 мест КДЗС, 16 при двухъярусной укладке."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_48/",
+      "cassettes": [],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "Муфта",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Сплайс-кассета",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Герметизирующая лента",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Изолента, стяжки, маркеры и КДЗС",
+            "1 комплект"
+          ]
+        }
+      ],
+      "optionalEquipment": [],
+      "conditionalEquipment": [],
+      "documents": [],
+      "equipmentSource": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_48/",
+      "equipmentEvidence": {
+        "id": "548ece18f3ddd57f",
+        "name": "Проходная муфта FOSC-X-48",
+        "supplier": "КАБКО",
+        "source": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_48/",
+        "sourceHeading": "Комплект поставки",
+        "included": [
+          {
+            "name": "Муфта",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Сплайс-кассета",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Герметизирующая лента",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Изолента, стяжки, маркеры и КДЗС",
+            "quantity": "1 комплект"
+          }
+        ],
+        "confirmedForExactModification": true
+      }
+    },
+    {
+      "id": "7b75e801394ee182",
+      "name": "Проходная муфта FOSC-X-24",
+      "supplier": "КАБКО",
+      "article": "FOSC-X-24",
+      "sku": "FOSC-X-24",
+      "url": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_24/",
+      "sourceHeading": "Коробка распределительная оптическая FOSC-X-24",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru"
+      ],
+      "fields": {
+        "layout": "Проходная",
+        "ports": "4",
+        "cablesMax": "4",
+        "cableDiameter": "2 ввода Ø12 мм; 2 ввода Ø15 мм",
+        "portSeal": "Механическая, резиновые уплотнители и герметизирующая лента",
+        "ip": "IP68",
+        "dimensions": "205 × 210 × 45 мм",
+        "temperature": "от -40 до +65",
+        "purposeTags": [
+          "Соединение и защита волокон",
+          "Воздушные линии"
+        ],
+        "cassettesIncluded": "1",
+        "article": "FOSC-X-24",
+        "description": "Плоская проходная муфта с механической герметизацией, пригодная для размещения на тросе или стене. На кассете предусмотрено 8 мест КДЗС, 16 при двухъярусной укладке."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_24/",
+        "article": "FOSC-X-24",
+        "propertyRows": [
+          [
+            "Артикул",
+            "FOSC-X-24"
+          ],
+          [
+            "Тип",
+            "Проходная"
+          ],
+          [
+            "Герметизация вводов",
+            "Резиновые уплотнители и лента"
+          ],
+          [
+            "Число соединяемых волокон в таблице",
+            "16"
+          ],
+          [
+            "Число волокон в подписи к фото",
+            "24"
+          ],
+          [
+            "Кассет в таблице",
+            "1"
+          ],
+          [
+            "Кассет в списке комплектации",
+            "1"
+          ],
+          [
+            "Кабельные вводы",
+            "4"
+          ],
+          [
+            "Диаметр вводов, мм",
+            "2 × 12; 2 × 15"
+          ],
+          [
+            "Защита",
+            "IP68"
+          ],
+          [
+            "Температура эксплуатации, °C",
+            "от -40 до +65"
+          ],
+          [
+            "Габариты",
+            "205 × 210 × 45 мм"
+          ],
+          [
+            "Масса, кг",
+            "1,0"
+          ]
+        ],
+        "sourceHeading": "Коробка распределительная оптическая FOSC-X-24",
+        "verifiedOn": "2026-12-22",
+        "reviewFlags": [
+          "Ёмкость в таблице и подписи фото расходится; в фильтре ёмкости не участвует. Для FOSC-X-48 число кассет в таблице и комплекте различается."
+        ]
+      },
+      "specifications": {
+        "Артикул": [
+          "FOSC-X-24"
+        ],
+        "Тип": [
+          "Проходная"
+        ],
+        "Герметизация вводов": [
+          "Резиновые уплотнители и лента"
+        ],
+        "Число соединяемых волокон в таблице": [
+          "16"
+        ],
+        "Число волокон в подписи к фото": [
+          "24"
+        ],
+        "Кассет в таблице": [
+          "1"
+        ],
+        "Кассет в списке комплектации": [
+          "1"
+        ],
+        "Кабельные вводы": [
+          "4"
+        ],
+        "Диаметр вводов, мм": [
+          "2 × 12; 2 × 15"
+        ],
+        "Защита": [
+          "IP68"
+        ],
+        "Температура эксплуатации, °C": [
+          "от -40 до +65"
+        ],
+        "Габариты": [
+          "205 × 210 × 45 мм"
+        ],
+        "Масса, кг": [
+          "1,0"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/b06193396d54aca31c62c498.svg",
+        "source": "https://kabco.ru/upload/iblock/ea9/330ssnnd08zmir9rmf4dse57bgsxig5c/korobka-raspredelitelnaya-opticheskaya-fosc-x-24.png",
+        "sourcePage": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_24/",
+        "label": "Проходная муфта FOSC-X-24 — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/b06193396d54aca31c62c498.svg",
+          "source": "https://kabco.ru/upload/iblock/ea9/330ssnnd08zmir9rmf4dse57bgsxig5c/korobka-raspredelitelnaya-opticheskaya-fosc-x-24.png",
+          "sourcePage": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_24/",
+          "label": "Проходная муфта FOSC-X-24 — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Плоская проходная муфта с механической герметизацией, пригодная для размещения на тросе или стене. На кассете предусмотрено 8 мест КДЗС, 16 при двухъярусной укладке."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_24/",
+      "cassettes": [],
+      "equipment": [
+        {
+          "type": "row",
+          "cells": [
+            "Муфта",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Сплайс-кассета",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Герметизирующая лента",
+            "1 шт."
+          ]
+        },
+        {
+          "type": "row",
+          "cells": [
+            "Изолента, стяжки, маркеры и КДЗС",
+            "1 комплект"
+          ]
+        }
+      ],
+      "optionalEquipment": [],
+      "conditionalEquipment": [],
+      "documents": [],
+      "equipmentSource": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_24/",
+      "equipmentEvidence": {
+        "id": "7b75e801394ee182",
+        "name": "Проходная муфта FOSC-X-24",
+        "supplier": "КАБКО",
+        "source": "https://kabco.ru/catalog/korobka_raspredelitelnaya_opticheskaya_fosc_x_24/",
+        "sourceHeading": "Комплект поставки",
+        "included": [
+          {
+            "name": "Муфта",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Сплайс-кассета",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Герметизирующая лента",
+            "quantity": "1 шт."
+          },
+          {
+            "name": "Изолента, стяжки, маркеры и КДЗС",
+            "quantity": "1 комплект"
+          }
+        ],
+        "confirmedForExactModification": true
+      }
+    },
+    {
+      "id": "884cf05f82b370a0",
+      "name": "Мини-муфта для FTTH FODB.MINI.1 (чёрная)",
+      "supplier": "КАБКО",
+      "article": "FODB.MINI.1",
+      "sku": "FODB.MINI.1",
+      "url": "https://kabco.ru/catalog/mini_mufta_outdoor/",
+      "sourceHeading": "Мини-муфта для защиты места сварки FTTH кабеля, черная",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru"
+      ],
+      "fields": {
+        "layout": "Абонентская проходная",
+        "ports": "2",
+        "cableDiameter": "до 3 мм",
+        "cableDiameterMax": "3",
+        "ip": "IP65",
+        "adapterType": "SC или LC Duplex",
+        "adapters": "1",
+        "dimensions": "160 × 48 × 16 мм",
+        "purposeTags": [
+          "Защита соединения FTTH"
+        ],
+        "article": "FODB.MINI.1",
+        "description": "Корпус для защиты места соединения патч-кордов или FTTH-кабеля. Вместимость указана по адаптерам, не по сваркам."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/mini_mufta_outdoor/",
+        "article": "FODB.MINI.1",
+        "propertyRows": [
+          [
+            "Артикул",
+            "FODB.MINI.1"
+          ],
+          [
+            "Тип монтажа",
+            "Уличный"
+          ],
+          [
+            "Входы",
+            "2 проходных"
+          ],
+          [
+            "Ёмкость по адаптерам",
+            "1 SC или LC Duplex"
+          ],
+          [
+            "Кабель",
+            "FTTH, до 3 мм"
+          ],
+          [
+            "Корпус",
+            "ABS"
+          ],
+          [
+            "Степень защиты",
+            "IP65"
+          ],
+          [
+            "Размеры",
+            "160 × 48 × 16 мм"
+          ],
+          [
+            "Вес, г",
+            "120"
+          ]
+        ],
+        "sourceHeading": "Мини-муфта для защиты места сварки FTTH кабеля, черная",
+        "verifiedOn": "2026-12-22"
+      },
+      "specifications": {
+        "Артикул": [
+          "FODB.MINI.1"
+        ],
+        "Тип монтажа": [
+          "Уличный"
+        ],
+        "Входы": [
+          "2 проходных"
+        ],
+        "Ёмкость по адаптерам": [
+          "1 SC или LC Duplex"
+        ],
+        "Кабель": [
+          "FTTH, до 3 мм"
+        ],
+        "Корпус": [
+          "ABS"
+        ],
+        "Степень защиты": [
+          "IP65"
+        ],
+        "Размеры": [
+          "160 × 48 × 16 мм"
+        ],
+        "Вес, г": [
+          "120"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/d8a5237519d57a5e7444c33d.svg",
+        "source": "https://kabco.ru/upload/iblock/3b9/gbyrjjx2peenfd3brmwzm82dwfd2u3vz/mini-mufta-dlya-zashchity-mesta-svarki-ftth-kabelya-chernaya.png",
+        "sourcePage": "https://kabco.ru/catalog/mini_mufta_outdoor/",
+        "label": "Мини-муфта для FTTH FODB.MINI.1 (чёрная) — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/d8a5237519d57a5e7444c33d.svg",
+          "source": "https://kabco.ru/upload/iblock/3b9/gbyrjjx2peenfd3brmwzm82dwfd2u3vz/mini-mufta-dlya-zashchity-mesta-svarki-ftth-kabelya-chernaya.png",
+          "sourcePage": "https://kabco.ru/catalog/mini_mufta_outdoor/",
+          "label": "Мини-муфта для FTTH FODB.MINI.1 (чёрная) — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Корпус для защиты места соединения патч-кордов или FTTH-кабеля. Вместимость указана по адаптерам, не по сваркам."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/mini_mufta_outdoor/",
+      "cassettes": [],
+      "equipment": [],
+      "optionalEquipment": [],
+      "conditionalEquipment": [],
+      "documents": []
+    },
+    {
+      "id": "5c4554cf2ee447a6",
+      "name": "Мини-муфта для FTTH FODB.MINI.2 (белая)",
+      "supplier": "КАБКО",
+      "article": "FODB.MINI.2",
+      "sku": "FODB.MINI.2",
+      "url": "https://kabco.ru/catalog/mini_mufta_dlya_zashchity_mesta_svarki_ftth_kabelya_belaya/",
+      "sourceHeading": "Мини-муфта для защиты места сварки FTTH кабеля, белая",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru"
+      ],
+      "fields": {
+        "layout": "Проходная",
+        "ports": "2",
+        "capacity": "1",
+        "declaredConnections": "1",
+        "cableDiameter": "2–3 мм",
+        "cableDiameterMax": "3",
+        "dimensions": "100 × Ø10 мм",
+        "purposeTags": [
+          "Защита соединения FTTH"
+        ],
+        "article": "FODB.MINI.2",
+        "description": "Компактный корпус для одной гильзы КДЗС при соединении FTTH-кабелей диаметром 2–3 мм."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/mini_mufta_dlya_zashchity_mesta_svarki_ftth_kabelya_belaya/",
+        "article": "FODB.MINI.2",
+        "propertyRows": [
+          [
+            "Артикул",
+            "FODB.MINI.2"
+          ],
+          [
+            "Установка",
+            "В помещении"
+          ],
+          [
+            "Кабельные вводы",
+            "2"
+          ],
+          [
+            "Количество КДЗС",
+            "1"
+          ],
+          [
+            "Диаметр кабеля",
+            "2–3 мм"
+          ],
+          [
+            "Габариты",
+            "100 × Ø10 мм"
+          ],
+          [
+            "Упаковка",
+            "100 шт."
+          ]
+        ],
+        "sourceHeading": "Мини-муфта для защиты места сварки FTTH кабеля, белая",
+        "verifiedOn": "2026-12-22"
+      },
+      "specifications": {
+        "Артикул": [
+          "FODB.MINI.2"
+        ],
+        "Установка": [
+          "В помещении"
+        ],
+        "Кабельные вводы": [
+          "2"
+        ],
+        "Количество КДЗС": [
+          "1"
+        ],
+        "Диаметр кабеля": [
+          "2–3 мм"
+        ],
+        "Габариты": [
+          "100 × Ø10 мм"
+        ],
+        "Упаковка": [
+          "100 шт."
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/c3ef4f570446de6c6516830a.svg",
+        "source": "https://kabco.ru/upload/iblock/2be/0w5an6b9xksyt87p6eoemlnhwc2grf1h/mini-mufta-dlya-zashchity-mesta-svarki-ftth-kabelya-belaya.png",
+        "sourcePage": "https://kabco.ru/catalog/mini_mufta_dlya_zashchity_mesta_svarki_ftth_kabelya_belaya/",
+        "label": "Мини-муфта для FTTH FODB.MINI.2 (белая) — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/c3ef4f570446de6c6516830a.svg",
+          "source": "https://kabco.ru/upload/iblock/2be/0w5an6b9xksyt87p6eoemlnhwc2grf1h/mini-mufta-dlya-zashchity-mesta-svarki-ftth-kabelya-belaya.png",
+          "sourcePage": "https://kabco.ru/catalog/mini_mufta_dlya_zashchity_mesta_svarki_ftth_kabelya_belaya/",
+          "label": "Мини-муфта для FTTH FODB.MINI.2 (белая) — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Компактный корпус для одной гильзы КДЗС при соединении FTTH-кабелей диаметром 2–3 мм."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/mini_mufta_dlya_zashchity_mesta_svarki_ftth_kabelya_belaya/",
+      "cassettes": [],
+      "equipment": [],
+      "optionalEquipment": [],
+      "conditionalEquipment": [],
+      "documents": []
+    },
+    {
+      "id": "bd4ac136c7dfdf07",
+      "name": "Мини-муфта ремонтная FODB.MINI.3",
+      "supplier": "КАБКО",
+      "article": "FODB.MINI.3",
+      "sku": "FODB.MINI.3",
+      "url": "https://kabco.ru/catalog/mini_mufta_remontnaya_dlya_kabelya_ftth/",
+      "sourceHeading": "Мини-муфта ремонтная для кабеля FTTH",
+      "searchAliases": [
+        "KABCO",
+        "КАБ",
+        "kabco.ru"
+      ],
+      "fields": {
+        "layout": "Ремонтная",
+        "capacity": "4",
+        "declaredConnections": "4",
+        "bodySeal": "Механическая: резиновые прокладки и болты",
+        "purposeTags": [
+          "Защита соединения FTTH"
+        ],
+        "article": "FODB.MINI.3",
+        "description": "Компактная ремонтная муфта на 1–4 сварных соединения FTTH. Разборное механическое уплотнение."
+      },
+      "evidence": {
+        "source": "https://kabco.ru/catalog/mini_mufta_remontnaya_dlya_kabelya_ftth/",
+        "article": "FODB.MINI.3",
+        "propertyRows": [
+          [
+            "Артикул",
+            "FODB.MINI.3"
+          ],
+          [
+            "Ёмкость, ОВ",
+            "1–4"
+          ],
+          [
+            "Герметизация корпуса",
+            "Резиновые прокладки и нержавеющие болты"
+          ],
+          [
+            "Монтаж",
+            "Непосредственно на кабеле"
+          ]
+        ],
+        "sourceHeading": "Мини-муфта ремонтная для кабеля FTTH",
+        "verifiedOn": "2026-12-22"
+      },
+      "specifications": {
+        "Артикул": [
+          "FODB.MINI.3"
+        ],
+        "Ёмкость, ОВ": [
+          "1–4"
+        ],
+        "Герметизация корпуса": [
+          "Резиновые прокладки и нержавеющие болты"
+        ],
+        "Монтаж": [
+          "Непосредственно на кабеле"
+        ]
+      },
+      "image": {
+        "src": "/references/closures/images/kabco/d85b468b08ec2d743a34130a.svg",
+        "source": "https://kabco.ru/upload/iblock/067/w8pzk0hh4qnhvtuyzlwbnhzczku20eop/mini-mufta-remontnaya-dlya-kabelya-ftth.png",
+        "sourcePage": "https://kabco.ru/catalog/mini_mufta_remontnaya_dlya_kabelya_ftth/",
+        "label": "Мини-муфта ремонтная FODB.MINI.3 — корпус (фото поставщика)",
+        "reviewed": true,
+        "role": "product"
+      },
+      "gallery": [
+        {
+          "src": "/references/closures/images/kabco/d85b468b08ec2d743a34130a.svg",
+          "source": "https://kabco.ru/upload/iblock/067/w8pzk0hh4qnhvtuyzlwbnhzczku20eop/mini-mufta-remontnaya-dlya-kabelya-ftth.png",
+          "sourcePage": "https://kabco.ru/catalog/mini_mufta_remontnaya_dlya_kabelya_ftth/",
+          "label": "Мини-муфта ремонтная FODB.MINI.3 — корпус (фото поставщика)",
+          "reviewed": true,
+          "role": "product"
+        }
+      ],
+      "technicalDescription": [
+        {
+          "type": "paragraph",
+          "text": "Компактная ремонтная муфта на 1–4 сварных соединения FTTH. Разборное механическое уплотнение."
+        }
+      ],
+      "descriptionSource": "https://kabco.ru/catalog/mini_mufta_remontnaya_dlya_kabelya_ftth/",
+      "cassettes": [],
+      "equipment": [],
+      "optionalEquipment": [],
+      "conditionalEquipment": [],
+      "documents": [],
+      "brand": "КАБ"
+    }
+  ]
+}
