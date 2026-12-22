@@ -1,8 +1,12 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../app/crm.js'),'utf8'),code=source.slice(source.indexOf('function crmPhones'),source.indexOf('const style='));
-const context={esc:v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),safe:v=>v,window:{}};vm.createContext(context);vm.runInContext(code,context);
+const context={esc:v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),safe:v=>v,URL,window:{}};vm.createContext(context);vm.runInContext(code,context);
 const r={crmMatches:[{id:'42',phone:'+7 (999) 111-22-33\n79991112233\n79994445566',email:'person@example.invalid\nthird@example.invalid',contactReports:[{source:{date:'2026-12-03'},fields:{'Основной контакт':'Первый <контакт>','Телефон основного контакта':'79991112233','E-mail основного контакта':'person@example.invalid','Все контакты':'Первый <контакт>\nБез телефона\nТретий','Телефоны контактов':'79991112233\n79994445566','E-mail контактов':'person@example.invalid\nthird@example.invalid'}}]}]};
 const html=context.crmContactCell(r);assert(html.includes('Первый &lt;контакт&gt;'));assert(!html.includes('Первый <контакт>'));assert(html.includes('person@example.invalid')&&html.includes('third@example.invalid')&&html.includes('79994445566'));assert(html.includes('03')&&html.includes('Битрикс24'));assert(html.includes('Имена связанных контактов'));assert(context.crmContactNames(r).includes('Без телефона'));
 assert.equal(context.crmContactTokens(r.crmMatches[0].phone).length,2);assert.equal(context.crmContactCell({crmMatches:[]}), '—');
 assert(!html.includes('<b>Без телефона</b>'));assert(!html.includes('<b>Третий</b>'));assert(html.includes('<b>Первый &lt;контакт&gt;</b>'));
 console.log('PASS linked-contact rendering, primary person evidence, phones/emails and name search, format deduplication, source date, HTML escaping and no positional person pairing');
+
+assert(context.crmWebsiteCell({website:"https://example.invalid/path"}).includes("example.invalid"));
+for(const v of ["https://адрес не указан", "https://[", "https://a.example, b.example", "javascript:alert(1)", "https://user:pass@example.invalid", "https://<script>"]){const item=context.crmWebsiteCell({website:v});assert(!item.includes("<a "), v);assert(!item.includes("<script>"),v)}
+assert.equal(context.crmWebsiteCell({website:""}),"—");console.log("PASS malformed legacy and imported website values render as text without stopping the table");
