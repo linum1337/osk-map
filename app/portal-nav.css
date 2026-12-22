@@ -97,3 +97,6 @@ html[data-section=transport] #open-cost{background:#086a67;border-color:#086a67;
 }
 @keyframes portal-query-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.portal-query-submit[aria-busy=true]::before{animation:none}}
+
+/* The quick settings control is available only in the phone header. */
+#portal-nav .portal-settings-quick {display:none}
