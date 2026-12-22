@@ -40,6 +40,10 @@ async function downloadTable(format){
  }catch(err){alert(err.message||'Не удалось выгрузить таблицу')}finally{buttons.forEach(b=>b.disabled=false)}
 }
 $('crm-bitrix-import').hidden=window.CURRENT_USER?.role!=='admin';$('crm-bitrix-import').onclick=()=>window.openBitrixImport();
+if (matchMedia('(max-width: 800px)').matches
+    && new URLSearchParams(location.search).get('view') === 'clients') {
+  open.click();
+}
 $('crm-excel').onclick=()=>downloadTable('xlsx');$('crm-export').onclick=()=>downloadTable('csv');
 document.addEventListener('manager-visibility-change',render);
 window.addEventListener('head-office-request-created',e=>{const r=e.detail?.record;if(r){merge(r);render();update();map.closePopup()}});

@@ -1,0 +1,184 @@
+/* Phone presentation only. Desktop layouts keep their current rules. */
+#osk-mobile-nav { display:none }
+@media (max-width:800px) {
+  :root { --osk-mobile-bar:calc(68px + env(safe-area-inset-bottom, 0px)) }
+  body.has-osk-mobile-nav { padding-bottom:var(--osk-mobile-bar) !important }
+  #osk-mobile-nav:not([hidden]) {
+    position:fixed; z-index:10001; inset:auto 0 0; display:flex; gap:4px;
+    justify-content:center; padding:6px max(8px,env(safe-area-inset-right,0px))
+      calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+    box-sizing:border-box; margin:0; border-top:1px solid #ccdae2;
+    color:#0d2f47; background:#fff; box-shadow:0 -4px 20px #132a3c15;
+  }
+  #osk-mobile-nav a {
+    flex:1 1 0; max-width:9rem; min-width:0; min-height:50px; border-radius:11px;
+    background:#f3f7f8; display:grid; justify-items:center; align-content:center; gap:1px;
+    padding:3px; text-align:center; text-decoration:none; overflow-wrap:anywhere;
+    color:#204459; font:650 clamp(11px,3vw,13px)/1.12 system-ui,sans-serif;
+  }
+  #osk-mobile-nav a[aria-current=page]{background:#e2f2ef;color:#075653}
+  #osk-mobile-nav a:focus-visible {outline:2px solid #086a67;outline-offset:-2px}
+  .osk-mobile-nav-icon {font-size:21px;line-height:1}
+  #portal-nav {padding-inline:10px}
+  #portal-nav .portal-menu-panel a {
+    min-height:44px; display:flex; align-items:center; padding:9px 7px
+  }
+  #portal-nav .portal-menu summary {min-height:44px;box-sizing:border-box}
+  .portal-home .portal-layout {padding-inline:12px}
+  .portal-home .portal-card {min-height:112px}
+  .portal-home .portal-card .open-section {margin-top:10px}
+  .osk-login :is(input, select, button),
+  .osk-section :is(input:not([type=checkbox],[type=radio]),select,textarea),
+  .osk-section button:not([class*="leaflet"]) {font-size:16px;min-height:44px}
+  .osk-section :is(input:not([type=checkbox],[type=radio]),select,textarea) {max-width:100%}
+  .osk-section .portal-query {align-items:end}
+  .osk-section .portal-query-submit {min-height:44px}
+  .osk-manager main {padding:12px 12px 20px}
+  .osk-manager main > nav {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+    align-items:stretch; margin-block:12px;
+  }
+  .osk-manager main > nav button[data-tab="decisions"] {grid-column:1/-1}
+  .osk-manager .toolbar {gap:8px}
+  .osk-manager .toolbar > :is(label,.portal-query) {flex:1 1 100%;min-width:0;max-width:100%}
+  .osk-manager .toolbar input[type=search] {min-width:0}
+  .osk-manager .form-line > label,.osk-manager .form-line > button {width:100%;min-width:0}
+  .osk-manager .form-line label > * {width:100%;min-width:0}
+  .osk-manager :is(.cards,#digest-results) {grid-template-columns:minmax(0,1fr)}
+  .osk-manager article.card,.osk-manager .panel,.osk-manager details.import {padding:13px}
+  .osk-manager article.card button {min-width:44px}
+  .osk-manager article.card :is(p,h3,a) {overflow-wrap:anywhere}
+  .osk-manager :is(summary,.pager button) {min-height:44px}
+  .osk-manager summary {display:list-item;padding-block:10px}
+  .osk-manager dialog {max-height:calc(90dvh - env(safe-area-inset-bottom,0px));overflow:auto}
+  .osk-manager #download-links a {flex:1 1 100%;min-width:0}
+  html[data-section=companies] .osk-companies > header {flex-wrap:wrap;gap:8px}
+  html[data-section=companies] .osk-companies > header .brand {min-width:0;gap:8px}
+  html[data-section=companies] .osk-companies > header .brand-logo {max-width:92px;height:auto}
+  html[data-section=companies] .osk-companies #crm-open {max-width:100%;white-space:normal}
+  html[data-section=companies] .osk-companies .filters {padding:13px}
+  html[data-section=companies] .osk-companies .filters input[type=checkbox] {width:18px;height:18px;flex-shrink:0}
+  html[data-section=companies] .osk-companies .mapwrap {height:43vh;min-height:250px}
+  html[data-section=companies] .osk-companies .mapwrap .stats {left:48px;right:10px}
+  html[data-section=companies] .osk-companies .mapwrap .stat {padding:6px;flex:1;min-width:0}
+  html[data-section=companies] .osk-companies .mapwrap .stat span {font-size:9px}
+  html[data-section=companies] .osk-companies .mapwrap .note {max-width:calc(100% - 34px);line-height:1.28}
+  html[data-section=companies] .osk-companies aside {height: min(680px,85vh);min-height:420px}
+  html[data-section=companies] .osk-companies #list .card {padding:13px}
+  html[data-section=companies] .osk-companies .crm-panel.crm-panel {
+    inset:44px 0 var(--osk-mobile-bar); padding:10px;gap:6px; min-width:0
+  }
+  html[data-section=companies] .osk-companies .crm-toolbar {gap:7px;min-width:0}
+  html[data-section=companies] .osk-companies .crm-toolbar h2 {flex-basis:100%}
+  html[data-section=companies] .osk-companies .crm-toolbar .portal-query {flex:1 1 100%;align-items:stretch}
+  html[data-section=companies] .osk-companies .crm-toolbar .portal-query input {width:100%}
+  html[data-section=companies] .osk-companies .crm-toolbar select {flex:1 1 44%;width:0}
+  html[data-section=companies] .osk-companies .crm-toolbar button {min-width:0;padding:7px 9px}
+  html[data-section=companies] .osk-companies .crm-scroll {
+    border:0;background:transparent; min-height:80px
+  }
+  html[data-section=companies] .osk-companies .crm-table {
+    display:table; table-layout:fixed; width:100%;
+  }
+  html[data-section=companies] .osk-companies .crm-table thead {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+  }
+  html[data-section=companies] .osk-companies .crm-table tbody {
+    display:block; min-width:0;
+  }
+  html[data-section=companies] .osk-companies .crm-table tbody tr {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0;
+    overflow:hidden;margin:0 0 9px;padding:8px 11px;background:#fff;
+    border:1px solid #ccdae2;border-radius:12px
+  }
+  html[data-section=companies] .osk-companies .crm-table tbody td {
+    min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere;padding:8px 0;
+  }
+  .osk-companies .crm-table tbody td:first-child {font-size:17px}
+  .osk-companies .crm-table td:not(:first-child):not(:nth-child(2))::before {
+    display:block;font-weight:650;font-size:12px;color:#516475;margin-bottom:3px
+  }
+  .osk-companies .crm-table td:nth-child(3)::before {content:"Статус и заметки"}
+  .osk-companies .crm-table td:nth-child(4)::before {content:"Город и адрес"}
+  .osk-companies .crm-table td:nth-child(5)::before {content:"Контакты из отчёта"}
+  .osk-companies .crm-table td:nth-child(6)::before {content:"Сайт"}
+  .osk-companies .crm-table td:nth-child(7)::before {content:"Телефон офиса"}
+  .osk-companies .crm-table td:nth-child(8)::before {content:"Общий телефон"}
+  .osk-companies .crm-table td:nth-child(9)::before {content:"Почта"}
+  .osk-companies .crm-table td:nth-child(10)::before {content:"Менеджер"}
+  .osk-companies .crm-table td:nth-child(11)::before {content:"Ответственный в Битрикс24"}
+  .osk-companies .crm-table td:nth-child(12)::before {content:"Заметки менеджера"}
+  .osk-companies .crm-edit {max-height:90dvh;padding:16px;overflow:auto}
+  @media (max-width:400px) {
+    html[data-section=companies] .osk-companies .crm-toolbar select {font-size:16px}
+    .osk-manager main > nav button {padding-inline:8px}
+  }
+}
+
+/* OSK mobile brand refresh: a single consistent navigation system, only on phones. */
+@media (max-width:800px) {
+  :root {
+    --osk-mobile-bar:calc(76px + env(safe-area-inset-bottom,0px));
+    --osk-blue:#07336d; --osk-blue-deep:#062653; --osk-blue-light:#e9f1fb;
+    --osk-red:#df2537; --osk-ink:#102a47; --osk-muted:#4f647c;
+    --osk-canvas:#f2f5fa; --osk-line:#d5e0ed; --osk-navy:var(--osk-blue-deep);
+    --osk-accent:var(--osk-blue); --osk-accent-deep:var(--osk-blue-deep); --osk-pale:var(--osk-blue-light); --osk-aqua:#c1defe;
+    --osk-hero-bg:linear-gradient(125deg,#062653 5%,#0b3977 70%,#1263a5 125%);
+    --p-ink:var(--osk-ink); --p-muted:var(--osk-muted); --p-paper:#fff;
+    --p-canvas:var(--osk-canvas); --p-stripe:var(--osk-blue-deep); --p-accent:var(--osk-blue); --p-line:var(--osk-line);
+  }
+  #portal-nav {background:#062653;border-bottom:2px solid #e52437;gap:8px;box-shadow:0 2px 8px #08234a18}
+  #portal-nav .portal-brand {border-radius:8px;padding:2px 6px}
+  #portal-nav .portal-menu summary {min-height:34px;background:#ffffff13;border:1px solid #ffffff25;border-radius:8px;padding:6px 9px}
+  #portal-nav .portal-page-indicator {border:0;padding:0 2px;margin-left:0;color:#dce7f7;font-size:12px;flex:1;min-width:0}
+  #portal-nav .portal-menu-panel {left:0;max-width:calc(100vw - 125px);border-color:#d5e0ed}
+  #portal-nav .portal-menu-panel a:is(:hover,[aria-current=page]) {background:var(--osk-blue-light);color:var(--osk-blue)}
+  #portal-nav .portal-nav-group p,#portal-nav .portal-menu-account a {color:var(--osk-blue)}
+  #osk-mobile-nav:not([hidden]) {
+    inset:auto 8px 8px;gap:3px;padding:6px 5px calc(5px + env(safe-area-inset-bottom,0px));
+    background:#fff;border:1px solid #d5e0ed;border-radius:18px;box-shadow:0 5px 25px #06265321;
+  }
+  #osk-mobile-nav a {min-height:54px;padding:4px 2px;background:transparent;color:#47617d;gap:4px;border-radius:12px;font-size:11px;font-weight:650;line-height:1.15;position:relative}
+  #osk-mobile-nav a[aria-current=page] {background:var(--osk-blue-light);color:var(--osk-blue);font-weight:750}
+  #osk-mobile-nav a[aria-current=page]::after {content:"";position:absolute;top:3px;right:9px;width:5px;height:5px;border-radius:50%;background:var(--osk-red)}
+  #osk-mobile-nav .osk-mobile-nav-icon {display:block;width:23px;height:23px;line-height:0}
+  #osk-mobile-nav .osk-mobile-nav-icon svg {display:block;width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .portal-home .portal-layout {padding:14px 12px 24px;gap:16px}
+  .portal-home .portal-hero {background:var(--osk-hero-bg);padding:19px 16px;border-radius:15px}
+  .portal-home .portal-hero h1 {font-size:26px;line-height:1.12;letter-spacing:-.035em}
+  .portal-home .portal-kicker span {background:#ff4d5a}
+  .portal-home .portal-identity {margin-top:11px;font-size:12px;padding:6px 10px;border-radius:8px}
+  .portal-home .portal-lead {font-size:13px;margin-top:8px}
+  .portal-home .portal-card {min-height:104px;padding:13px 15px 11px;border-radius:13px;border-color:#d5e0ed;box-shadow:0 2px 7px #06265306}
+  .portal-home .portal-card--owner {background:#fff;border-left:3px solid var(--osk-red);border-color:#d5e0ed;border-left-color:var(--osk-red)}
+  .portal-home .portal-card .open-section {margin-top:auto;color:var(--osk-blue);border-top-color:#e4eaf3;padding-top:9px}
+  .portal-home .portal-card .card-label {color:var(--osk-blue)}
+  .portal-home .portal-card--owner .card-label {color:#b71e30}
+  .portal-home .portal-card p {margin-bottom:9px;font-size:13px}
+  .portal-home .portal-group h2 {font-size:20px}
+  .osk-section .osk-hero {border-radius:15px;padding:17px 15px;margin-bottom:12px}
+  .osk-section .osk-hero .eyebrow {color:#c1defe}
+  .osk-section .portal-query-submit,.osk-section :is(.primary,button[aria-pressed=true]:not([class*=leaflet]),.tabs .active,.tabs button[aria-selected=true]):not(#portal-nav *) {background:var(--osk-blue);border-color:var(--osk-blue);color:#fff}
+  .osk-section .portal-query-submit:is(:hover,[aria-busy=true]) {background:var(--osk-blue-deep);border-color:var(--osk-blue-deep)}
+  .osk-section :is(.filters,.ref-catalog-filters) {border-color:#d5e0ed;padding:13px}
+  .osk-section :is(input:not([type=checkbox],[type=radio]),select,textarea) {border-color:#c4d3e4;border-radius:9px}
+  .osk-references .product-tabs,.osk-references #reference-cable > .tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e6edf7;border:1px solid #d5e0ed;border-radius:12px;padding:4px;margin:12px 0 15px;align-items:stretch}
+  .osk-references :is(.product-tabs,#reference-cable > .tabs) button {width:100%;min-width:0;min-height:54px;line-height:1.22;margin:0;padding:7px 3px;border:0;border-radius:8px;background:transparent;color:var(--osk-blue);font-size:12px;font-weight:650;white-space:normal;overflow-wrap:normal}
+  .osk-references :is(.product-tabs,#reference-cable > .tabs) button:is(.active,[aria-selected=true]) {background:var(--osk-blue);color:#fff;box-shadow:0 2px 5px #06265320}
+  .osk-references main {padding-inline:12px}
+  .osk-references h2 {font-size:21px;line-height:1.23}
+  .osk-references .ref-filter-actions button:not(.portal-query-submit),#reference-cable .ref-filter-actions #reset {color:var(--osk-blue);background:#eff4fb;border-color:#c4d3e4}
+  .osk-references .ref-filter-actions .portal-query-submit {background:var(--osk-blue);border-color:var(--osk-blue)}
+  .osk-manager > header {display:none}
+  .osk-manager main {padding:13px 12px 20px}
+  .osk-manager main > nav {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;background:#e6edf7;border:1px solid #d5e0ed;border-radius:13px;grid-auto-rows:minmax(47px,auto);margin:10px 0 13px}
+  .osk-manager main > nav button {min-width:0;min-height:47px;font-size:13px;line-height:1.22;white-space:normal;margin:0;padding:7px;border-radius:9px;border:1px solid transparent;background:#fff;color:var(--osk-blue);font-weight:650}
+  .osk-manager main > nav button[data-tab="plan"] {grid-column:1/-1}
+  .osk-manager main > nav button[data-tab="decisions"] {grid-column:auto}
+  .osk-manager main > nav button[aria-pressed=true] {background:var(--osk-blue);border-color:var(--osk-blue);color:white;box-shadow:0 2px 5px #06265320}
+  .osk-manager main > nav button[data-tab="decisions"][aria-pressed=false] {color:#b71e30}
+  .osk-manager article.card button {color:var(--osk-blue);border-color:#c4d3e4;border-radius:9px}
+  .osk-manager article.card button.primary {color:white;border-color:var(--osk-blue)}
+  .osk-manager #download-links a {color:var(--osk-blue)}
+  @media(max-width:350px){#osk-mobile-nav a{font-size:10px}.osk-references :is(.product-tabs,#reference-cable > .tabs) button{font-size:11px}}
+}
