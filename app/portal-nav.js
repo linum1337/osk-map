@@ -129,6 +129,27 @@
     const who=document.createElement('span');who.textContent=user.login;
     const change=document.createElement('a');change.href='/login';change.textContent='Сменить пользователя';
     mobileAccount.append(who,change);panel.append(mobileAccount);
+    // Safari requires the user to confirm installation in its own share menu.
+    if (document.querySelector('link[href="/osk.webmanifest"]')) {
+      const install = document.createElement('button'); install.type = 'button';
+      install.className = 'osk-install-menu'; install.textContent = 'Установить на iPhone';
+      const installDialog=document.createElement('dialog'); installDialog.className='osk-install-dialog';
+      installDialog.setAttribute('aria-labelledby','osk-install-title');
+      const title=document.createElement('h2'); title.id='osk-install-title'; title.textContent='ОСК на экране «Домой»';
+      const intro=document.createElement('p'); intro.textContent='Откройте портал как обычное приложение, без адресной строки браузера.';
+      const list=document.createElement('ol');
+      for(const instruction of ['Откройте главную страницу портала в Safari.','Нажмите «Поделиться» (или сначала откройте меню страницы).','Выберите «На экран Домой».','Включите «Открыть как веб-приложение», если есть такой переключатель.','Нажмите «Добавить».']) {
+        const li=document.createElement('li');li.textContent=instruction;list.append(li);
+      }
+      const note=document.createElement('p'); note.className='osk-install-note';
+      note.textContent='Если значок уже добавлен, для его обновления удалите старый ярлык и добавьте заново в Safari.';
+      const guide=document.createElement('a');guide.href='https://support.apple.com/ru-ru/guide/iphone/iphea86e5236/27/ios/27';guide.target='_blank';guide.rel='noopener noreferrer';guide.textContent='Инструкция Apple';
+      const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='osk-install-dismiss';dismiss.textContent='Понятно';dismiss.addEventListener('click',()=>installDialog.close());
+      const appIcon=document.createElement('img');appIcon.src='/assets/osk-touch-180.png?v=2';appIcon.alt='Значок ОСК';appIcon.className='osk-install-icon';
+      installDialog.append(appIcon,title,intro,list,note,guide,dismiss);document.body.append(installDialog);
+      install.addEventListener('click',()=>{menu.open=false;installDialog.showModal()});
+      panel.append(install);
+    }
     menu.append(toggle,panel);nav.append(menu);
     for(const [key, label] of [['companies','Компании'],['warehouse','Склад'],['references','Справочники']]){
       if(allowed(user,key)){

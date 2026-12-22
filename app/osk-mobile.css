@@ -182,3 +182,56 @@
   .osk-manager #download-links a {color:var(--osk-blue)}
   @media(max-width:350px){#osk-mobile-nav a{font-size:10px}.osk-references :is(.product-tabs,#reference-cable > .tabs) button{font-size:11px}}
 }
+
+/* Compact, self-contained product cards for closures, with aligned actions. */
+@media (max-width:760px) {
+  .osk-references .closure-table {border:0;background:transparent;margin-top:12px;box-shadow:none}
+  .osk-references .closure-table #closure-rows > tr {background:#fff;margin:0 0 15px;padding:13px;border:1px solid #d5e0ed;border-radius:15px;box-shadow:0 2px 9px #0626530b}
+  .osk-references .closure-table #closure-rows > tr:has(input:checked) {border-color:#0b3977;background:#f8fbff;box-shadow:0 0 0 1px #0b3977}
+  .osk-references .closure-table #closure-rows > tr > td:first-child {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:7px;min-width:0;padding:0 0 14px}
+  .osk-references .closure-table #closure-rows > tr > td:first-child::before {display:none}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > :is(strong,p,span,figure) {grid-column:1/-1;min-width:0;margin:0}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > strong {font-size:17px;line-height:1.28;letter-spacing:-.02em;color:var(--osk-ink);padding:2px 0 4px;order:0}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > p {order:1;font-size:13px;color:var(--osk-muted);line-height:1.35;overflow-wrap:anywhere}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > p:first-of-type {font-size:12px;font-weight:750;color:var(--osk-blue);background:#e9f1fb;border-radius:6px;padding:4px 8px;justify-self:start;max-width:100%}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > span.badge {order:1;justify-self:start}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > figure {order:2;margin:5px 0 3px;border:1px solid #d5e0ed;border-radius:12px;overflow:hidden;background:white}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > figure > button {padding:8px;min-height:0;border:0;border-radius:0;background:white;display:block;width:100%}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > figure img {height:clamp(150px,40vw,205px);object-fit:contain;display:block;width:100%}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > figure figcaption {background:#f0f5fb;color:var(--osk-blue);padding:7px 10px;font-size:12px;line-height:1.3}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > figure.is-title-caption figcaption {font-size:0}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > figure.is-title-caption figcaption::after {content:'Фото и описание ›';font-size:12px;font-weight:650}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > :is(a,button.find-analog) {display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;width:100%;min-height:46px;padding:8px 7px;margin:0;border-radius:9px;font-size:13px;line-height:1.2;font-weight:650;text-decoration:none;white-space:normal;overflow-wrap:normal;box-sizing:border-box}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > button.find-analog {order:3;background:var(--osk-blue);color:#fff;border:1px solid var(--osk-blue)}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > button.find-analog:only-of-type {grid-column:1/-1}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > a {order:4;color:var(--osk-blue);border:1px solid #c4d3e4;background:#f7faff}
+  .osk-references .closure-table #closure-rows > tr > td:first-child > a:only-of-type {grid-column:1/-1}
+  .osk-references .closure-table #closure-rows > tr > td:not(:first-child) {padding:12px 0;border-top:1px solid #e0e8f2}
+  .osk-references .closure-table #closure-rows > tr > td:not(:first-child)::before {color:var(--osk-blue);font-weight:750;font-size:14px;letter-spacing:-.01em}
+  .osk-references .closure-table #closure-rows > tr > td:not(:first-child) p {font-size:14px;line-height:1.45;margin:7px 0}
+  .osk-references .closure-table #closure-rows > tr > td:nth-child(4) > :is(a,button.closure-detail-open) {display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border:1px solid #c4d3e4;border-radius:9px;margin:7px 0;text-decoration:none;color:var(--osk-blue);font-size:13px;font-weight:650}
+  .osk-references .closure-table #closure-rows > tr > td:last-child {display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:2px}
+  .osk-references .closure-table #closure-rows > tr > td:last-child::before {content:'Добавить к сравнению';margin:0}
+  .osk-references .closure-table #closure-rows > tr > td:last-child input {margin:0;flex:0 0 auto;accent-color:var(--osk-blue)}
+  .osk-references #reference-closures > :is(#closure-pick,#closure-compare,#closure-refresh-prices) {font-size:13px;min-height:44px;padding:8px 10px;border-radius:9px;margin:3px 4px 5px 0;white-space:normal}
+}
+
+/* Device-local installation help; no attempt to trigger unsupported iOS APIs. */
+#portal-nav .osk-install-menu {display:none}
+.osk-install-dialog:not([open]) {display:none}
+@media (max-width:800px) {
+  #portal-nav .osk-install-menu {display:flex;align-items:center;justify-content:center;grid-column:1/-1;background:var(--osk-blue);color:#fff;border:0;border-radius:9px;min-height:44px;font:650 13px/1.2 system-ui,sans-serif;cursor:pointer;padding:9px;margin:6px 0 0}
+  #portal-nav .osk-install-menu:focus-visible {outline:2px solid #e52437;outline-offset:3px}
+  .osk-install-dialog {color:var(--osk-ink);background:white;border:1px solid var(--osk-line);border-radius:19px;width:min(380px,calc(100vw - 28px));max-height:calc(90dvh - env(safe-area-inset-bottom,0px));padding:20px;box-shadow:0 16px 55px #06265336;overflow:auto;z-index:30000;font:14px/1.5 system-ui,sans-serif}
+  .osk-install-dialog::backdrop {background:#061a3a99}
+  .osk-install-icon {display:block;width:60px;height:60px;object-fit:contain;border-radius:14px;border:1px solid #e0e8f2;margin:0 auto 10px}
+  .osk-install-dialog h2 {text-align:center;font-size:21px;line-height:1.2;color:var(--osk-blue);margin:0 0 9px}
+  .osk-install-dialog p {font-size:14px;line-height:1.42;margin:9px 0}
+  .osk-install-dialog ol {margin:14px 0;padding-left:23px}
+  .osk-install-dialog li {padding:4px 0;line-height:1.4}
+  .osk-install-dialog li::marker {color:var(--osk-blue);font-weight:750}
+  .osk-install-dialog .osk-install-note {background:#eff4fb;border-radius:9px;padding:10px;font-size:12px;color:var(--osk-muted)}
+  .osk-install-dialog a {display:block;text-align:center;margin:10px 0;color:var(--osk-blue);font-weight:650;font-size:13px}
+  .osk-install-dialog .osk-install-dismiss {display:block;width:100%;min-height:44px;padding:8px;margin:12px 0 0;border-radius:9px;background:var(--osk-blue);border:0;color:#fff;font:650 15px/1.2 system-ui,sans-serif}
+  .osk-references .closure-table #closure-rows figcaption{cursor:pointer}
+}
