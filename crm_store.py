@@ -43,9 +43,28 @@ def init():
   for r in json.loads((ROOT/'crm-seed.json').read_text()) if (ROOT/'crm-seed.json').exists() else []:
    r.update(status='Не обработан',notes='')
    c.execute('INSERT OR IGNORE INTO records VALUES(?,?,1)',(r['officeId'],json.dumps(r,ensure_ascii=False)))
-def rows():
- with connect() as c:return [dict(json.loads(d),version=v) for d,v in c.execute('SELECT data,version FROM records ORDER BY rowid')]
-def update(id,body,actor=''):
+def hq_transmissions(c):
+ """Read-only transmission facts from exact record_id, not names or CRM matches."""
+ result={}
+ for record_id,request_id,status,created_at in c.execute('SELECT record_id,id,status,created_at FROM head_office_requests ORDER BY id DESC'):
+  item=result.setdefault(record_id,{'headOfficeRequestNumber':request_id,'headOfficeRequestStatus':status,'headOfficeRequestCreatedAt':created_at,'headOfficeOpenRequests':0})
+  item['headOfficeOpenRequests']+=int(status!='Отработано')
+ return result
+
+def company_view(record,record_id,transmissions):
+ stored=record.get('status') or 'Не обработан'
+ request=transmissions.get(record_id,{})
+ transferred=bool(request) or stored==HEAD_OFFICE_STATUS
+ return dict(record,localStatus=stored,statusForDisplay=HEAD_OFFICE_STATUS if transferred else stored,headOfficeTransmitted=transferred,
+             headOfficeRequestNumber=request.get('headOfficeRequestNumber'),headOfficeRequestStatus=request.get('headOfficeRequestStatus',''),
+             headOfficeRequestCreatedAt=request.get('headOfficeRequestCreatedAt',''),headOfficeOpenRequests=request.get('headOfficeOpenRequests',0))
+
+def rows(include_hq=False):
+ with connect() as c:
+  c.execute('BEGIN')
+  transmissions=hq_transmissions(c) if include_hq else {}
+  return [company_view(dict(json.loads(d),version=v),id,transmissions) if include_hq else dict(json.loads(d),version=v) for id,d,v in c.execute('SELECT id,data,version FROM records ORDER BY rowid')]
+def update(id,body,actor='',include_hq=False):
  changes=body.get('changes',{})
  if not changes or set(changes)-FIELDS or any(not isinstance(v,str) or len(v)>10000 for v in changes.values()):return 400,{'error':'Некорректные поля'}
  if 'manager' in changes and changes['manager'] not in MANAGERS:return 400,{'error':'Выберите менеджера из списка'}
@@ -61,16 +80,19 @@ def update(id,body,actor=''):
   row=c.execute('SELECT data,version FROM records WHERE id=?',(id,)).fetchone()
   if not row:return 404,{'error':'Запись не найдена'}
   d,v=row;d=json.loads(d)
-  if body.get('version')!=v:return 409,{'error':'Запись уже изменена другим пользователем. Закройте карточку и откройте обновлённую запись.', 'record':dict(d,version=v)}
+  if body.get('version')!=v:return 409,{'error':'Запись уже изменена другим пользователем. Закройте карточку и откройте обновлённую запись.', 'record':company_view(dict(d,version=v),id,hq_transmissions(c)) if include_hq else dict(d,version=v)}
   d.update(changes)
   c.execute('UPDATE records SET data=?,version=version+1 WHERE id=?',(json.dumps(d,ensure_ascii=False),id))
   c.execute('INSERT INTO history(record_id,changes,actor) VALUES(?,?,?)',(id,json.dumps(changes,ensure_ascii=False),actor))
- return 200,dict(d,version=v+1)
+  result=dict(d,version=v+1)
+  if include_hq:result=company_view(result,id,hq_transmissions(c))
+ return 200,result
 
-def export_snapshot(ids):
+def export_snapshot(ids,include_hq=False):
  with connect() as c:
   c.execute('BEGIN')
-  all_records={r['officeId']:dict(r,version=v) for d,v in c.execute('SELECT data,version FROM records') for r in [json.loads(d)]}
+  transmissions=hq_transmissions(c) if include_hq else {}
+  all_records={id:company_view(dict(json.loads(d),version=v),id,transmissions) if include_hq else dict(json.loads(d),version=v) for id,d,v in c.execute('SELECT id,data,version FROM records')}
   if any(id not in all_records for id in ids):raise KeyError('Record not found')
   records=[all_records[id] for id in ids];history=[]
   for start in range(0,len(ids),500):
