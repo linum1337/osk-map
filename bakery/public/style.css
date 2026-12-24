@@ -32,3 +32,24 @@
 @media(max-width:550px){.bakery-admin .admin{width:calc(100% - 24px);padding-top:18px}.admin-heading{flex-direction:column}.admin-stats{grid-template-columns:repeat(2,1fr);gap:8px}.admin-stat{padding:12px}.photo-editor{grid-template-columns:1fr}.photo-frame{max-width:230px}.bakery-admin .admin-grid section{padding:14px}.ingredient-head{display:none}.editor-heading{align-items:start}.editor-heading h2{font-size:1.4rem}.field-grid{gap:0 6px}}
 
 .bakery-admin dialog canvas{max-width:100%;height:auto}
+
+/* A simple, completely separate workspace for the young bakery editor. */
+.editor-only{display:none!important}.bakery-simple-editor .editor-only{display:flex!important}
+.bakery-simple-editor .owner-only,.bakery-simple-editor [data-stat="trash"],.bakery-simple-editor #existing-actions{display:none!important}
+.bakery-simple-editor .navlinks form{margin:0}.bakery-simple-editor .admin-heading h1{color:var(--deep)}
+.bakery-simple-editor .admin-heading-actions button{white-space:nowrap;min-height:44px}
+.bakery-simple-editor .admin-heading-actions .pill{border-radius:8px}
+.bakery-simple-editor .admin-stat{min-height:93px;background:#fffdf9}
+.bakery-simple-editor .admin-stat strong{font-family:system-ui,sans-serif;font-weight:650;font-size:1.75rem}
+.bakery-simple-editor .admin-library,.bakery-simple-editor .admin-editor{border-radius:18px}
+.bakery-simple-editor .admin-library h2,.bakery-simple-editor .admin-editor h2{color:var(--deep)}
+.bakery-simple-editor .admin-heading-actions{align-items:center}
+.bakery-simple-editor .entry{color:var(--ink)}.bakery-simple-editor #admin-list li{padding:10px}
+.bakery-simple-editor .admin input,.bakery-simple-editor .admin select,.bakery-simple-editor .admin textarea{font-size:16px;min-height:44px}
+.bakery-simple-editor .editor-save button{min-height:46px}
+.bakery-login .simple-auth{padding:clamp(20px,5vw,36px);background:var(--white);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 24px #432b2310}
+.bakery-login .login h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;color:var(--deep)}
+.bakery-login .login input{font-size:16px;min-height:44px}
+.bakery-login .simple-auth .cta{width:100%;margin-top:5px}
+.bakery-login hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+@media(max-width:550px){.bakery-simple-editor .admin-heading-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.bakery-simple-editor .admin-heading-actions button{white-space:normal;padding:10px 8px;font-size:.95rem}.bakery-simple-editor .admin-stat{min-height:84px}.bakery-simple-editor .editor-save{display:grid;grid-template-columns:1fr 1fr}.bakery-simple-editor .editor-save #preview{grid-column:1/-1}.bakery-simple-editor .navlinks form{margin-left:auto}.bakery-simple-editor .navlinks{width:100%}}

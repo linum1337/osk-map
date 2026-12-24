@@ -29,6 +29,8 @@ with tempfile.TemporaryDirectory() as tmp:
    'draft', 1001, 1,
   ))
  (data/'bakery'/'session.key').write_text('omit bakery session canary')
+ from bakery.editor_auth import EditorAuth
+ EditorAuth(data/'bakery').provision('editor-fixture','fixture-only-password')
  assert auth_store.provision({'login':'Тест Новый','password':staff_password},'admin')[0]==201
  assert stock.provision({'login':'Тест Склад','password':warehouse_password})[0]==201
  with crm_store.connect() as db:
@@ -58,6 +60,7 @@ with tempfile.TemporaryDirectory() as tmp:
  assert subprocess.run(command,input=(secrets.token_urlsafe(24)+'\n').encode(),capture_output=True).returncode!=0
  plain=subprocess.run(command,input=(passphrase+'\n').encode(),capture_output=True,check=True).stdout
  with tarfile.open(fileobj=io.BytesIO(plain),mode='r:gz') as archive:
+  names=archive.getnames();assert not any('editor-auth.sqlite3' in n for n in names);assert any(n.endswith('bakery/editor_auth.py') for n in names)
   names=archive.getnames();assert len(names)==len(set(names))
   assert 'osk-portal/catalogues/tsap-terminals.json' in names
   assert 'osk-portal/database_dump.py' in names

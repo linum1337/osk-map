@@ -28,6 +28,7 @@ BAKERY_SOURCE_FILES = (
     "bakery/__init__.py",
     "bakery/engine.py",
     "bakery/gateway.py",
+    "bakery/editor_auth.py",
     "bakery/starter.json",
     "bakery/starter-v2.json",
 )

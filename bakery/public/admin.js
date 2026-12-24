@@ -1,5 +1,7 @@
 "use strict";
 const q=id=>document.getElementById(id);
+const editorOnly=document.body.classList.contains("bakery-simple-editor"), endpoint=editorOnly?"/baking/editor/api/items":"/baking/api/admin/items", csrf=document.querySelector("meta[name=bakery-csrf]")?.content;
+if(editorOnly){q("status-filter").querySelector('option[value="trash"]').remove();document.querySelector("h1").textContent="Моя кондитерская";document.querySelector(".admin-heading .lede").textContent="Добавляй и редактируй рецепты, фотографии и советы. Черновики видны только тебе и владельцу.";}
 const form=q("editor"), fields=q("fields"), list=q("admin-list"), rows=q("ingredient-rows"), feedback=q("admin-status");
 const control=name=>form.elements.namedItem(name);
 const make=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e};
@@ -15,7 +17,7 @@ function legacyPhoto(item){
 }
 function photoPath(item){
   if(item?.photoHidden)return "";
-  if(/^[a-f0-9]{64}$/.test(item?.photo||""))return `/baking/admin/photos/${item.photo}.jpg`;
+  if(/^[a-f0-9]{64}$/.test(item?.photo||""))return `/baking/${editorOnly?"editor":"admin"}/photos/${item.photo}.jpg`;
   return legacyPhoto(item);
 }
 function displayPhoto(path){
@@ -38,7 +40,7 @@ function allowLeave(){return !dirty||window.confirm("В форме есть не
 function pick(item,type="recipe",force=false,deleted=false){
   if(busy||(!force&&!allowLeave()))return false;
   photoSeq++;current=item;kind=item?.kind||type;inTrash=deleted;photoAction="keep";photoData="";form.reset();rows.replaceChildren();
-  form.hidden=deleted;q("trash-panel").hidden=!deleted;q("existing-actions").hidden=!item||deleted;
+  form.hidden=deleted;q("trash-panel").hidden=!deleted;q("existing-actions").hidden=editorOnly||!item||deleted;
   q("recipe-fields").hidden=kind!=="recipe";q("tip-fields").hidden=kind!=="tip";
   q("editor-title").textContent=deleted?item.title:item?"Редактирование":kind==="recipe"?"Новый рецепт":"Новый секрет";
   q("editor-badge").textContent=deleted?"Корзина":item?.status==="published"?"Опубликовано":item?"Черновик":"Новый";
@@ -61,7 +63,7 @@ function paint(){
   }
   q("list-status").textContent=shown.length?`${shown.length} из ${source.length}`:"Материалов не найдено.";
   q("stat-recipe").textContent=items.filter(x=>x.kind==="recipe").length;q("stat-tip").textContent=items.filter(x=>x.kind==="tip").length;
-  q("stat-draft").textContent=items.filter(x=>x.status==="draft").length;q("stat-trash").textContent=trash.length;
+  q("stat-published").textContent=items.filter(x=>x.status==="published").length;q("stat-draft").textContent=items.filter(x=>x.status==="draft").length;q("stat-trash").textContent=trash.length;
 }
 function categories(){
   const chosen=q("category-filter").value, cats=[...new Set(items.concat(trash).map(x=>x.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ru"));
@@ -70,13 +72,14 @@ function categories(){
   q("category-suggestions").replaceChildren(...cats.map(x=>make("option",null,x)));
 }
 async function request(path, options){
-  const response=await fetch(path,{cache:"no-store",...options});
+  const response=await fetch(path,{cache:"no-store",...options,headers:{...(options?.headers||{}),...(editorOnly&&options?.method==="POST"?{"X-Bakery-CSRF":csrf}:{})}});
+  if(editorOnly&&response.status===401){location.href="/baking/editor/login";throw new Error("Снова войди в редактор.")}
   let payload;try{payload=await response.json()}catch{throw new Error("Сайт не отвечает. Повтори попытку.")}
   if(!response.ok)throw new Error(payload.error||"Не удалось сохранить.");
   return payload;
 }
 async function refresh(){
-  const data=await request("/baking/api/admin/items");
+  const data=await request(endpoint);
   items=data.items||[];trash=data.trash||[];settings=data.settings||{};categories();paint();
 }
 async function start(){
@@ -93,7 +96,7 @@ q("new-recipe").onclick=()=>selectNew("recipe");q("new-tip").onclick=()=>selectN
 for(const id of ["find-material","type-filter","status-filter","category-filter"])q(id).addEventListener(id==="find-material"?"input":"change",paint);
 document.querySelectorAll("[data-stat]").forEach(b=>b.onclick=()=>{
   q("type-filter").value=["recipe","tip"].includes(b.dataset.stat)?b.dataset.stat:"";
-  q("status-filter").value=["draft","trash"].includes(b.dataset.stat)?b.dataset.stat:"";q("category-filter").value="";q("find-material").value="";paint();
+  q("status-filter").value=["draft","trash","published"].includes(b.dataset.stat)?b.dataset.stat:"";q("category-filter").value="";q("find-material").value="";paint();
 });
 q("add-ingredient").onclick=()=>{if(rows.children.length>=40)return;ingredient();changed();rows.lastElementChild.querySelector("input").focus()};
 form.addEventListener("input",e=>{if(e.target.id!=="photo-file")changed()});
@@ -123,7 +126,7 @@ function collect(value){
     result.steps=control("steps").value.split("\n").map(x=>x.trim()).filter(Boolean);
     result.ing=[...rows.children].map(row=>[...row.querySelectorAll("input")].map(x=>x.value.trim())).filter(([a,,n])=>a||n).map(([a,u,n])=>[Number(a),u,n]);
     result.photoAction=photoAction;if(photoAction==="upload")result.photoData=photoData;
-  }else{result.body=control("body").value;result.featuredTip=control("featuredTip").checked}
+  }else{result.body=control("body").value;if(!editorOnly)result.featuredTip=control("featuredTip").checked}
   return result;
 }
 form.onsubmit=async e=>{
@@ -131,12 +134,12 @@ form.onsubmit=async e=>{
   let result=collect(e.submitter?.value||"draft");
   busy=true;fields.disabled=true;status("Сохраняю…");
   try{
-    const {item}=await request("/baking/api/admin/items",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(result)});
+    const {item}=await request(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(result)});
     await refresh();busy=false;pick(items.find(x=>x.id===item.id)||item,item.kind,true);status(item.status==="published"?"Опубликовано на сайте.":"Черновик сохранён.");
   }catch(err){status(err.message||"Не удалось сохранить.")}finally{busy=false;fields.disabled=false}
 };
 async function action(name){
-  if(!current||busy||!allowLeave())return;
+  if(editorOnly||!current||busy||!allowLeave())return;
   if(name==="trash"&&!window.confirm(`Переместить «${current.title}» в корзину? На сайте запись исчезнет, восстановить можно позже.`))return;
   const before=current;busy=true;fields.disabled=true;
   try{
