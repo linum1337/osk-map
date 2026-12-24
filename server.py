@@ -7,7 +7,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 mimetypes.add_type("image/webp", ".webp")
 import activity_store,site_backup,database_dump,admin_store,admin_routes,section_access,closure_prices,competitor_catalog
 import news_store,news_routes,manager_desk,training_access,mobile_portal
-import bitrix_lookup_routes
+import bitrix_lookup_routes,bitrix_webhook_admin
 import crm_store,auth_store,table_export,head_office,workspace_store,bitrix_import,supplier_catalog,contact_enrichment,warehouse_store,warehouse_routes
 ROOT=Path(__file__).resolve().parent
 USERNAME=os.environ.get('APP_USER','osk')
@@ -220,6 +220,8 @@ def _render_portal_html(response, user):
             '<a class="button" href="/baking/admin/">Админка «Мука и магия»</a>',
             1,
         )
+        html = html.replace("<!-- OWNER_BITRIX_NAV -->", bitrix_webhook_admin.OWNER_NAV, 1)
+        html = html.replace("<!-- OWNER_BITRIX_CONNECTION -->", bitrix_webhook_admin.OWNER_MARKUP, 1)
     if section_access.canonical(request.path).startswith("/training") and user["role"] != "admin":
         html = html.replace(
             "Доступно только администратору. Материалы готовятся к обучению менеджеров.",
@@ -598,6 +600,7 @@ competitor_catalog.register(app,USERNAME)
 closure_prices.register(app,USERNAME)
 warehouse_routes.register(app,USERNAME)
 bitrix_lookup_routes.register(app)
+bitrix_webhook_admin.register(app)
 
 admin_routes.register(app,USERNAME)
 news_routes.register(app)
