@@ -8,6 +8,7 @@ KINDS={'login':'Вход','logout':'Выход','visit':'Посещение','se
 FIELDS={'manager':'Менеджер','website':'Сайт','officePhone':'Телефон офиса','generalPhone':'Телефон','email':'Email','status':'Статус','notes':'Заметки'}
 ACTIONS={'reserve':'Резерв','release':'Снятие резерва','sell':'Продажа','restore':'Возврат','import':'Импорт'}
 MSK=dt.timezone(dt.timedelta(hours=3))
+SALES_OPEN_RETENTION_DAYS=30
 
 def now():return time.time_ns()//1000000
 
@@ -40,9 +41,12 @@ def init():
   c.executescript('''CREATE TABLE IF NOT EXISTS portal_activity(id INTEGER PRIMARY KEY,created_at INTEGER NOT NULL,actor TEXT NOT NULL,kind TEXT NOT NULL,section TEXT NOT NULL,description TEXT NOT NULL,details TEXT NOT NULL,status INTEGER NOT NULL,source TEXT NOT NULL,source_key TEXT UNIQUE);
   CREATE INDEX IF NOT EXISTS portal_activity_time ON portal_activity(created_at,id);
   CREATE INDEX IF NOT EXISTS portal_activity_actor ON portal_activity(actor,created_at,id);
-  CREATE TABLE IF NOT EXISTS portal_activity_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);''')
+  CREATE TABLE IF NOT EXISTS portal_activity_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS sales_news_open(day TEXT NOT NULL,actor TEXT NOT NULL,article_id TEXT NOT NULL,title TEXT NOT NULL,opened_at INTEGER NOT NULL,PRIMARY KEY(day,actor,article_id));''')
   # One transaction and a migration marker: old histories are copied once, never on every restart.
   c.execute('BEGIN IMMEDIATE')
+  c.execute("INSERT OR IGNORE INTO portal_activity_meta VALUES('sales_news_started',?)",(str(now()),))
+  purge_sales_opens_in(c)
   if not c.execute("SELECT 1 FROM portal_activity_meta WHERE key='started'").fetchone():
    for id,stamp,actor,description,target in c.execute('SELECT id,created_at,actor,description,target FROM admin_history').fetchall():
     insert(c,actor,'action','administration',description,{'target':clean(target)},created=stamp,key='admin:'+str(id),source='history')
@@ -64,6 +68,43 @@ def record(actor,kind,area,description,detail=None,status=200,dedupe=False,sourc
    c.execute('BEGIN IMMEDIATE')
    if c.execute('SELECT 1 FROM portal_activity WHERE actor=? AND kind=? AND section=? AND description=? AND details=? AND status=? AND created_at>? LIMIT 1',(actor,kind,area,description,json.dumps(detail or {},ensure_ascii=False),status,now()-15000)).fetchone():return
   insert(c,actor,kind,area,description,detail,status,source=source,key=key)
+
+def sales_day(stamp=None):
+ return dt.datetime.fromtimestamp((now() if stamp is None else stamp)/1000,MSK).date()
+
+def purge_sales_opens_in(c,stamp=None):
+ cutoff=(sales_day(stamp)-dt.timedelta(days=SALES_OPEN_RETENTION_DAYS-1)).isoformat()
+ c.execute('DELETE FROM sales_news_open WHERE day<?',(cutoff,))
+
+def sales_news_open(actor,article_id):
+ """Only a currently visible sales item can be recorded; first open per MSK day."""
+ from news_store import RETENTION_SECONDS
+ import auth_store
+ stamp=now();day=sales_day(stamp).isoformat()
+ with crm_store.connect() as c:
+  c.execute('BEGIN IMMEDIATE')
+  row=c.execute("""SELECT data FROM industry_news WHERE id=? AND created>? AND json_extract(data,'$.category')='sales'""",(article_id,stamp//1000-RETENTION_SECONDS)).fetchone()
+  if not row:return None
+  purge_sales_opens_in(c,stamp)
+  if c.execute('SELECT 1 FROM accounts WHERE login=? AND active=1',(auth_store.normalize(actor),)).fetchone() is None:return None
+  inserted=c.execute('INSERT OR IGNORE INTO sales_news_open VALUES(?,?,?,?,?)',(day,actor,article_id,clean(json.loads(row[0]).get('title'),500),stamp)).rowcount
+  return bool(inserted)
+
+def sales_report(day):
+ today=sales_day()
+ requested=dt.date.fromisoformat(day)
+ if requested.isoformat()!=day or requested>today:raise ValueError('Некорректная дата')
+ with crm_store.connect() as c:
+  purge_sales_opens_in(c)
+  started=int(c.execute("SELECT value FROM portal_activity_meta WHERE key='sales_news_started'").fetchone()[0])
+  available=(requested>=sales_day(started) and requested>=today-dt.timedelta(days=SALES_OPEN_RETENTION_DAYS-1))
+  result={}
+  if available:
+   for actor in c.execute('SELECT display_name FROM accounts WHERE active=1 ORDER BY display_name'):
+    if section_access.permissions(actor[0],'manager',c).get('news'):result[actor[0]]=[]
+   for actor,article_id,title,stamp in c.execute('SELECT actor,article_id,title,opened_at FROM sales_news_open WHERE day=? ORDER BY actor,opened_at,article_id',(day,)):
+    result.setdefault(actor,[]).append(dict(id=article_id,title=title,openedAt=stamp))
+ return dict(day=day,startedAt=started,retentionDays=SALES_OPEN_RETENTION_DAYS,available=available,partial=available and requested==sales_day(started),managers=[dict(actor=actor,unique=len(items),articles=items) for actor,items in sorted(result.items())])
 
 def request_details(path):
  detail={'path':path}
@@ -169,6 +210,15 @@ def report(args,owner):
 def register(app,root,owner):
  @app.get('/activity.js')
  def activity_script():return send_from_directory(root/'app','activity.js')
+ @app.post('/api/activity/sales-news-open')
+ def sales_news_open_event():
+  if g.user['role']!='manager' or not section_access.has(g.user,'news'):return jsonify(error='Нет доступа'),403
+  if request.content_length is None or request.content_length>1000:return jsonify(error='Некорректное событие'),400
+  body=request.get_json(silent=True)
+  if not isinstance(body,dict) or set(body)!={'id'} or not isinstance(body['id'],str) or not re.fullmatch(r'[0-9a-f]{24}',body['id']):return jsonify(error='Некорректная новость'),400
+  result=sales_news_open(g.user['login'],body['id'])
+  if result is None:return jsonify(error='Новость недоступна'),404
+  return jsonify(ok=True,firstOpen=result)
  @app.post('/api/activity')
  def client_activity():
   if request.content_length is None or request.content_length>4000:return jsonify(error='Слишком большой запрос'),400
