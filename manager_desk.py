@@ -19,6 +19,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils.exceptions import InvalidFileException
 
 import crm_store
+import activity_store
 
 PAGE = '/admin/manager-desk/'
 API = '/api/admin/manager-desk'
@@ -379,6 +380,52 @@ def register(app, username):
     def manager_desk_page():
         _owner(username)
         return render_template('manager_desk.html')
+
+    @app.get(API + '/sales-news')
+    def manager_desk_sales_news():
+        _owner(username)
+        try:
+            day = _day(request.args.get('day', activity_store.sales_day().isoformat()))
+            return jsonify(activity_store.sales_report(day))
+        except (ValueError, OverflowError):
+            return jsonify(error='Проверьте дату.'), 400
+
+    @app.get(API + '/sales-news.xlsx')
+    def manager_desk_sales_news_export():
+        _owner(username)
+        try:
+            day = _day(request.args.get('day', activity_store.sales_day().isoformat()))
+            report = activity_store.sales_report(day)
+        except (ValueError, OverflowError):
+            return jsonify(error='Проверьте дату.'), 400
+        wb = Workbook()
+        ws = wb.active
+        ws.title = 'Открытия новостей'
+        ws.append(['Новости для продаж', day, 'МСК'])
+        ws.append(['Первое открытие полной новости, не подтверждение прочтения.'])
+        ws.append(['Учёт начат', activity_store.dt.datetime.fromtimestamp(report['startedAt']/1000, activity_store.MSK).strftime('%d.%m.%Y %H:%M')])
+        if not report['available']:
+            ws.append(['Нет данных за указанную дату (до начала учёта или по истечении срока хранения).'])
+        elif report['partial']:
+            ws.append(['Данные неполного дня: учёт начался в этот день.'])
+        ws.append(['Менеджер', 'Уникальных материалов', 'Первое открытие (МСК)', 'Название новости'])
+        header = ws.max_row
+        for cell in ws[header]:
+            cell.font=Font(bold=True,color='FFFFFF')
+            cell.fill=PatternFill('solid',fgColor='14589D')
+        for manager in report['managers']:
+            for article in manager['articles'] or [None]:
+                stamp=activity_store.dt.datetime.fromtimestamp(article['openedAt']/1000, activity_store.MSK).strftime('%d.%m.%Y %H:%M') if article else ''
+                ws.append([manager['actor'],manager['unique'],stamp,article['title'] if article else 'Нет зарегистрированных открытий'])
+                # Literal strings even if a title or display name starts with an Excel formula.
+                for cell in [ws.cell(ws.max_row,1),ws.cell(ws.max_row,4)]:cell.data_type='s'
+        for column,width in {'A':32,'B':24,'C':26,'D':100}.items():ws.column_dimensions[column].width=width
+        for row in ws.iter_rows(min_row=header+1):
+            for cell in row:cell.alignment=Alignment(wrap_text=True,vertical='top')
+        ws.freeze_panes=f'A{header+1}'
+        stream=io.BytesIO()
+        wb.save(stream); stream.seek(0)
+        return send_file(stream,as_attachment=True,download_name=f'ОСК_Открытия_новостей_{day}.xlsx',mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 
     @app.get(API + '/decisions')
     def manager_desk_decisions():

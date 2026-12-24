@@ -81,7 +81,10 @@ def start_retention_worker():
  """Run independently of requests and imports, including weekends."""
  def sweep():
   while True:
-   try:purge_expired()
+   try:
+    purge_expired()
+    import activity_store
+    with closing(crm_store.connect()) as c, c:activity_store.purge_sales_opens_in(c)
    except Exception:_cleanup_log.exception('Industry news retention sweep failed')
    time.sleep(60)
  threading.Thread(target=sweep,name='industry-news-retention',daemon=True).start()
