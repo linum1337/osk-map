@@ -363,6 +363,8 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(raw, dict):
                 raise ValueError("Проверь данные формы.")
             item = clean(raw)
+            if getattr(self,"limited_editor",False) and "featuredTip" in raw:
+                return self.error(403)
             requested = raw.get("id")
             if requested is not None and (not isinstance(requested, str) or not SLUG.fullmatch(requested)):
                 raise ValueError("Некорректный номер записи.")

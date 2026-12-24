@@ -115,6 +115,10 @@ def verify(root):
     )
     if server_imports_bakery and not BAKERY_FILES.issubset(files):
         raise ValueError("В этой копии нет файлов «Муки и магии», необходимых для запуска.")
+    if server_imports_bakery and "from .editor_auth import" in member(root, "bakery/gateway.py").read_text(encoding="utf-8"):
+        editor_files = {"bakery/editor_auth.py", "bakery/public/editor-login.html", "bakery/public/editor-account.html"}
+        if not editor_files.issubset(files):
+            raise ValueError("Нет компонентов редактора «Муки и магии».")
     if BAKERY_DB in files and BAKERY_DB not in databases:
         raise ValueError("База «Муки и магии» не включена в проверку баз.")
 
