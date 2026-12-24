@@ -3,7 +3,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import argparse,collections,copy,csv,datetime,hashlib,json,os,re,sqlite3,sys,tempfile,unicodedata
 import bitrix_contacts as contacts
-from crm_store import owner_locked_ids
 MANAGERS=['Логинов Андрей','Скрынник Анна','Квашина Светлана','Коровина Любовь']
 EDITABLE={'website','officePhone','generalPhone','email','status','notes'}
 INACTIVE=re.compile(r'не\s*работа|не\s*действ|не\s*существ|закрыт|ликвидир|прекратил[аи]?\s+(?:работ|деятельност)',re.I)
@@ -68,6 +67,11 @@ def meta(x,payload,reason,previous=None):
   if not (phone if field=='phone' else email) and previous.get(field):value[field+'SourceFile']=previous.get(field+'SourceFile',previous.get('sourceFile'))
  value['contactReports']=copy.deepcopy(previous.get('contactReports',[]))
  return contacts.attach(value,contacts.observation(raw,contacts.source(payload,x['row'])))
+
+def owner_locked_ids(c):
+ # Import lazily: standalone XLSX preparation must not initialize CRM DATA_DIR.
+ from crm_store import owner_locked_ids as locked
+ return locked(c)
 
 def owners_plan(c,payload):
  """Refresh linked CRM owners only; leave client content and workspace untouched."""
