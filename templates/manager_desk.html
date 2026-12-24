@@ -83,7 +83,13 @@ dialog::backdrop{background:#11283a99}.spread{display:flex;align-items:start;jus
 <div class="cards" id="decision-results"></div>
 <div class="pager" id="decision-pager" hidden><button type="button" id="decision-prev">Назад</button><span id="decision-page"></span><button type="button" id="decision-next">Дальше</button></div>
 </section>
-<section id="digest-panel" hidden aria-label="Сводки по клиентам">
+<section id="digest-panel" hidden aria-label="Сводки по клиентам и новостям">
+<article class="panel" id="sales-news-report">
+<h2>Кто открывал новости для продаж</h2>
+<p class="muted">Первое открытие полной новости за день (МСК), не подтверждение прочтения. История за 30 календарных дней.</p>
+<form id="sales-news-filters" class="toolbar"><label>Дата<input type="date" id="sales-news-day" required></label><button class="primary">Показать</button><a id="sales-news-export" hidden>Скачать Excel</a></form>
+<p id="sales-news-report-status" role="status" class="muted"></p><div id="sales-news-report-results" class="cards"></div>
+</article>
 <details id="digest-form" class="panel"><summary>Добавить сводку</summary>
 <form id="write-digest" class="form-line">
 <label>Дата отчёта<input type="date" name="day" required></label>
@@ -257,6 +263,28 @@ $('write-note').onsubmit=async ev=>{
     form.reset();await loadNotes();
   }catch(e){msg('note-status',e.message,true);}finally{button.disabled=false;}
 };
+const salesTime=stamp=>new Date(stamp).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const salesToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+let salesSeq=0;
+$('sales-news-day').value=salesToday();$('sales-news-day').max=salesToday();
+async function loadSalesNews(){
+ const id=++salesSeq,box=$('sales-news-report-results');box.replaceChildren();$('sales-news-export').hidden=true;msg('sales-news-report-status','Загрузка…');
+ try{
+  const result=await api('/sales-news',{day:$('sales-news-day').value});
+  if(id!==salesSeq||tab!=='digests')return;
+  $('sales-news-export').href=base+'/sales-news.xlsx?'+new URLSearchParams({day:result.day});$('sales-news-export').hidden=false;
+  if(!result.available){msg('sales-news-report-status','Нет данных за эту дату: учёт начался '+salesTime(result.startedAt)+' или истёк срок хранения.');return}
+  msg('sales-news-report-status',result.partial?'Учёт за этот день начался '+salesTime(result.startedAt)+'.':'');
+  if(!result.managers.length){msg('sales-news-report-status','Нет менеджеров с доступом к новостям.');return}
+  for(const manager of result.managers){
+   const item=el('article',undefined,'card');item.append(el('h3',manager.actor),el('p','Открыто материалов: '+manager.unique,'meta'));
+   if(!manager.unique)item.append(el('p','Нет зарегистрированных открытий.'));
+   for(const a of manager.articles)item.append(el('p',salesTime(a.openedAt)+' · '+a.title));
+   box.append(item);
+  }
+ }catch(e){if(id===salesSeq)msg('sales-news-report-status',e.message,true)}
+}
+$('sales-news-filters').onsubmit=e=>{e.preventDefault();loadSalesNews()};$('sales-news-day').onchange=()=>{$('sales-news-export').hidden=true};
 let nextDigest=null;
 async function loadDigests(more=false){
   const id=++seq, box=$('digest-results');
@@ -364,7 +392,7 @@ function switchTab(kind, day=''){
   $('import-box').hidden=kind==='digests'||kind==='decisions';$('digest-panel').hidden=kind!=='digests';
   $('decision-panel').hidden=kind!=='decisions';
   if(kind==='decisions'){$('results').replaceChildren();$('pager').hidden=true;decisionPage=1;return loadDecisions();}
-  if(kind==='digests'){$('results').replaceChildren();$('pager').hidden=true;return loadDigests();}
+  if(kind==='digests'){$('results').replaceChildren();$('pager').hidden=true;loadSalesNews();return loadDigests();}
   if(kind==='comments')return loadComments();
   $('upload').elements.kind.value=kind;PortalSearch.set($('search'),'');return loadSnapshot(day);
 }
