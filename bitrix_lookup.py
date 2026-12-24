@@ -45,36 +45,44 @@ class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):
         return None
 
-def webhook_url():
-    """Configuration is server-side only. Never copy a Mac reporting secret to this server."""
-    value=os.environ.get("OSK_BITRIX_LOOKUP_URL","")
-    secret_path=os.environ.get("OSK_BITRIX_LOOKUP_FILE","")
-    if secret_path:
-        if value:
-            raise LookupError("credential_configuration")
-        try:
-            path=Path(secret_path)
-            if path.is_symlink() or not path.is_file() or stat.S_IMODE(path.stat().st_mode)&0o077:
-                raise LookupError("credential_configuration")
-            with path.open("r",encoding="utf-8") as f:
-                value=f.read(4097).strip()
-        except (OSError,UnicodeError):
-            raise LookupError("credential_configuration") from None
-    if not value:
-        raise LookupError("credential_missing")
+def validate_webhook(value):
+    """Fixed HTTPS destination; never include the supplied value in errors."""
+    if not isinstance(value,str) or len(value)>512 or value!=value.strip() or any(ord(c)<32 or ord(c)==127 for c in value):
+        raise LookupError("credential_configuration")
     try:
-        p=urlsplit(value)
-        valid=(p.scheme=="https" and p.netloc==HOST and not p.query and not p.fragment
-               and re.fullmatch(r"/rest/[1-9][0-9]*/[A-Za-z0-9_-]{8,128}/?",p.path))
+        parsed=urlsplit(value)
+        valid=(parsed.scheme=="https" and parsed.netloc==HOST and not parsed.query and not parsed.fragment
+               and re.fullmatch(r"/rest/[1-9][0-9]*/[A-Za-z0-9_-]{8,128}/?",parsed.path))
     except (ValueError,TypeError):
         valid=False
     if not valid:
         raise LookupError("credential_configuration")
     return value.rstrip("/")+"/"
 
+def webhook_url():
+    """Managed owner configuration first; external fallback only if absent."""
+    import bitrix_webhook_store
+    try:managed=bitrix_webhook_store.read()
+    except bitrix_webhook_store.StoreError:raise LookupError("credential_configuration") from None
+    if managed is not None:
+        return validate_webhook(managed)
+    value=os.environ.get("OSK_BITRIX_LOOKUP_URL","")
+    secret_path=os.environ.get("OSK_BITRIX_LOOKUP_FILE","")
+    if secret_path:
+        if value:
+            raise LookupError("credential_configuration")
+        try:
+            p=Path(secret_path)
+            if p.is_symlink() or not p.is_file() or stat.S_IMODE(p.stat().st_mode)&0o077:
+                raise LookupError("credential_configuration")
+            with p.open("r",encoding="utf-8") as f:value=f.read(4097).strip()
+        except (OSError,UnicodeError):raise LookupError("credential_configuration") from None
+    if not value:raise LookupError("credential_missing")
+    return validate_webhook(value)
+
 class RestClient:
-    def __init__(self):
-        self._base=webhook_url()
+    def __init__(self,candidate=None):
+        self._base=webhook_url() if candidate is None else validate_webhook(candidate)
         self._op=build_opener(NoRedirect())
     def call(self,method,params,timeout):
         if method not in READ_METHODS:
