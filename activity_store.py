@@ -125,7 +125,7 @@ def _track(response):
  user=getattr(g,'user',None) or getattr(g,'activity_login',None)
  if not user:return response
  path=section_access.canonical(request.path)
- if path.startswith('/api/activity') or path.startswith('/api/admin/activity') or path=='/activity.js':return response
+ if path.startswith('/api/activity') or path.startswith('/api/admin/activity') or path.startswith('/api/admin/bitrix-connection') or path=='/activity.js':return response
  status=response.status_code;area=section(path);kind=None;detail={'path':path};description='';event_key=None
  if getattr(g,'activity_login',None):kind='login';description='Вход на портал'
  elif path=='/logout' and request.method=='POST':kind='logout';description='Выход с портала'
