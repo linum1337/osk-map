@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import argparse,collections,copy,csv,datetime,hashlib,json,os,re,sqlite3,sys,tempfile,unicodedata
 import bitrix_contacts as contacts
+from crm_store import owner_locked_ids
 MANAGERS=['Логинов Андрей','Скрынник Анна','Квашина Светлана','Коровина Любовь']
 EDITABLE={'website','officePhone','generalPhone','email','status','notes'}
 INACTIVE=re.compile(r'не\s*работа|не\s*действ|не\s*существ|закрыт|ликвидир|прекратил[аи]?\s+(?:работ|деятельност)',re.I)
@@ -71,6 +72,7 @@ def meta(x,payload,reason,previous=None):
 def owners_plan(c,payload):
  """Refresh linked CRM owners only; leave client content and workspace untouched."""
  records={id:dict(json.loads(data),version=version) for id,data,version in c.execute('SELECT id,data,version FROM records')};before=copy.deepcopy(records)
+ locked=owner_locked_ids(c)
  companies={x['crmId']:x for x in payload['companies']};matched=set();summary={'source':payload['sourceFile'],'date':payload['date'],'reportCompanies':len(companies),'addedCompanies':0,'addedRecords':0,'updatedRecords':0,'managerChanges':[],'excluded':[],'review':[],'unchangedNewerRecords':[],'newVisibleRecords':0}
  if any(x.get('owner') not in MANAGERS for x in companies.values()):raise ValueError('Unknown responsible manager')
  for id,r in records.items():
@@ -86,7 +88,8 @@ def owners_plan(c,payload):
   if len(owners)==1:
    owner=next(iter(owners))
    if r.get('manager')!=owner:
-    summary['managerChanges'].append({'officeId':id,'name':r.get('name',''),'before':r.get('manager'),'after':owner,'crmIds':[str(m['id']) for m in linked]});r['manager']=owner
+    if id in locked:summary['review'].append({'officeId':id,'name':r.get('name',''),'reason':'Ответственный подтверждён руководителем; в CRM другой ответственный','localManager':r.get('manager'),'crmOwner':owner})
+    else:summary['managerChanges'].append({'officeId':id,'name':r.get('name',''),'before':r.get('manager'),'after':owner,'crmIds':[str(m['id']) for m in linked]});r['manager']=owner
    if isinstance(r.get('bitrixData'),dict) and 'Ответственный менеджер' in r['bitrixData']:r['bitrixData']['Ответственный менеджер']=owner
   else:summary['review'].append({'officeId':id,'name':r.get('name',''),'reason':'У связанных CRM-карточек разные ответственные'})
   r['bitrixOwnerSource']={'file':payload['sourceFile'],'sheet':payload['sheet'],'date':payload['date'],'rows':[companies[str(m['id'])]['row'] for m in linked]}
@@ -121,6 +124,7 @@ def plan(c,payload,app_dir):
  if not centres and isinstance(bootstrap.get('cityCentres'),dict):
   for id,point in bootstrap['cityCentres'].items():
    if id in records and isinstance(point,dict) and isinstance(point.get('lat'),(int,float)) and isinstance(point.get('lon'),(int,float)) and -90<=point['lat']<=90 and -180<=point['lon']<=180:centres[id]=dict(point,approximate=True)
+ locked=owner_locked_ids(c)
  old_ids=set(records);by_crm=collections.defaultdict(set);by_alias=collections.defaultdict(set);by_phone=collections.defaultdict(set);by_host=collections.defaultdict(set);edited=collections.defaultdict(set)
  for id,changes in c.execute('SELECT record_id,changes FROM history'):
   try:edited[id].update(set(json.loads(changes))&EDITABLE)
@@ -179,7 +183,8 @@ def plan(c,payload,app_dir):
    raw=x['raw'];r.update(bitrixData=raw,bitrixReportDate=payload['date'],bitrixSource={'file':payload['sourceFile'],'sheet':payload['sheet'],'row':x['row'],'date':payload['date']},bitrixDescription=clean(raw.get('Описание / комментарий')),bitrixLastComment=clean(raw.get('Последний комментарий')),bitrixCommentDate=raw.get('Дата последнего комментария'),bitrixCommentAuthor=raw.get('Автор комментария'),bitrixIndustry=raw.get('Отрасль'),bitrixStatus=raw.get('Статус [UF_CRM_1549960558846]'),bitrixProducts=raw.get('Продукты [UF_CRM_1549961739358]'),bitrixCities=x.get('cities',[]))
    r['crmCheck']='Найдена в отчёте';r['crmReportPeriod']=datetime.date.fromisoformat(payload['date']).strftime('%d.%m.%Y')
    if r.get('manager')!=x['owner']:
-    summary['managerChanges'].append({'officeId':id,'name':r['name'],'before':r.get('manager'),'after':x['owner'],'crmId':x['crmId']});r['manager']=x['owner']
+    if id in locked:summary['review'].append({'officeId':id,'name':r.get('name',''),'reason':'Ответственный подтверждён руководителем; в CRM другой ответственный','localManager':r.get('manager'),'crmOwner':x['owner']})
+    else:summary['managerChanges'].append({'officeId':id,'name':r['name'],'before':r.get('manager'),'after':x['owner'],'crmId':x['crmId']});r['manager']=x['owner']
    # CRM contacts remain linked to people; only company-level blanks auto-fill portal fields.
    for field,value in [('website',website(raw.get('Сайт'))),('generalPhone',clean(raw.get('Телефоны компании'))),('email',clean(raw.get('E-mail компании')))]:
     if value and not r.get(field) and field not in edited[id]:r[field]=value
@@ -313,6 +318,31 @@ def details_plan(c,payload,app_dir):
  summary.update(updatedRecords=sum(id in before for id in changes),recordsAfter=len(records),reviewCount=len(summary['review']),excludedCount=len(summary['excluded']),eligibleNewCompaniesCount=len(summary['eligibleNewCompanies']))
  return records,changes,scope,centres,summary
 
+def skip_trashed(c,payload):
+ """A removed branch client cannot be re-created by its exact portal/CRM identity."""
+ if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='client_trash'").fetchone():return payload,[]
+ archived_ids=set();archived_crm=set()
+ for record_id,raw in c.execute('SELECT record_id,data FROM client_trash WHERE restored_at IS NULL'):
+  archived_ids.add(record_id);r=json.loads(raw)
+  for m in r.get('crmMatches') or []:
+   value=str(m.get('id',''))
+   if value.isdigit():archived_crm.add(value)
+  for field,prefix in [('key','bitrix:'),('id','bitrix-')]:
+   v=str(r.get(field,''))
+   if v.startswith(prefix) and v[len(prefix):].isdigit():archived_crm.add(v[len(prefix):])
+ skipped=[];active=[]
+ for x in payload['companies']:
+  id=x['crmId']
+  if id in archived_crm or 'office-'+str(2_000_000+int(id)) in archived_ids:
+   skipped.append(dict(id=id,name=x.get('name',''),reason='Компания в корзине: работает другой филиал'))
+  else:active.append(x)
+ if not skipped:return payload,[]
+ filtered=dict(payload,companies=active)
+ if isinstance(payload.get('allowedNewIds'),list):
+  blocked={x['id'] for x in skipped}
+  filtered['allowedNewIds']=[id for id in payload['allowedNewIds'] if id not in blocked]
+ return filtered,skipped
+
 def run(payload,db,app_dir,apply=False):
  if payload.get('format')!='osk-bitrix-company-import-v1':raise ValueError('Unsupported report format')
  mode=payload.get('mode');limited=mode is not None
@@ -342,10 +372,16 @@ def run(payload,db,app_dir,apply=False):
   has_runs=c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='bitrix_import_runs'").fetchone()
   prior=c.execute('SELECT summary FROM bitrix_import_runs WHERE digest=?',(digest,)).fetchone() if has_runs else None
   if prior:c.rollback();c.close();return dict(json.loads(prior[0]),alreadyImported=True)
+  payload,trashed=skip_trashed(c,payload)
   if mode=='responsibles-only':records,changes,scope,centres,summary=owners_plan(c,payload)
   elif mode in ('linked-contacts-only','responsibles-and-contacts'):records,changes,scope,centres,summary=contacts_plan(c,payload,mode=='responsibles-and-contacts')
   elif mode==CLIENT_DETAILS_MODE:records,changes,scope,centres,summary=details_plan(c,payload,Path(app_dir))
   else:records,changes,scope,centres,summary=plan(c,payload,Path(app_dir))
+  if trashed:
+   summary['reportCompanies']=len(ids)
+   summary.setdefault('excluded',[]).extend(trashed)
+   summary['excludedCount']=len(summary['excluded'])
+   summary['trashBlockedCount']=len(trashed)
   if apply:
    actor=('Ответственные Битрикс24 ' if mode=='responsibles-only' else 'Контакты Битрикс24 ' if mode=='linked-contacts-only' else 'Импорт Битрикс24 ')+payload['date'];has_actor='actor' in {r[1] for r in c.execute('PRAGMA table_info(history)')}
    for id,fields in changes.items():
