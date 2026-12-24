@@ -51,3 +51,81 @@ with tempfile.TemporaryDirectory() as tmp:
   assert c.get('/api/industry-news',headers=auth('News Reader')).json['articles']==[]
  print('PASS retention: portal timestamp cutoff, physical deletion, unrelated import history preserved and expired content not restored')
  print('PASS digest: ZIP/HTML schema, plain text, source/license links, owner management boundary, CSRF, preview-before-publish, idempotence, invalid archives/URLs/dates, manager reading and Valeria denial')
+
+ # Distinct feeds preserve all original grants and globally deduplicate sources.
+ def news_page(category=None,page=1,login='News Reader'):
+  url='/api/industry-news?page='+str(page)+('' if category is None else '&category='+category)
+  return c.get(url,headers=auth(login))
+ assert news_page('sales',login='Валерия Алексеева').status_code==403
+ assert news_page('invalid').status_code==400
+ def digest(title,src,day='2026-12-24',main_attr='',article_attr=''):
+  return (f'<main {main_attr}><header><h1>Выпуск</h1><time datetime="{day}"></time></header>'
+          f'<article {article_attr}><h2>{title}</h2><time datetime="{day}"></time>'
+          f'<figure><img src="https://upload.wikimedia.org/wikipedia/commons/7/77/Fiberkabel.jpg" alt="Фото"><figcaption>Старая подпись</figcaption></figure>'
+          f'<p>Проверяемый текст</p><p>Источник: <a href="{src}">Прямой источник</a></p></article></main>')
+ def upload(text,category=None):
+  data={'file':(io.BytesIO(archive(text)),'test.zip')}
+  if category is not None:data['category']=category
+  return c.post('/api/admin/news/preview',headers=auth('admin'),data=data)
+ def publish(text,category=None):
+  res=upload(text,category);assert res.status_code==200,res.data
+  data=res.json;result=c.post('/api/admin/news/apply',headers=auth('admin'),json={'token':data['token'],'confirm':True})
+  assert result.status_code==200,result.data
+  return data,result.json
+ assert upload(digest('Проверка','https://fixture.example/bad',main_attr='data-category="unknown"')).status_code==400
+ assert upload(digest('Проверка','https://fixture.example/bad'),'unknown').status_code==400
+ assert upload(digest('Проверка','https://fixture.example/bad',article_attr='data-category="unknown"')).status_code==400
+ a,r=publish(digest('Отраслевой выпуск','https://fixture.example/industry'));assert a['articles'][0]['category']=='industry' and r['added']==1
+ a,r=publish(digest('Рыночный выпуск','https://fixture.example/sales',main_attr='data-category="sales"'));assert a['articles'][0]['category']=='sales' and r['added']==1
+ a,r=publish(digest('Выбор в админке','https://fixture.example/sales-ui'),'sales');assert a['articles'][0]['category']=='sales' and r['added']==1
+ a,r=publish(digest('Индивидуальный выбор','https://fixture.example/sales-article',article_attr='data-category="sales"'));assert a['articles'][0]['category']=='sales' and r['added']==1
+ a,r=publish(digest('Явный выбор отрасли','https://fixture.example/forced-industry',main_attr='data-category="sales"'),'industry');assert a['articles'][0]['category']=='industry' and r['added']==1
+ a,r=publish(digest('Рыночный выпуск','https://fixture.example/sales'),'industry');assert r=={'added':0,'skipped':1}
+ assert [x['title'] for x in news_page('sales').json['articles']]==['Индивидуальный выбор','Выбор в админке','Рыночный выпуск']
+ assert {x['title'] for x in news_page().json['articles']}=={'Отраслевой выпуск','Явный выбор отрасли'}
+ # Simulate the real pre-update data format (no category) for all ten exact keys, preserving insertion metadata.
+ originals={}
+ for published,title,source in news_store.SALES_ARTICLE_KEYS:
+  a,r=publish(digest(title,source,published));assert r['added']==1
+  article_id=a['articles'][0]['id']
+  with crm_store.connect() as db:
+   row=db.execute('SELECT published,data,created FROM industry_news WHERE id=?',(article_id,)).fetchone()
+   payload=json.loads(row[1]);payload.pop('category')
+   db.execute('UPDATE industry_news SET data=? WHERE id=?',(json.dumps(payload,ensure_ascii=False),article_id))
+   originals[article_id]=(row[0],payload,row[2])
+ a,r=publish(digest(news_store.SALES_ARTICLE_KEYS[0][1],'https://fixture.example/different-source'));assert r['added']==1
+ lookalike_id=a['articles'][0]['id']
+ # A source ID by itself is insufficient: date/title must both match.
+ with crm_store.connect() as db:
+  sample_id=next(iter(originals));p,exact,created=originals[sample_id]
+  wrong={**exact,'title':exact['title']+' extra'}
+  db.execute('UPDATE industry_news SET data=? WHERE id=?',(json.dumps(wrong,ensure_ascii=False),sample_id))
+  assert news_store.reclassify_sales(db)==9
+  assert json.loads(db.execute('SELECT data FROM industry_news WHERE id=?',(sample_id,)).fetchone()[0])==wrong
+  db.execute('UPDATE industry_news SET data=?,published=? WHERE id=?',(json.dumps(exact,ensure_ascii=False),'2026-12-20',sample_id))
+  assert news_store.reclassify_sales(db)==0
+  db.execute('UPDATE industry_news SET published=? WHERE id=?',(p,sample_id))
+  assert news_store.reclassify_sales(db)==1
+  assert news_store.reclassify_sales(db)==0
+  assert json.loads(db.execute('SELECT data FROM industry_news WHERE id=?',(lookalike_id,)).fetchone()[0])['category']=='industry'
+  for article_id,(published,old,created) in originals.items():
+   row=db.execute('SELECT published,data,created FROM industry_news WHERE id=?',(article_id,)).fetchone()
+   assert row[0]==published and row[2]==created
+   new=json.loads(row[1]);assert new.pop('category')=='sales'
+   if old['title']=='Кабель НАГ на 8 волокон — 33,71 ₽/м':
+    photo=new.pop('images')[0];old={k:v for k,v in old.items() if k!='images'}
+    assert photo['url']=='https://www.optik-sk.ru/image/cache/catalog/kabel-osk/opticheskij-drop-oskd-k-2-400x400.jpg'
+    assert 'не изделие НАГ' in photo['caption'][0]['text']
+   assert new==old,(article_id,new,old)
+ # Independent page sequences: 13 sales, three other articles; no duplicate/lost records.
+ sales=[];page_no=1
+ while True:
+  d=news_page('sales',page_no).json;sales.extend(x['id'] for x in d['articles'])
+  if not d['hasNext']:break
+  page_no+=1
+ industry=news_page('industry').json['articles']
+ assert len(sales)==13==len(set(sales)) and set(sales).isdisjoint(x['id'] for x in industry)
+ assert len(industry)==3
+ assert home.index('id="sales-news"')<home.index('id="industry-news"')
+ print('PASS sales: UI/API category selection, explicit HTML category, unknown category rejection, 10 exact date/title/source migration, unchanged article metadata, guarded cable photo, duplicate source and independent pagination')
+
