@@ -13,3 +13,5 @@
 .admin-heading-actions .button:hover{background:#e2f2ef}
 
 #section-permissions .permission-group{grid-column:1/-1;margin:8px 0 0;color:#173b56;font-size:1rem}
+
+.bitrix-setup-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.bitrix-setup-head h2{margin-bottom:6px}.bitrix-setup-head p{margin:0 0 15px}.bitrix-setup-badge{background:#f0f1f3;color:#526174;display:inline-block;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:650}.bitrix-setup-badge.connected{background:#e2f4e8;color:#19582c}.bitrix-setup label{max-width:620px}.bitrix-setup-actions{display:flex;flex-wrap:wrap;gap:10px}.bitrix-setup #bitrix-connection-message{margin:10px 0;min-height:1em}.bitrix-setup .hint{max-width:700px}.bitrix-setup input{max-width:100%}.bitrix-setup button{min-height:44px}@media(max-width:600px){.bitrix-setup-actions{display:grid;grid-template-columns:1fr;gap:8px}.bitrix-setup-actions button{width:100%;white-space:normal}.bitrix-setup-head{gap:4px}.bitrix-setup-head p{margin-bottom:8px}}
