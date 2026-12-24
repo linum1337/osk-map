@@ -68,5 +68,5 @@ portalDumpForm.onsubmit=async e=>{
  finally{submit.disabled=button.disabled=$('backup-database').disabled=false;}
 };
 $('logout').onclick=async()=>{try{await api('/logout',{});location.href='/login'}catch(e){toast(e.message)}};
-api('/api/me').then(user=>{if(!user.permissions?.administration){location.href=user.role==='warehouse'?'/warehouse/':'/';return}$('user-name').textContent=user.login;$('portable-owner-card').hidden=user.role!=='admin';const start=location.hash.slice(1);section(['overview','users','imports','backups','audit','activity','news'].includes(start)?start:'overview');refresh()}).catch(e=>{$('page-error').textContent=e.message;$('page-error').hidden=false});
+api('/api/me').then(user=>{if(!user.permissions?.administration){location.href=user.role==='warehouse'?'/warehouse/':'/';return}$('user-name').textContent=user.login;$('portable-owner-card').hidden=user.role!=='admin';const start=location.hash.slice(1);section((['overview','users','imports','backups','audit','activity','news'].includes(start)||start==='bitrix'&&!!$('bitrix-connection-card'))?start:'overview');refresh()}).catch(e=>{$('page-error').textContent=e.message;$('page-error').hidden=false});
 })();
