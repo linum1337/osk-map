@@ -40,24 +40,42 @@ def init():
   c.execute('CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY, data TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1)')
   c.execute('CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY, record_id TEXT, changed_at TEXT DEFAULT CURRENT_TIMESTAMP, changes TEXT)')
   if 'actor' not in {row[1] for row in c.execute('PRAGMA table_info(history)')}:c.execute("ALTER TABLE history ADD COLUMN actor TEXT NOT NULL DEFAULT ''")
+  c.executescript("""
+  CREATE TABLE IF NOT EXISTS client_trash(
+   id INTEGER PRIMARY KEY,record_id TEXT NOT NULL,data TEXT NOT NULL,version INTEGER NOT NULL,
+   history TEXT NOT NULL,deleted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,deleted_by TEXT NOT NULL,reason TEXT NOT NULL,
+   restored_at TEXT,restored_by TEXT
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS client_trash_active_record ON client_trash(record_id) WHERE restored_at IS NULL;
+  CREATE TRIGGER IF NOT EXISTS prevent_trashed_client_insert BEFORE INSERT ON records
+   WHEN EXISTS(SELECT 1 FROM client_trash WHERE record_id=NEW.id AND restored_at IS NULL)
+   BEGIN SELECT RAISE(ABORT,'Client is in trash'); END;
+  """)
   for r in json.loads((ROOT/'crm-seed.json').read_text()) if (ROOT/'crm-seed.json').exists() else []:
+   if c.execute('SELECT 1 FROM client_trash WHERE record_id=? AND restored_at IS NULL',(r['officeId'],)).fetchone():continue
    r.update(status='Не обработан',notes='')
    c.execute('INSERT OR IGNORE INTO records VALUES(?,?,1)',(r['officeId'],json.dumps(r,ensure_ascii=False)))
+def owner_locked_ids(c):
+ """Latest explicit owner assignment is authoritative for local manager, independent of CRM owner."""
+ if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='head_office_resolutions'").fetchone():return set()
+ return {r[0] for r in c.execute("SELECT record_id FROM head_office_resolutions z WHERE decision='assign' AND NOT EXISTS(SELECT 1 FROM head_office_resolutions newer WHERE newer.record_id=z.record_id AND newer.id>z.id)")}
+
 def hq_transmissions(c):
  """Read-only transmission facts from exact record_id, not names or CRM matches."""
  result={}
- for record_id,request_id,status,created_at in c.execute('SELECT record_id,id,status,created_at FROM head_office_requests ORDER BY id DESC'):
+ for record_id,request_id,status,created_at in c.execute('SELECT record_id,id,status,created_at FROM head_office_requests r WHERE NOT EXISTS(SELECT 1 FROM head_office_resolutions z WHERE z.record_id=r.record_id AND z.through_request>=r.id) ORDER BY id DESC'):
   item=result.setdefault(record_id,{'headOfficeRequestNumber':request_id,'headOfficeRequestStatus':status,'headOfficeRequestCreatedAt':created_at,'headOfficeOpenRequests':0})
-  item['headOfficeOpenRequests']+=int(status!='Отработано')
+  item['headOfficeOpenRequests']+=1
+ for record_id in owner_locked_ids(c):result.setdefault(record_id,{})['managerConfirmedByHeadOffice']=True
  return result
 
 def company_view(record,record_id,transmissions):
  stored=record.get('status') or 'Не обработан'
  request=transmissions.get(record_id,{})
- transferred=bool(request) or stored==HEAD_OFFICE_STATUS
+ transferred=request.get('headOfficeRequestNumber') is not None or stored==HEAD_OFFICE_STATUS
  return dict(record,localStatus=stored,statusForDisplay=HEAD_OFFICE_STATUS if transferred else stored,headOfficeTransmitted=transferred,
              headOfficeRequestNumber=request.get('headOfficeRequestNumber'),headOfficeRequestStatus=request.get('headOfficeRequestStatus',''),
-             headOfficeRequestCreatedAt=request.get('headOfficeRequestCreatedAt',''),headOfficeOpenRequests=request.get('headOfficeOpenRequests',0))
+             headOfficeRequestCreatedAt=request.get('headOfficeRequestCreatedAt',''),headOfficeOpenRequests=request.get('headOfficeOpenRequests',0),managerConfirmedByHeadOffice=request.get('managerConfirmedByHeadOffice',False))
 
 def rows(include_hq=False):
  with connect() as c:
@@ -81,6 +99,7 @@ def update(id,body,actor='',include_hq=False):
   if not row:return 404,{'error':'Запись не найдена'}
   d,v=row;d=json.loads(d)
   if body.get('version')!=v:return 409,{'error':'Запись уже изменена другим пользователем. Закройте карточку и откройте обновлённую запись.', 'record':company_view(dict(d,version=v),id,hq_transmissions(c)) if include_hq else dict(d,version=v)}
+  if 'manager' in changes and changes['manager']!=d.get('manager') and actor!=os.environ.get('APP_USER','osk') and id in owner_locked_ids(c):return 403,{'error':'Ответственный подтверждён руководителем. Изменить его может только руководитель.'}
   d.update(changes)
   c.execute('UPDATE records SET data=?,version=version+1 WHERE id=?',(json.dumps(d,ensure_ascii=False),id))
   c.execute('INSERT INTO history(record_id,changes,actor) VALUES(?,?,?)',(id,json.dumps(changes,ensure_ascii=False),actor))

@@ -357,7 +357,23 @@ def export_table(format):
  mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' if format=='xlsx' else 'text/csv; charset=utf-8'
  return send_file(io.BytesIO(payload),mimetype=mime,as_attachment=True,download_name='Рабочая версия.xlsx' if working else 'Companies.'+format)
 @app.get('/api/head-office-requests')
-def head_office_rows():return jsonify([dict(r,canComplete=g.user['role']=='admin' and g.user['login']==USERNAME) for r in head_office.rows()])
+def head_office_rows():
+ owner=section_access.is_owner(g.user)
+ return jsonify([dict(r,canComplete=owner,canResolve=bool(owner and r['active'] and r['currentRecord'] and r['currentRecord']['latestRequestId']==r['id'])) for r in head_office.rows()])
+@app.post('/api/head-office-requests/<int:request_id>/resolve')
+def head_office_resolve(request_id):
+ if not section_access.is_owner(g.user):return jsonify(error='Доступно только владельцу портала'),403
+ status,data=head_office.resolve(request_id,request.get_json(silent=True),g.user['login'])
+ return jsonify(data),status
+@app.get('/api/admin/client-trash')
+def client_trash():
+ if not section_access.is_owner(g.user):return jsonify(error='Доступно только владельцу портала'),403
+ return jsonify(items=head_office.trash_rows())
+@app.post('/api/admin/client-trash/<record_id>/restore')
+def client_trash_restore(record_id):
+ if not section_access.is_owner(g.user):return jsonify(error='Доступно только владельцу портала'),403
+ status,data=head_office.restore(record_id,request.get_json(silent=True),g.user['login'])
+ return jsonify(data),status
 @app.post('/api/head-office-requests/<int:request_id>/complete')
 def head_office_complete(request_id):
  if g.user['role']!='admin' or g.user['login']!=USERNAME:return jsonify(error='Доступно только владельцу портала'),403
@@ -512,8 +528,17 @@ def training_course(course_slug):
 def companies_redirect():return redirect('/companies/')
 @app.get('/companies/')
 def companies_index():return send_from_directory(ROOT/'app','index.html')
+@app.get('/offices.csv')
+@app.get('/companies/offices.csv')
+@app.get('/providers.csv')
+@app.get('/companies/providers.csv')
+def live_client_directory():
+ if not section_access.is_owner(g.user):return jsonify(error='Доступно только владельцу портала'),403
+ kind=Path(request.path).stem.casefold()
+ return send_file(io.BytesIO(table_export.live_directory_csv(crm_store.rows(),kind)),mimetype='text/csv; charset=utf-8',as_attachment=True,download_name=kind+'.csv')
 @app.get('/companies/<path:name>')
 def companies_asset(name):
+ if name.casefold() in {'offices.csv','providers.csv'}:return live_client_directory()
  return send_from_directory(ROOT/'app',name)
 @app.get('/suppliers')
 def suppliers_redirect():return redirect('/suppliers/')
@@ -560,6 +585,7 @@ def transport_index():
  return Response(html,mimetype='text/html')
 @app.get('/<path:name>')
 def static_file(name):
+ if name.casefold() in {'offices.csv','providers.csv'}:return live_client_directory()
  asset=mobile_portal.ASSETS.get('/'+name)
  if asset:
   filename,mime=asset
