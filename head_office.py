@@ -35,7 +35,7 @@ def create(body,actor):
    if prior[5]!=actor or prior[1]!=record_id:return 409,{'error':'Повторите создание запроса'}
    result=unpack(prior,actions(c,prior[0]))
    current=c.execute('SELECT data,version FROM records WHERE id=?',(record_id,)).fetchone()
-   result['record']=dict(json.loads(current[0]),version=current[1]) if current else None
+   result['record']=crm_store.company_view(dict(json.loads(current[0]),version=current[1]),record_id,crm_store.hq_transmissions(c)) if current else None
    return 200,result
   row=c.execute('SELECT data,version FROM records WHERE id=?',(record_id,)).fetchone()
   if not row:return 404,{'error':'Клиент не найден'}
@@ -52,7 +52,7 @@ def create(body,actor):
   history=[{'id':id,'recordId':rid,'changedAt':date,'changes':json.loads(changes),'actor':author} for id,rid,date,changes,author in c.execute('SELECT id,record_id,changed_at,changes,actor FROM history WHERE record_id=? ORDER BY id',(record_id,))]
   cur=c.execute('INSERT INTO head_office_requests(record_id,snapshot,history,comment,created_by,request_key) VALUES(?,?,?,?,?,?)',(record_id,json.dumps(record,ensure_ascii=False),json.dumps(history,ensure_ascii=False),comment,actor,key))
   result=unpack(c.execute('SELECT * FROM head_office_requests WHERE id=?',(cur.lastrowid,)).fetchone())
- result['record']=record
+  result['record']=crm_store.company_view(record,record_id,crm_store.hq_transmissions(c))
  return 201,result
 def export_snapshot(ids):
  requests={r['id']:r for r in rows()}

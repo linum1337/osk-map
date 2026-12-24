@@ -342,11 +342,20 @@ def export_table(format):
  body=request.get_json(silent=True)
  ids=body.get('ids') if isinstance(body,dict) else None
  if not isinstance(ids,list) or len(ids)>10000 or any(not isinstance(x,str) for x in ids) or len(set(ids))!=len(ids):return jsonify(error='Некорректная выборка'),400
- try:records,history=crm_store.export_snapshot(ids)
+ working=body.get('working',False)
+ if type(working) is not bool or working and format!='xlsx':return jsonify(error='Некорректная версия таблицы'),400
+ if working and not section_access.is_owner(g.user):return jsonify(error='Доступно только владельцу портала'),403
+ try:records,history=crm_store.export_snapshot(ids,include_hq=True)
  except KeyError:return jsonify(error='Запись не найдена. Обновите таблицу'),400
- payload=table_export.xlsx_bytes(records,history) if format=='xlsx' else table_export.csv_bytes(records)
+ columns_from=None
+ if working:
+  columns_from=records
+  records=[r for r in records if not r['headOfficeTransmitted']]
+  remaining={id for id,r in zip(ids,columns_from) if not r['headOfficeTransmitted']}
+  history=[h for h in history if h['recordId'] in remaining]
+ payload=table_export.xlsx_bytes(records,history,columns_from=columns_from) if format=='xlsx' else table_export.csv_bytes(records)
  mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' if format=='xlsx' else 'text/csv; charset=utf-8'
- return send_file(io.BytesIO(payload),mimetype=mime,as_attachment=True,download_name='Companies.'+format)
+ return send_file(io.BytesIO(payload),mimetype=mime,as_attachment=True,download_name='Рабочая версия.xlsx' if working else 'Companies.'+format)
 @app.get('/api/head-office-requests')
 def head_office_rows():return jsonify([dict(r,canComplete=g.user['role']=='admin' and g.user['login']==USERNAME) for r in head_office.rows()])
 @app.post('/api/head-office-requests/<int:request_id>/complete')
@@ -373,7 +382,7 @@ def export_head_office():
  return send_file(io.BytesIO(table_export.xlsx_bytes(clients,history)),mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',as_attachment=True,download_name='Head-office-requests.xlsx')
 @app.get('/data.js')
 @app.get('/companies/data.js')
-def company_data_script():return Response('window.PROVIDERS='+json.dumps(crm_store.rows(),ensure_ascii=False)+';',mimetype='application/javascript')
+def company_data_script():return Response('window.PROVIDERS='+json.dumps(crm_store.rows(include_hq=True),ensure_ascii=False)+';',mimetype='application/javascript')
 @app.get('/city-centres.js')
 @app.get('/companies/city-centres.js')
 def city_centres_script():return Response('window.CITY_CENTRES='+json.dumps(workspace_store.setting('cityCentres',{}),ensure_ascii=False)+';',mimetype='application/javascript')
@@ -408,13 +417,13 @@ def enrich_public_contacts():
  except (ValueError,TypeError,KeyError,AttributeError) as error:return jsonify(error='Не удалось проверить контакты: '+str(error)),400
  return jsonify(summary)
 @app.get('/api/records')
-def records():return jsonify(crm_store.rows())
+def records():return jsonify(crm_store.rows(include_hq=True))
 @app.patch('/api/records/<record_id>')
 def update(record_id):
  if not record_id.startswith('office-') or not record_id[7:].isdigit():abort(404)
  body=request.get_json(silent=True)
  if not isinstance(body,dict):return jsonify(error='Некорректный запрос'),400
- try:status,data=crm_store.update(record_id,body,actor=g.user['login'])
+ try:status,data=crm_store.update(record_id,body,actor=g.user['login'],include_hq=True)
  except (TypeError,ValueError,AttributeError):return jsonify(error='Некорректные поля'),400
  return jsonify(data),status
 @app.get('/tiles/<int:z>/<int:x>/<int:y>.png')
