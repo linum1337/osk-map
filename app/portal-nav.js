@@ -58,7 +58,8 @@
       ['manager-desk','/admin/manager-desk/','Кабинет руководителя'],
       ['companies','/companies/','Компании и таблица'],
       ['requests','/requests/','Запрос в головной офис'],
-      ['competitors','/competitors/','Продукция и цены конкурентов']
+      ['competitors','/competitors/','Продукция и цены конкурентов'],
+      ['sales-news','/#sales-news','Новости для продаж']
     ]],
     ['Снабжение и логистика', [
       ['warehouse','/warehouse/','Склад Краснодар'],
@@ -88,11 +89,13 @@
     }
     if (first === 'admin') return second === 'manager-desk' ? 'manager-desk' : second === 'humor' ? 'humor' : 'administration';
     if (!first && hash === '#industry-news') return 'news';
+    if (!first && hash === '#sales-news') return 'sales-news';
     return known.has(first) ? first : 'home';
   }
   function allowed(user,key) {
     if (key === 'home') return true;
     if (key === 'humor') return !!user;
+    if (key === 'sales-news') return !!user?.permissions?.news;
     if (key === 'settings') return !!user?.permissions?.contactCard;
     if (key === 'manager-desk') return user?.role === 'admin' && !!user?.permissions?.administration;
     return !!user?.permissions?.[key];
@@ -216,7 +219,7 @@
     }
     const paint=()=>{
       const key=sectionKey(location.pathname,location.hash);
-      const topLevel=key==='administration'||key==='manager-desk'?'admin':key==='news'?'home':key;
+      const topLevel=key==='administration'||key==='manager-desk'?'admin':(key==='news'||key==='sales-news')?'home':key;
       document.documentElement.dataset.section=topLevel;
       const current=entries.find(([k])=>k===key);
       context.textContent=current?.[2]||'Главная';
