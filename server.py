@@ -7,6 +7,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 mimetypes.add_type("image/webp", ".webp")
 import activity_store,site_backup,database_dump,admin_store,admin_routes,section_access,closure_prices,competitor_catalog
 import news_store,news_routes,manager_desk,training_access,mobile_portal
+import bitrix_lookup_routes
 import crm_store,auth_store,table_export,head_office,workspace_store,bitrix_import,supplier_catalog,contact_enrichment,warehouse_store,warehouse_routes
 ROOT=Path(__file__).resolve().parent
 USERNAME=os.environ.get('APP_USER','osk')
@@ -238,7 +239,8 @@ def _render_portal_html(response, user):
 
 def _cache_policy(response):
     if (
-        response.mimetype == "text/html"
+        (request.path.startswith(bitrix_lookup_routes.PREFIX) and request.path.endswith(bitrix_lookup_routes.SUFFIX))
+        or response.mimetype == "text/html"
         or request.path in {"/admin", "/training", manager_desk.SYNC}
         or request.path.startswith(PRIVATE_PAGE_PREFIXES)
     ):
@@ -359,7 +361,7 @@ def export_table(format):
 @app.get('/api/head-office-requests')
 def head_office_rows():
  owner=section_access.is_owner(g.user)
- return jsonify([dict(r,canComplete=owner,canResolve=bool(owner and r['active'] and r['currentRecord'] and r['currentRecord']['latestRequestId']==r['id'])) for r in head_office.rows()])
+ return jsonify([dict(r,canComplete=owner,canResolve=bool(owner and r['active'] and r['currentRecord'] and r['currentRecord']['latestRequestId']==r['id']),canLookup=bool(owner and bitrix_lookup_routes.eligible(r))) for r in head_office.rows()])
 @app.post('/api/head-office-requests/<int:request_id>/resolve')
 def head_office_resolve(request_id):
  if not section_access.is_owner(g.user):return jsonify(error='Доступно только владельцу портала'),403
@@ -595,6 +597,7 @@ def static_file(name):
 competitor_catalog.register(app,USERNAME)
 closure_prices.register(app,USERNAME)
 warehouse_routes.register(app,USERNAME)
+bitrix_lookup_routes.register(app)
 
 admin_routes.register(app,USERNAME)
 news_routes.register(app)
