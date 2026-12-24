@@ -14,7 +14,10 @@ const specialPhotoFiles = new Map([
   ["cookies", "cookies-with-chocolate-chips"],
   ["8effbfe0c849782443da2822", "burger-buns"],
 ]);
-const photoPath = id => {
+const photoPath = recipe => {
+  if (recipe.photoHidden) return "";
+  if (typeof recipe.photo === "string" && /^[a-f0-9]{64}$/.test(recipe.photo)) return `/baking/photos/uploaded/${recipe.photo}.jpg`;
+  const id = recipe.legacyPhoto || recipe.id;
   const file = specialPhotoFiles.get(id) || (photoIds.has(id) ? id : "");
   return file ? `/baking/photos/v1/${file}.webp` : "";
 };
@@ -49,7 +52,7 @@ function card(recipe) {
   const result = make("article", "card");
   const tile = make("div", "tile");
   tile.setAttribute("aria-hidden", "true");
-  const photo = photoPath(recipe.id);
+  const photo = photoPath(recipe);
   const fallback = () => {
     tile.classList.add("tile-fallback");
     tile.textContent = "Из тетради";
@@ -97,7 +100,7 @@ function openRecipe(recipe) {
   q("modal-cat").textContent = recipe.cat;
   q("modal-title").textContent = recipe.title;
   q("modal-time").textContent = recipe.time;
-  const image = q("modal-photo"), photo = photoPath(recipe.id);
+  const image = q("modal-photo"), photo = photoPath(recipe);
   image.hidden = !photo;
   if (photo) image.src = photo;
   else image.removeAttribute("src");
@@ -122,18 +125,20 @@ q("modal-photo").onerror = event => { event.currentTarget.hidden = true; };
 fetch("/baking/api/catalog").then(async response => {
   if (!response.ok) throw new Error();
   return response.json();
-}).then(({ items }) => {
-  recipes = items.filter(item => item.kind === "recipe")
-    .sort((a, b) => Number(newRecipes.has(b.id)) - Number(newRecipes.has(a.id)));
+}).then(({ items, settings = {} }) => {
+  recipes = items.filter(item => item.kind === "recipe");
+  if (!settings.customOrder) recipes.sort((a, b) => Number(newRecipes.has(b.id)) - Number(newRecipes.has(a.id)));
   repaint();
-  const brownie = recipes.find(r => r.id === "brownie");
+  const brownie = recipes.find(r => r.id === (settings.featuredId || "brownie")) || recipes.find(r => r.id === "brownie");
   const featured = q("featured");
   if (brownie) {
     featured.hidden = false;
+    featured.textContent = "Рецепт: " + brownie.title;
     featured.onclick = () => openRecipe(brownie);
   }
   const tips = items.filter(item => item.kind === "tip");
-  const featuredTips = tips.filter(tip => secrets.has(tip.id));
+  const isSecret = tip => typeof tip.featuredTip === "boolean" ? tip.featuredTip : secrets.has(tip.id);
+  const featuredTips = tips.filter(isSecret);
   q("secrets").hidden = !featuredTips.length;
   q("secrets-nav").hidden = !featuredTips.length;
   q("secret-cards").replaceChildren(...featuredTips.map(tip => {
@@ -141,7 +146,7 @@ fetch("/baking/api/catalog").then(async response => {
     article.append(make("h3", null, tip.title), make("p", null, tip.body));
     return article;
   }));
-  q("tips").replaceChildren(...tips.filter(tip => !secrets.has(tip.id)).map(tip => {
+  q("tips").replaceChildren(...tips.filter(tip => !isSecret(tip)).map(tip => {
     const item = make("details");
     item.append(make("summary", null, tip.title), make("p", null, tip.body));
     return item;

@@ -102,7 +102,21 @@ class Gateway(engine.Handler):
             with closing(engine.connect()) as db:
                 rows = db.execute("SELECT id,payload FROM items WHERE status=? ORDER BY position", ("published",))
                 items = [dict(json.loads(row["payload"]), id=row["id"]) for row in rows]
-            return self.answer(200, {"items": items})
+                settings = engine.catalog_settings(db)
+            return self.answer(200, {"items": items, "settings": settings})
+        uploaded = re.fullmatch(r"/(photos/uploaded|admin/photos)/([0-9a-f]{64})[.]jpg", path)
+        if uploaded:
+            area, photo_id = uploaded.groups()
+            is_admin = area == "admin/photos"
+            if is_admin and not self.private():
+                return
+            with closing(engine.connect()) as db:
+                if not engine.media_referenced(db, photo_id, published_only=not is_admin):
+                    return self.error(404)
+                row = db.execute("SELECT jpeg FROM media WHERE id=?", (photo_id,)).fetchone()
+            if row is None:
+                return self.error(404)
+            return self.send(200, bytes(row["jpeg"]), "image/jpeg", cache="no-store")
         if re.fullmatch(r"/photos/v1/[a-z0-9-]+[.]webp", path):
             asset = MAIN / "public" / path.lstrip("/")
             if asset.is_file():
@@ -133,7 +147,7 @@ class Gateway(engine.Handler):
                 return self.send(200, backup.read_bytes(), "application/vnd.sqlite3", download="bakery.sqlite3")
         if path == "/api/admin/items":
             if self.private():
-                return super().do_GET()
+                return self.admin_list()
             return
         if path == "/healthz":
             return super().do_GET()
@@ -141,12 +155,12 @@ class Gateway(engine.Handler):
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path != "/api/admin/items":
+        if path not in ("/api/admin/items", "/api/admin/action"):
             return self.error(404)
         if not self.same_origin:
             return self.error(403)
         if self.private():
-            return self.save_catalog_item()
+            return self.admin_action() if path == "/api/admin/action" else self.save_catalog_item()
 
 
 def build(data_dir, owner):
