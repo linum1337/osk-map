@@ -33,7 +33,7 @@ def canonical(path):
  return path
 def required(path):
  p=canonical(path)
- if p=='/api/industry-news':return ['news']
+ if p in {'/api/industry-news','/api/activity/sales-news-open'}:return ['news']
  if p=='/settings' or p.startswith(('/settings/','/vendor/qrcode-generator-')):return ['contactCard']
  if p=='/admin' or p.startswith(('/admin/','/api/admin/')):return ['administration']
  if p=='/warehouse' or p.startswith('/warehouse/'):
