@@ -9,6 +9,7 @@ FIELDS={'manager':'Менеджер','website':'Сайт','officePhone':'Тел�
 ACTIONS={'reserve':'Резерв','release':'Снятие резерва','sell':'Продажа','restore':'Возврат','import':'Импорт'}
 MSK=dt.timezone(dt.timedelta(hours=3))
 SALES_OPEN_RETENTION_DAYS=30
+COMPANY_VIEWS={'company':'Просмотр карточки компании','company-edit':'Открытие карточки для редактирования','bitrix-details':'Просмотр данных Битрикс24','bitrix-comment':'Просмотр комментария Битрикс24','related-contacts':'Просмотр списка контактов','company-table':'Открытие таблицы компаний'}
 
 def now():return time.time_ns()//1000000
 
@@ -46,6 +47,7 @@ def init():
   # One transaction and a migration marker: old histories are copied once, never on every restart.
   c.execute('BEGIN IMMEDIATE')
   c.execute("INSERT OR IGNORE INTO portal_activity_meta VALUES('sales_news_started',?)",(str(now()),))
+  c.execute("INSERT OR IGNORE INTO portal_activity_meta VALUES('company_views_started',?)",(str(now()),))
   purge_sales_opens_in(c)
   if not c.execute("SELECT 1 FROM portal_activity_meta WHERE key='started'").fetchone():
    for id,stamp,actor,description,target in c.execute('SELECT id,created_at,actor,description,target FROM admin_history').fetchall():
@@ -198,14 +200,15 @@ def report(args,owner):
   total=c.execute('SELECT count(*) FROM portal_activity'+where,values).fetchone()[0]
   pages=max(1,(total+size-1)//size);page=min(page,pages)
   rows=c.execute('SELECT id,created_at,actor,kind,section,description,details,status,source FROM portal_activity'+where+' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?',values+[size,(page-1)*size]).fetchall()
-  summary=c.execute("SELECT actor,count(*),max(created_at),sum(kind='login'),sum(kind='visit'),sum(kind='search'),sum(kind='action' AND status<400),sum(status>=400) FROM portal_activity"+where+' GROUP BY actor ORDER BY max(created_at) DESC',values).fetchall()
+  summary=c.execute("SELECT actor,count(*),max(created_at),sum(kind='login'),sum(kind='visit'),sum(kind='search'),sum(kind='action' AND status<400),sum(status>=400),sum(kind='view') FROM portal_activity"+where+' GROUP BY actor ORDER BY max(created_at) DESC',values).fetchall()
   names={r[0] for r in c.execute('SELECT DISTINCT actor FROM portal_activity')}|{owner}
   for table in ['accounts','warehouse_accounts']:names.update(r[0] for r in c.execute('SELECT display_name FROM '+table))
   started=c.execute("SELECT value FROM portal_activity_meta WHERE key='started'").fetchone()[0]
+  company_views_started=c.execute("SELECT value FROM portal_activity_meta WHERE key='company_views_started'").fetchone()[0]
  requested=args.get('user','')
  present={row[0] for row in summary}
- summary.extend((name,0,None,0,0,0,0,0) for name in sorted(names) if name not in present and (not requested or name==requested))
- return dict(events=[dict(id=r[0],createdAt=r[1],actor=r[2],kind=r[3],section=r[4],description=r[5],details=json.loads(r[6]),status=r[7],source=r[8]) for r in rows],summary=[dict(actor=r[0],total=r[1],lastActive=r[2],logins=r[3],visits=r[4],searches=r[5],actions=r[6],errors=r[7]) for r in summary],users=sorted(names),kinds=KINDS,sections=LABELS,total=total,page=page,perPage=size,totalPages=pages,startedAt=int(started))
+ summary.extend((name,0,None,0,0,0,0,0,0) for name in sorted(names) if name not in present and (not requested or name==requested))
+ return dict(events=[dict(id=r[0],createdAt=r[1],actor=r[2],kind=r[3],section=r[4],description=r[5],details=json.loads(r[6]),status=r[7],source=r[8]) for r in rows],summary=[dict(actor=r[0],total=r[1],lastActive=r[2],logins=r[3],visits=r[4],searches=r[5],actions=r[6],errors=r[7],views=r[8]) for r in summary],users=sorted(names),kinds=KINDS,sections=LABELS,total=total,page=page,perPage=size,totalPages=pages,startedAt=int(started),companyViewsStartedAt=int(company_views_started))
 
 def register(app,root,owner):
  @app.get('/activity.js')
@@ -223,7 +226,7 @@ def register(app,root,owner):
  def client_activity():
   if request.content_length is None or request.content_length>4000:return jsonify(error='Слишком большой запрос'),400
   body=request.get_json(silent=True)
-  if not isinstance(body,dict) or set(body)-{'kind','path','label','value'} or not isinstance(body.get('kind'),str) or body.get('kind') not in {'search','interaction','filter','visit'}:return jsonify(error='Некорректное событие'),400
+  if not isinstance(body,dict) or set(body)-{'kind','path','label','value','recordId'} or not isinstance(body.get('kind'),str) or body.get('kind') not in {'search','interaction','filter','visit','view'}:return jsonify(error='Некорректное событие'),400
   path=body.get('path');label=body.get('label','');value=body.get('value','')
   if not all(isinstance(v,str) for v in [path,label,value]) or len(path)>250 or '?' in path or '#' in path or not path.startswith('/') or '//' in path or path.startswith(('/login','/admin','/api/')):return jsonify(error='Некорректная страница'),400
   path=section_access.canonical(path)
@@ -235,8 +238,28 @@ def register(app,root,owner):
   # Bound accidental UI floods; event identity always comes from the authenticated session.
   with crm_store.connect() as c:
    if c.execute('SELECT count(*) FROM portal_activity WHERE actor=? AND source=? AND created_at>?',(g.user['login'],'interface',now()-60000)).fetchone()[0]>=120:return jsonify(error='Слишком много событий'),429
-  kind=body['kind'];description=(LABELS.get(area,area) if kind=='visit' else 'Поиск: '+value if kind=='search' else 'Фильтр: '+label if kind=='filter' else 'Нажатие: '+label)
-  record(g.user['login'],kind,area,description,{'path':path,'label':label,'value':value if kind in {'search','filter'} else ''},dedupe=kind!='visit',source='interface')
+  kind=body['kind']
+  if kind=='view':
+   # Explicit display events only. Company names come from the current database, not the browser.
+   if path not in {'/companies','/companies/index.html'} or label not in COMPANY_VIEWS or value:return jsonify(error='Некорректный просмотр'),400
+   detail={'path':'/companies','label':label}
+   if label=='company-table':
+    if 'recordId' in body:return jsonify(error='Некорректный просмотр'),400
+   else:
+    rid=body.get('recordId')
+    if not isinstance(rid,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,120}',rid):return jsonify(error='Некорректная компания'),400
+    with crm_store.connect() as c:row=c.execute('SELECT data FROM records WHERE id=?',(rid,)).fetchone()
+    if not row:return jsonify(error='Компания недоступна'),404
+    data=json.loads(row[0])
+    from workspace_store import setting
+    visible=setting('visibleIds',None)
+    if data.get('hiddenReason') or visible is not None and rid not in visible:return jsonify(error='Компания недоступна'),404
+    detail.update(recordId=rid,objectLabel=clean(data.get('name'),250))
+   record(g.user['login'],'view','companies',COMPANY_VIEWS[label],detail,dedupe=True,source='interface')
+  else:
+   if 'recordId' in body:return jsonify(error='Некорректное событие'),400
+   description=(('Возврат в раздел: '+LABELS.get(area,area)) if kind=='visit' and label=='Возврат в раздел' else LABELS.get(area,area) if kind=='visit' else 'Поиск: '+value if kind=='search' else 'Фильтр: '+label if kind=='filter' else 'Нажатие: '+label)
+   record(g.user['login'],kind,area,description,{'path':path,'label':label,'value':value if kind in {'search','filter'} else ''},dedupe=True,source='interface')
   return jsonify(ok=True)
  @app.get('/api/admin/activity')
  def activity_report():
