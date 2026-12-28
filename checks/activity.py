@@ -52,6 +52,34 @@ with tempfile.TemporaryDirectory() as tmp:
  assert all(e['actor']=='Тест Менеджер' for e in report['events'])
  raw=json.dumps(report,ensure_ascii=False);assert not any(secret in raw for secret in ['fixture-password','NEVER_COPY_THIS','PRIVATE-NOTE-NOT-IN-TELEMETRY',csrf,'password_hash'])
  assert any(e['details'].get('fields')==['Заметки'] for e in report['events'])
+ # Explicit company views, permission, safe identity, dedupe and deployment marker.
+ view=dict(kind='view',path='/companies/',label='company',recordId='office-99999999')
+ assert post('/api/activity',view,manager).status_code==200
+ assert post('/api/activity',view,manager).status_code==200
+ assert post('/api/activity',dict(view,recordId='not-in-db'),manager).status_code==404
+ assert post('/api/activity',dict(view,value='PRIVATE-VIEW-TEXT'),manager).status_code==400
+ assert post('/api/activity',dict(view,label='arbitrary-label'),manager).status_code==400
+ assert post('/api/activity',dict(view,path='/warehouse/'),manager).status_code==400
+ assert post('/api/activity',view,warehouse).status_code==403
+ assert post('/api/activity',dict(view,actor='admin'),manager).status_code==400
+ with crm_store.connect() as c:c.execute('INSERT INTO records VALUES(?,?,?)',('office-hidden-test',json.dumps({'officeId':'office-hidden-test','name':'Hidden','hiddenReason':'test'}),1))
+ assert post('/api/activity',dict(view,recordId='office-hidden-test'),manager).status_code==404
+ with crm_store.connect() as c:
+  previous=c.execute("SELECT value FROM workspace_settings WHERE key='visibleIds'").fetchone()[0]
+  c.execute("UPDATE workspace_settings SET value='[]' WHERE key='visibleIds'")
+ assert post('/api/activity',view,manager).status_code==404
+ with crm_store.connect() as c:c.execute("UPDATE workspace_settings SET value=? WHERE key='visibleIds'",(previous,))
+ for label in ('company-edit','bitrix-details','bitrix-comment','related-contacts'):
+  assert post('/api/activity',dict(view,label=label),manager).status_code==200
+ table=dict(kind='view',path='/companies/',label='company-table')
+ assert post('/api/activity',table,manager).status_code==200
+ assert post('/api/activity',dict(table,recordId='office-99999999'),manager).status_code==400
+ views=a.report({'user':'Тест Менеджер','kind':'view','section':'companies'},'admin')
+ assert views['total']==6 and views['summary'][0]['views']==6
+ assert views['companyViewsStartedAt']>0
+ assert sum(e['details'].get('objectLabel')=='Test' for e in views['events'])==5
+ assert all(e['actor']=='Тест Менеджер' for e in views['events'])
+ assert not any('PRIVATE-' in json.dumps(e) for e in views['events'])
  # Date boundaries use Moscow calendar dates, not the host timezone.
  for hour in [20,21]:
   with crm_store.connect() as c:a.insert(c,'Граница','search','companies','Граница',created=int(dt.datetime(2026,11,29,hour,59,tzinfo=dt.timezone.utc).timestamp()*1000))
@@ -81,6 +109,7 @@ with tempfile.TemporaryDirectory() as tmp:
   assert response.status_code==200 and b'/activity.js' in response.data
   assert 'no-store' in response.headers['Cache-Control'] and 'Last-Modified' not in response.headers
  with crm_store.connect() as db:assert db.execute("SELECT count(*) FROM portal_activity WHERE actor=? AND kind='visit'",('Тест Менеджер',)).fetchone()[0]==before+2
+ assert post('/api/activity',dict(kind='visit',path='/companies/',label='Возврат в раздел'),manager).status_code==200
  assert post('/api/activity',dict(kind='visit',path='/companies/',label='Возврат в раздел'),manager).status_code==200
  with crm_store.connect() as db:assert db.execute("SELECT count(*) FROM portal_activity WHERE actor=? AND kind='visit'",('Тест Менеджер',)).fetchone()[0]==before+3
  print('PASS user activity: verified identity, admin-only API, safe payloads, old history once, login/logout/edit/search, dedupe, no polling noise, MSK filters and complete pagination')
